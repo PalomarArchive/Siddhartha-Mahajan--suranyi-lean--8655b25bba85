@@ -20,7 +20,10 @@ Set $A = b$, $B = a$, $C = n$, and $k = C - B \ge 2$, so the equation becomes:
 $$A! = (B + 1)(B + 2)\cdots(B + k), \qquad 2 \le A \le B.$$
 
 1. **Legendre $2$-adic compression (`k ≤ 15` for large `A`, `Suranyi.lean`):**
-   Comparing $v_2(A!) = A - s_2(A)$ with $v_2((B+k)!) - v_2(B!) = k + s_2(B) - s_2(B+k) \le k + \log_2(B+k)$ and using $2^A A! \le (A+1)^A$ together with $A! \ge (B+1)^k$ constrains $k$ tightly: for $A \ge 700$, this forces $k \le 15$, and for $A < 700$, explicit kernel checks eliminate all cases with $k \ge 16$.
+   Using $v_2(m!) = m - s_2(m)$ (`v2_suranyi_ineq`), $A! = (B+1)\cdots(B+k)$ yields $A \le k + \lfloor \log_2 B \rfloor + s_2(A)$. Combined with $2^A (B+1)^k \le 2^A A! \le (A+1)^A$ (`two_pow_mul_factorial_le`, `succ_pow_le_factorial_of_mul`):
+   - For $700 \le A \le 100{,}000$, this forces $k \le 15$ (`k_bound_of_v2_le_100000`).
+   - For $A > 100{,}000$, it forces an upper bound on $k$ (`k_bound_of_v2_gt_100000`).
+   - For $2 \le A < 700$ and $k \ge 16$, `k_bound_of_v2_lt_700` and `smallALCheckRange` eliminate all cases by kernel computation (`decide +kernel`).
 2. **Asymptotic elimination via Chebyshev bounds and `(2, 3)`-blocks (`ChebyshevBound.lean`, `SuranyiAsymptotic.lean`, `Suranyi.lean`):**
    For each $2 \le k \le 15$, consecutive factors in $(B+1)\cdots(B+k)$ are paired into disjoint $2$- and $3$-blocks $(Q, L)$ with $Q + 1 = L$ (`SuranyiAsymptotic.blocks B k`). Combining the `OAI.NumberTheory.Beal` degree-six local/spectral estimate (`degreeSix_piecewise` via `Spectral.inequality`) with an elementary Chebyshev upper bound on $\theta(x) \le \psi(x)$ and a prime-factor deficit sum over $A!$ rules out all solutions above finite $k \bmod 3$ cutoffs:
    - $k \in \{2, 4\}$: $A > 580{,}000$,

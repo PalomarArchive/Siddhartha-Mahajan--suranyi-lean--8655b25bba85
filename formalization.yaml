@@ -6,10 +6,11 @@ project:
     Complete Lean 4 proof of Surányi's Conjecture (`Erdos373.erdos_373.variants.suranyi`):
     the only solution in natural numbers to n! = a! * b! with 1 < n, 1 < a, 1 < b ≤ a,
     and a + 1 ≠ n is (10, 7, 6). Writing A = b, B = a, C = n, and k = C - B ≥ 2, the
-    proof combines 2-adic Legendre compression on v₂(A!) = v₂((B+1)⋯(B+k)), elementary
-    Chebyshev bounds on θ(x) and ψ(x), disjoint (2, 3)-block prime-sum estimates from
-    `OAI.NumberTheory.Beal` (`openai/math`), and pure-kernel (`decide +kernel`) CRT and
-    bitset modular sieves covering the remaining finite regime.
+    proof combines 2-adic Legendre compression A ≤ k + ⌊log₂ B⌋ + s₂(A) with 2^A (B+1)^k ≤ (A+1)^A,
+    an elementary Chebyshev bound on θ(x) ≤ ψ(x), disjoint (2, 3)-block prime-sum estimates
+    via `OAI.NumberTheory.Beal` (`openai/math`), and pure-kernel (`decide +kernel`) CRT and
+    bitset modular sieves covering the remaining finite regime. Does not settle general
+    Erdős #373 (three or more factorials).
   authors:
     - "Siddhartha Mahajan"
   license: "Apache-2.0"
@@ -32,15 +33,18 @@ sources:
       Original Lean 4 proof of `Erdos373.erdos_373.variants.suranyi` combining 2-adic
       Legendre compression, elementary Chebyshev prime-sum bounds, pure-kernel modular sieves,
       and the local/spectral degree-six machinery of `OAI.NumberTheory.Beal` from `openai/math`.
+      Prior unconditional status of Surányi's conjecture was open in the literature checked
+      (conditional results via linear forms in logarithms / abc by Luca, Saradha, Shorey;
+      computational checks up to B ≤ 10^3000 by Habsieger).
   - title: "Erdős Problem 373"
     authors:
       - "Thomas F. Bloom"
-    type: "web post"
+    type: "web discussion"
     id: "https://www.erdosproblems.com/373"
     relationship: "background"
     note: "Problem statement and literature background for Erdős #373 and Surányi's conjecture."
   - title: "Formal Conjectures: FormalConjectures/ErdosProblems/373.lean"
-    type: "web post"
+    type: "other"
     id: "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/373.lean"
     relationship: "background"
     note: "Upstream formalization of the target theorem `Erdos373.erdos_373.variants.suranyi`."
@@ -51,8 +55,8 @@ related_formalizations:
       Imports `OAI.NumberTheory.Beal.*` (806-module transitive closure copied under `OAI/`,
       Apache-2.0, adapted to Lean v4.35.0-rc2 / Mathlib 06535612 as documented in `OAI/PATCHES.md`).
   - id: "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/373.lean"
-    relationship: "addresses"
-    note: "Closes `Erdos373.erdos_373.variants.suranyi`."
+    relationship: "other"
+    note: "Provides the target `Erdos373.erdos_373.variants.suranyi` problem statement."
 status:
   scope: >-
     Proves `Erdos373.erdos_373.variants.suranyi` (the two-factor case A! * B! = C!) with

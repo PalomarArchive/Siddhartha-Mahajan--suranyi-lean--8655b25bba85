@@ -17,234 +17,7 @@ public import Mathlib.Tactic.NormNum.Prime
 
 namespace SuranyiSieve
 
-/-! ## 1. Sparse Bool `BitTree` & Image-Set Sieve (for `k ≥ 3`) -/
-
-inductive BitTree where
-  | empty
-  | leaf (b : Bool)
-  | node (l r : BitTree)
-
-def BitTree.get : ℕ → BitTree → ℕ → Bool
-  | _, .empty, _ => false
-  | 0, .leaf b, _ => b
-  | d + 1, .node l r, i =>
-    if i % 2 == 1 then r.get d (i / 2) else l.get d (i / 2)
-  | _, _, _ => false
-
-def BitTree.singleton : ℕ → ℕ → BitTree
-  | 0, _ => .leaf true
-  | d + 1, i =>
-    if i % 2 == 1 then .node .empty (singleton d (i / 2))
-    else .node (singleton d (i / 2)) .empty
-
-def BitTree.merge : BitTree → BitTree → BitTree
-  | .empty, t => t
-  | t, .empty => t
-  | .leaf a, .leaf b => .leaf (a || b)
-  | .node l1 r1, .node l2 r2 => .node (merge l1 l2) (merge r1 r2)
-  | t, _ => t
-
-def BitTree.buildRange (d_tree : ℕ) (f : ℕ → ℕ) : ℕ → ℕ → BitTree
-  | 0, lo => BitTree.singleton d_tree (f lo)
-  | d + 1, lo =>
-    BitTree.merge
-      (buildRange d_tree f d lo)
-      (buildRange d_tree f d (lo + 2 ^ d))
-
-def BitTree.WF : ℕ → BitTree → Prop
-  | _, .empty => True
-  | 0, .leaf _ => True
-  | d + 1, .node l r => l.WF d ∧ r.WF d
-  | _, _ => False
-
-lemma BitTree.singleton_wf : ∀ (d i : ℕ), (BitTree.singleton d i).WF d
-  | 0, _ => trivial
-  | d + 1, i => by
-    simp only [BitTree.singleton]
-    split_ifs
-    · exact ⟨by simp [BitTree.WF], singleton_wf d _⟩
-    · exact ⟨singleton_wf d _, by simp [BitTree.WF]⟩
-
-lemma BitTree.merge_wf : ∀ {d : ℕ} {t1 t2 : BitTree}, t1.WF d → t2.WF d → (BitTree.merge t1 t2).WF d
-  | _, .empty, _, _, h2 => by simpa [BitTree.merge] using h2
-  | _, t1, .empty, h1, _ => by cases t1 <;> simpa [BitTree.merge] using h1
-  | 0, .leaf _, .leaf _, _, _ => trivial
-  | d + 1, .node _ _, .node _ _, h1, h2 => ⟨merge_wf h1.1 h2.1, merge_wf h1.2 h2.2⟩
-  | 0, .node _ _, _, h1, _ => False.elim h1
-  | 0, .leaf _, .node _ _, _, h2 => False.elim h2
-  | d + 1, .leaf _, _, h1, _ => False.elim h1
-  | d + 1, .node _ _, .leaf _, _, h2 => False.elim h2
-
-lemma BitTree.buildRange_wf (d_tree : ℕ) (f : ℕ → ℕ) :
-    ∀ (d lo : ℕ), (BitTree.buildRange d_tree f d lo).WF d_tree
-  | 0, lo => BitTree.singleton_wf d_tree (f lo)
-  | d + 1, lo => BitTree.merge_wf (buildRange_wf d_tree f d lo) (buildRange_wf d_tree f d _)
-
-lemma BitTree.get_empty (d i : ℕ) : BitTree.get d .empty i = false := by
-  cases d <;> rfl
-
-lemma BitTree.get_singleton_self : ∀ (d i : ℕ), (BitTree.singleton d i).get d i = true
-  | 0, _ => rfl
-  | d + 1, i => by
-    by_cases h : (i % 2 == 1) = true
-    · simp only [BitTree.singleton, BitTree.get, h, ↓reduceIte]
-      exact get_singleton_self d (i / 2)
-    · simp only [BitTree.singleton, BitTree.get, h, Bool.false_eq_true, ↓reduceIte]
-      exact get_singleton_self d (i / 2)
-
-lemma BitTree.get_merge : ∀ {d : ℕ} {t1 t2 : BitTree} (i : ℕ),
-    t1.WF d → t2.WF d → (BitTree.merge t1 t2).get d i = (t1.get d i || t2.get d i)
-  | d, .empty, t2, i, _, _ => by simp [BitTree.merge, BitTree.get_empty]
-  | d, t1, .empty, i, _, _ => by cases t1 <;> simp [BitTree.merge, BitTree.get_empty]
-  | 0, .leaf a, .leaf b, i, _, _ => by simp [BitTree.merge, BitTree.get]
-  | d + 1, .node l1 r1, .node l2 r2, i, h1, h2 => by
-    simp only [BitTree.merge, BitTree.get]
-    split_ifs <;> exact get_merge (i / 2) (by first | exact h1.1 | exact h1.2)
-      (by first | exact h2.1 | exact h2.2)
-  | 0, .node _ _, _, _, h1, _ => False.elim h1
-  | 0, .leaf _, .node _ _, _, _, h2 => False.elim h2
-  | d + 1, .leaf _, _, _, h1, _ => False.elim h1
-  | d + 1, .node _ _, .leaf _, _, _, h2 => False.elim h2
-
-lemma BitTree.buildRange_sound (d_tree : ℕ) (f : ℕ → ℕ) :
-    ∀ (d lo x : ℕ), lo ≤ x → x < lo + 2 ^ d →
-      (BitTree.buildRange d_tree f d lo).get d_tree (f x) = true
-  | 0, lo, x, hlo, hhi => by
-    have hx : x = lo := by omega
-    subst hx
-    exact BitTree.get_singleton_self d_tree (f x)
-  | d + 1, lo, x, hlo, hhi => by
-    simp only [BitTree.buildRange]
-    rw [BitTree.get_merge _ (BitTree.buildRange_wf d_tree f d lo)
-      (BitTree.buildRange_wf d_tree f d _)]
-    by_cases h : x < lo + 2 ^ d
-    · rw [buildRange_sound d_tree f d lo x hlo h, Bool.true_or]
-    · have h1 : lo + 2 ^ d ≤ x := by omega
-      have h2 : x < lo + 2 ^ d + 2 ^ d := by rw [pow_succ'] at hhi; omega
-      rw [buildRange_sound d_tree f d (lo + 2 ^ d) x h1 h2, Bool.or_true]
-
-/-- Product `(x + 1) * (x + 2) * ... * (x + k) % m`. -/
-def prodConsecMod (m x : ℕ) : ℕ → ℕ
-  | 0 => 1 % m
-  | k + 1 => (prodConsecMod m x k * (x + 1 + k)) % m
-
-lemma prodConsecMod_eq (m x : ℕ) (hm : 1 < m) :
-    ∀ k, prodConsecMod m x k = (∏ i ∈ Finset.range k, (x + 1 + i)) % m
-  | 0 => by simp [prodConsecMod, Nat.mod_eq_of_lt hm]
-  | k + 1 => by
-    simp only [prodConsecMod, Finset.prod_range_succ, prodConsecMod_eq m x hm k]
-    rw [Nat.mod_mul_mod]
-
-def buildImageTree (d_tree k m : ℕ) : BitTree :=
-  BitTree.buildRange d_tree (fun x => prodConsecMod m x k) d_tree 0
-
-lemma buildImageTree_sound (d_tree k m x : ℕ) (hm : 1 < m) (hx : x < 2 ^ d_tree) :
-    (buildImageTree d_tree k m).get d_tree ((∏ i ∈ Finset.range k, (x + 1 + i)) % m) = true := by
-  rw [← prodConsecMod_eq m x hm k]
-  exact BitTree.buildRange_sound d_tree _ d_tree 0 x (Nat.zero_le x) (by simpa using hx)
-
-/-- Filter `targets` (ascending list in `[2, limit]`) by keeping `a` only if
-    `a! % m` is in `tree`. Returns filtered list in ascending order. -/
-def filterTreePass (m d_tree : ℕ) (tree : BitTree) :
-    ℕ → ℕ → ℕ → List ℕ → List ℕ → List ℕ
-  | 0, _, _, _, acc => acc.reverse
-  | _, _, _, [], acc => acc.reverse
-  | steps + 1, a, fac, t :: ts, acc =>
-    let fac' := (fac * a) % m
-    if a == t then
-      let acc' := if tree.get d_tree fac' then a :: acc else acc
-      filterTreePass m d_tree tree steps (a + 1) fac' ts acc'
-    else
-      filterTreePass m d_tree tree steps (a + 1) fac' (t :: ts) acc
-
-def sieveTreeList (k d_tree : ℕ) (ps : List ℕ) (init : List ℕ) (steps : ℕ) : List ℕ :=
-  ps.foldl (fun targets p =>
-    let tree := buildImageTree d_tree k p
-    filterTreePass p d_tree tree steps 2 1 targets []) init
-
-lemma mem_filterTreePass_acc (m d_tree : ℕ) (tree : BitTree) :
-    ∀ (steps a fac : ℕ) (targets acc : List ℕ) (A : ℕ),
-      A ∈ acc → A ∈ filterTreePass m d_tree tree steps a fac targets acc
-  | 0, _, _, _, acc, A, h => by simpa [filterTreePass] using h
-  | _ + 1, _, _, [], acc, A, h => by simpa [filterTreePass] using h
-  | steps + 1, a, fac, t :: ts, acc, A, h => by
-    simp only [filterTreePass]
-    split_ifs with ha hget
-    · exact mem_filterTreePass_acc m d_tree tree steps (a + 1) _ ts (a :: acc) A (List.mem_cons_of_mem _ h)
-    · exact mem_filterTreePass_acc m d_tree tree steps (a + 1) _ ts acc A h
-    · exact mem_filterTreePass_acc m d_tree tree steps (a + 1) _ (t :: ts) acc A h
-
-lemma filterTreePass_pairwise (m d_tree : ℕ) (tree : BitTree) :
-    ∀ (steps a fac : ℕ) (targets acc : List ℕ),
-      targets.Pairwise (· < ·) → acc.Pairwise (· > ·) →
-      (∀ x ∈ acc, ∀ y ∈ targets, x < y) →
-      (filterTreePass m d_tree tree steps a fac targets acc).Pairwise (· < ·)
-  | 0, _, _, _, acc, _, hacc, _ => by
-    simpa [filterTreePass, List.pairwise_reverse] using hacc
-  | _ + 1, _, _, [], acc, _, hacc, _ => by
-    simpa [filterTreePass, List.pairwise_reverse] using hacc
-  | steps + 1, a, fac, t :: ts, acc, ht, hacc, hlt => by
-    simp only [filterTreePass]
-    have hts : ts.Pairwise (· < ·) := (List.pairwise_cons.mp ht).2
-    have ht_lt : ∀ y ∈ ts, t < y := (List.pairwise_cons.mp ht).1
-    split_ifs with ha hget
-    · have ha_eq : a = t := by simpa using ha
-      subst ha_eq
-      refine filterTreePass_pairwise m d_tree tree steps (a + 1) _ ts (a :: acc) hts ?_ ?_
-      · exact List.pairwise_cons.mpr ⟨fun x hx => hlt x hx a (by simp), hacc⟩
-      · intro x hx y hy
-        rcases List.mem_cons.mp hx with rfl | hx'
-        · exact ht_lt y hy
-        · exact hlt x hx' y (List.mem_cons_of_mem _ hy)
-    · exact filterTreePass_pairwise m d_tree tree steps (a + 1) _ ts acc hts hacc
-        fun x hx y hy => hlt x hx y (List.mem_cons_of_mem _ hy)
-    · exact filterTreePass_pairwise m d_tree tree steps (a + 1) _ (t :: ts) acc ht hacc hlt
-
-lemma filterTreePass_mem (m d_tree : ℕ) (tree : BitTree) (hm : 1 < m) :
-    ∀ (steps a fac : ℕ) (targets acc : List ℕ),
-      2 ≤ a → fac = (a - 1).factorial % m →
-      targets.Pairwise (· < ·) → (∀ x ∈ targets, a ≤ x) →
-      ∀ A ∈ targets, A < a + steps →
-        tree.get d_tree (A.factorial % m) = true →
-        A ∈ filterTreePass m d_tree tree steps a fac targets acc
-  | 0, a, _, targets, acc, _, _, _, hge, A, hmem, hlt, _ => by
-    have := hge A hmem; omega
-  | steps + 1, a, fac, [], acc, _, _, _, _, A, hmem, _, _ => by simp at hmem
-  | steps + 1, a, fac, t :: ts, acc, ha, hfac, ht, hge, A, hmem, hlt, htree => by
-    simp only [filterTreePass]
-    have hts : ts.Pairwise (· < ·) := (List.pairwise_cons.mp ht).2
-    have ht_lt : ∀ y ∈ ts, t < y := (List.pairwise_cons.mp ht).1
-    have hfac' : (fac * a) % m = a.factorial % m := by
-      rw [hfac, Nat.mod_mul_mod, mul_comm, Nat.mul_factorial_pred (by omega : a ≠ 0)]
-    by_cases hat : a = t
-    · have hbeq : (a == t) = true := by simpa using hat
-      simp only [hbeq, ↓reduceIte]
-      rcases List.mem_cons.mp hmem with rfl | hmem'
-      · rw [← hat] at htree
-        rw [hfac', htree]
-        simp only [ite_true]
-        rw [← hat]
-        exact mem_filterTreePass_acc m d_tree tree steps (a + 1) _ ts (a :: acc) a (by simp)
-      · have hA_ge : a + 1 ≤ A := by have := ht_lt A hmem'; omega
-        split_ifs with hget
-        · exact filterTreePass_mem m d_tree tree hm steps (a + 1) ((fac * a) % m) ts (a :: acc)
-            (by omega) (by simpa [Nat.add_sub_cancel] using hfac') hts
-            (fun x hx => by have := ht_lt x hx; omega) A hmem' (by omega) htree
-        · exact filterTreePass_mem m d_tree tree hm steps (a + 1) ((fac * a) % m) ts acc
-            (by omega) (by simpa [Nat.add_sub_cancel] using hfac') hts
-            (fun x hx => by have := ht_lt x hx; omega) A hmem' (by omega) htree
-    · have hbeq : (a == t) = false := beq_false_of_ne hat
-      simp only [hbeq, Bool.false_eq_true, ↓reduceIte]
-      have hge' : ∀ x ∈ t :: ts, a + 1 ≤ x := by
-        intro x hx
-        have hta : t ≥ a := hge t (by simp)
-        rcases List.mem_cons.mp hx with rfl | hx'
-        · omega
-        · have := ht_lt x hx'; omega
-      exact filterTreePass_mem m d_tree tree hm steps (a + 1) ((fac * a) % m) (t :: ts) acc
-        (by omega) (by simpa [Nat.add_sub_cancel] using hfac') ht hge' A hmem (by omega) htree
-
-/-! ## 2. CRT-Packed Euler Sieve (for `k = 2, 4`) -/
+/-! ## 1. CRT-Packed Euler Sieve Definitions (for `k = 2, 4`) -/
 
 def modPowAux : ℕ → ℕ → ℕ → ℕ → ℕ
   | 0, _, _, _ => 1
@@ -336,79 +109,6 @@ def filterSorted (c M : ℕ) (ps : List ℕ) : ℕ → ℕ → ℕ → List ℕ 
       filterSorted c M ps steps (a + 1) fac' ts acc'
     else
       filterSorted c M ps steps (a + 1) fac' (t :: ts) acc
-
-lemma sieveTreeList_mem (k d_tree steps : ℕ) (ps : List ℕ) (A B : ℕ)
-    (hA2 : 2 ≤ A) (hA_lt : A < 2 + steps)
-    (hEq : A.factorial = ∏ i ∈ Finset.range k, (B + 1 + i))
-    (hp_bounds : ∀ p ∈ ps, 1 < p ∧ p < 2 ^ d_tree) :
-    A ∈ sieveTreeList k d_tree ps (List.range' 2 steps) steps := by
-  have hfold : ∀ (qs : List ℕ) (init : List ℕ),
-      (∀ p ∈ qs, 1 < p ∧ p < 2 ^ d_tree) →
-      init.Pairwise (· < ·) → (∀ x ∈ init, 2 ≤ x) → A ∈ init →
-      A ∈ qs.foldl (fun targets p =>
-        let tree := buildImageTree d_tree k p
-        filterTreePass p d_tree tree steps 2 1 targets []) init := by
-    intro qs
-    induction qs with
-    | nil => intro init _ _ _ hA; exact hA
-    | cons p qs ih =>
-      intro init hq hp_pw hge hA
-      have hp1 : 1 < p := (hq p (by simp)).1
-      have hp_dt : p < 2 ^ d_tree := (hq p (by simp)).2
-      have htree : (buildImageTree d_tree k p).get d_tree (A.factorial % p) = true := by
-        have hprod_mod : A.factorial % p = (∏ i ∈ Finset.range k, (B % p + 1 + i)) % p := by
-          rw [hEq, Finset.prod_nat_mod]
-          symm
-          rw [Finset.prod_nat_mod]
-          congr 1
-          refine Finset.prod_congr rfl fun i _ => ?_
-          simp [Nat.add_mod]
-        rw [hprod_mod]
-        exact buildImageTree_sound d_tree k p (B % p) hp1 ((Nat.mod_lt B (by omega)).trans hp_dt)
-      refine ih _ (fun q hqm => hq q (by simp [hqm])) ?_ ?_ ?_
-      · exact filterTreePass_pairwise p d_tree _ steps 2 1 init [] hp_pw
-          List.Pairwise.nil (fun _ h => by simp at h)
-      · intro x hx
-        have hge_aux : ∀ (st a fac : ℕ) (ts acc : List ℕ),
-            (∀ y ∈ ts, 2 ≤ y) → (∀ y ∈ acc, 2 ≤ y) → 2 ≤ a →
-            x ∈ filterTreePass p d_tree (buildImageTree d_tree k p) st a fac ts acc → 2 ≤ x := by
-          intro st
-          induction st with
-          | zero =>
-            intro a fac ts acc _ hacc _ hx'
-            simp only [filterTreePass, List.mem_reverse] at hx'
-            exact hacc x hx'
-          | succ st ih_st =>
-            intro a fac ts acc hts hacc ha hx'
-            cases ts with
-            | nil =>
-              simp only [filterTreePass, List.mem_reverse] at hx'
-              exact hacc x hx'
-            | cons t ts' =>
-              simp only [filterTreePass] at hx'
-              split_ifs at hx'
-              · exact ih_st (a + 1) _ ts' (a :: acc)
-                  (fun y hy => hts y (by simp [hy]))
-                  (fun y hy => by rcases List.mem_cons.mp hy with rfl | hy' <;> [exact ha; exact hacc y hy'])
-                  (by omega) hx'
-              · exact ih_st (a + 1) _ ts' acc (fun y hy => hts y (by simp [hy])) hacc (by omega) hx'
-              · exact ih_st (a + 1) _ (t :: ts') acc hts hacc (by omega) hx'
-        exact hge_aux steps 2 1 init [] hge (fun _ h => by simp at h) le_rfl hx
-      · exact filterTreePass_mem p d_tree _ hp1 steps 2 1 init [] le_rfl
-          (by simp [Nat.mod_eq_of_lt hp1]) hp_pw hge A hA hA_lt htree
-  have hpw : ∀ (s n : ℕ), (List.range' s n).Pairwise (· < ·) := by
-    intro s n
-    induction n generalizing s with
-    | zero => exact List.Pairwise.nil
-    | succ n ih =>
-      rw [List.range'_succ, List.pairwise_cons]
-      exact ⟨fun y hy => by rw [List.mem_range'] at hy; omega, ih (s + 1)⟩
-  refine hfold ps (List.range' 2 steps) hp_bounds (hpw 2 steps) ?_ ?_
-  · intro x hx
-    rw [List.mem_range'] at hx
-    omega
-  · rw [List.mem_range']
-    exact ⟨A - 2, by omega, by omega⟩
 
 lemma mem_eulerPass_acc (c M : ℕ) (ps : List ℕ) :
     ∀ (steps a fac : ℕ) (acc : List ℕ) (A : ℕ),
@@ -554,25 +254,61 @@ lemma filterSorted_mem (c M : ℕ) (ps : List ℕ) (hM : 1 < M)
       exact filterSorted_mem c M ps hM hdiv hprime steps (a + 1) (fac * a % M) (t :: ts) acc A x
         (by omega) (by simpa [Nat.add_sub_cancel] using hfac') ht hge' hmem (by omega) hsq
 
-def facModAux (M : ℕ) : ℕ → ℕ → ℕ → ℕ
-  | 0, _, acc => acc
-  | steps + 1, i, acc => facModAux M steps (i + 1) ((acc * i) % M)
+lemma filterSorted_pairwise (c M : ℕ) (ps : List ℕ) :
+    ∀ (steps a fac : ℕ) (targets acc : List ℕ),
+      targets.Pairwise (· < ·) → acc.Pairwise (· > ·) →
+      (∀ x ∈ acc, ∀ y ∈ targets, x < y) →
+      (∀ y ∈ targets, a ≤ y) →
+      (filterSorted c M ps steps a fac targets acc).Pairwise (· < ·)
+  | 0, _, _, _, acc, _, hacc, _, _ => by
+    simpa [filterSorted, List.pairwise_reverse] using hacc
+  | _ + 1, _, _, [], acc, _, hacc, _, _ => by
+    simpa [filterSorted, List.pairwise_reverse] using hacc
+  | steps + 1, a, fac, t :: ts, acc, ht, hacc, hlt, hge => by
+    simp only [filterSorted]
+    have hts : ts.Pairwise (· < ·) := (List.pairwise_cons.mp ht).2
+    have ht_lt : ∀ y ∈ ts, t < y := (List.pairwise_cons.mp ht).1
+    split_ifs with ha hok
+    · have ha_eq : a = t := by simpa using ha
+      subst ha_eq
+      refine filterSorted_pairwise c M ps steps (a + 1) _ ts (a :: acc) hts ?_ ?_ ?_
+      · exact List.pairwise_cons.mpr ⟨fun x hx => hlt x hx a (by simp), hacc⟩
+      · intro x hx y hy
+        rcases List.mem_cons.mp hx with rfl | hx'
+        · exact ht_lt y hy
+        · exact hlt x hx' y (List.mem_cons_of_mem _ hy)
+      · intro y hy; have := ht_lt y hy; omega
+    · have ha_eq : a = t := by simpa using ha
+      exact filterSorted_pairwise c M ps steps (a + 1) _ ts acc hts hacc
+        (fun x hx y hy => hlt x hx y (List.mem_cons_of_mem _ hy))
+        (fun y hy => by have := ht_lt y hy; omega)
+    · have hne : a ≠ t := by simpa using ha
+      have hta : a < t := by have := hge t (by simp); omega
+      exact filterSorted_pairwise c M ps steps (a + 1) _ (t :: ts) acc ht hacc hlt
+        (fun y hy => by
+          rcases List.mem_cons.mp hy with rfl | hy'
+          · omega
+          · have := ht_lt y hy'; omega)
 
-lemma facModAux_eq (M : ℕ) (hM : 1 < M) : ∀ (steps i acc : ℕ),
-    1 ≤ i → acc = (i - 1).factorial % M →
-    facModAux M steps i acc = (i - 1 + steps).factorial % M
-  | 0, i, acc, _, hacc => by simpa [facModAux] using hacc
-  | steps + 1, i, acc, hi, hacc => by
-    simp only [facModAux]
-    have hacc' : (acc * i) % M = i.factorial % M := by
-      rw [hacc, Nat.mod_mul_mod, mul_comm, Nat.mul_factorial_pred (by omega : i ≠ 0)]
-    have ih := facModAux_eq M hM steps (i + 1) ((acc * i) % M) (by omega)
-      (by simpa [Nat.add_sub_cancel] using hacc')
-    have hidx : i - 1 + (steps + 1) = i + 1 - 1 + steps := by omega
-    rw [hidx]
-    exact ih
+lemma filterSorted_ge (c M : ℕ) (ps : List ℕ) :
+    ∀ (steps a fac : ℕ) (targets acc : List ℕ) (x : ℕ),
+      2 ≤ a → (∀ y ∈ targets, 2 ≤ y) → (∀ y ∈ acc, 2 ≤ y) →
+      x ∈ filterSorted c M ps steps a fac targets acc → 2 ≤ x
+  | 0, _, _, _, acc, x, _, _, hacc, hx => by
+    simp only [filterSorted, List.mem_reverse] at hx; exact hacc x hx
+  | _ + 1, _, _, [], acc, x, _, _, hacc, hx => by
+    simp only [filterSorted, List.mem_reverse] at hx; exact hacc x hx
+  | steps + 1, a, fac, t :: ts, acc, x, ha, hts, hacc, hx => by
+    simp only [filterSorted] at hx
+    split_ifs at hx
+    · exact filterSorted_ge c M ps steps (a + 1) _ ts (a :: acc) x (by omega)
+        (fun y hy => hts y (by simp [hy]))
+        (fun y hy => by rcases List.mem_cons.mp hy with rfl | hy' <;> [exact ha; exact hacc y hy']) hx
+    · exact filterSorted_ge c M ps steps (a + 1) _ ts acc x (by omega)
+        (fun y hy => hts y (by simp [hy])) hacc hx
+    · exact filterSorted_ge c M ps steps (a + 1) _ (t :: ts) acc x (by omega) hts hacc hx
 
-/-! ## 3. Soundness for `SieveDefs` (`eulerPassTR` and `Leaf4096`) -/
+/-! ## 2. Soundness for `SieveDefs` (`stagedEuler` and `Word32Tree`) -/
 
 lemma modPowTR_eq : ∀ (f b e m acc : ℕ), 1 < m → acc < m → e < 2 ^ f →
     modPowTR f b e m acc = (acc * b ^ e) % m
@@ -625,6 +361,58 @@ lemma eulerPassTR_eq (c M : ℕ) (ps : List ℕ) (hprime : ∀ p ∈ ps, 1 < p �
     simp only [eulerPassTR, eulerPass, checkPrimesTR_eq c _ ps hprime]
     split_ifs <;> exact eulerPassTR_eq c M ps hprime steps (a + 1) ((fac * a) % M) _
 
+lemma filterSortedTR_eq (c M : ℕ) (ps : List ℕ) (hprime : ∀ p ∈ ps, 1 < p ∧ p < 2 ^ 20) :
+    ∀ (steps a fac : ℕ) (targets acc : List ℕ),
+      filterSortedTR c M ps steps a fac targets acc = filterSorted c M ps steps a fac targets acc
+  | 0, _, _, _, _ => rfl
+  | _ + 1, _, _, [], _ => rfl
+  | steps + 1, a, fac, t :: ts, acc => by
+    simp only [filterSortedTR, filterSorted, checkPrimesTR_eq c _ ps hprime]
+    split_ifs <;> exact filterSortedTR_eq c M ps hprime steps (a + 1) ((fac * a) % M) _ _
+
+lemma stagedEuler_mem (c : ℕ) (stages : List (ℕ × List ℕ)) (steps A x : ℕ)
+    (hA2 : 2 ≤ A) (hAlt : A < 2 + steps) (hsq : c * A.factorial + 1 = x * x)
+    (hne : stages ≠ [])
+    (hstages : ∀ st ∈ stages, 1 < st.1 ∧ ∀ p ∈ st.2, p ∣ st.1 ∧ Nat.Prime p ∧ p ≠ 2 ∧ p < 2 ^ 20) :
+    A ∈ stagedEuler c stages steps := by
+  cases stages with
+  | nil => exact absurd rfl hne
+  | cons st0 rest =>
+    obtain ⟨M0, ps0⟩ := st0
+    have h0 := hstages (M0, ps0) (by simp)
+    have h0_pr : ∀ p ∈ ps0, 1 < p ∧ p < 2 ^ 20 := fun p hp => ⟨(h0.2 p hp).2.1.one_lt, (h0.2 p hp).2.2.2⟩
+    have h0_div : ∀ p ∈ ps0, p ∣ M0 := fun p hp => (h0.2 p hp).1
+    have h0_prm : ∀ p ∈ ps0, Nat.Prime p ∧ p ≠ 2 ∧ p < 2 ^ 20 := fun p hp => (h0.2 p hp).2
+    have hfold : ∀ (rs : List (ℕ × List ℕ)) (targets : List ℕ),
+        (∀ st ∈ rs, 1 < st.1 ∧ ∀ p ∈ st.2, p ∣ st.1 ∧ Nat.Prime p ∧ p ≠ 2 ∧ p < 2 ^ 20) →
+        targets.Pairwise (· < ·) → (∀ y ∈ targets, 2 ≤ y) → A ∈ targets →
+        A ∈ rs.foldl (fun t (Mi : ℕ × List ℕ) => filterSortedTR c Mi.1 Mi.2 steps 2 1 t []) targets := by
+      intro rs
+      induction rs with
+      | nil => intro targets _ _ _ hmem; exact hmem
+      | cons r rs' ih =>
+        intro targets hrs hpw hge hmem
+        obtain ⟨Mi, psi⟩ := r
+        have hi := hrs (Mi, psi) (by simp)
+        have hi_pr : ∀ p ∈ psi, 1 < p ∧ p < 2 ^ 20 := fun p hp => ⟨(hi.2 p hp).2.1.one_lt, (hi.2 p hp).2.2.2⟩
+        have hi_div : ∀ p ∈ psi, p ∣ Mi := fun p hp => (hi.2 p hp).1
+        have hi_prm : ∀ p ∈ psi, Nat.Prime p ∧ p ≠ 2 ∧ p < 2 ^ 20 := fun p hp => (hi.2 p hp).2
+        simp only [List.foldl_cons, filterSortedTR_eq c Mi psi hi_pr]
+        refine ih _ (fun s hs => hrs s (by simp [hs])) ?_ ?_ ?_
+        · exact filterSorted_pairwise c Mi psi steps 2 1 targets [] hpw List.Pairwise.nil
+            (fun _ h => by simp at h) hge
+        · intro y hy
+          exact filterSorted_ge c Mi psi steps 2 1 targets [] y le_rfl hge (fun _ h => by simp at h) hy
+        · exact filterSorted_mem c Mi psi hi.1 hi_div hi_prm steps 2 1 targets [] A x le_rfl
+            (by simp [Nat.mod_eq_of_lt hi.1]) hpw hge hmem hAlt hsq
+    simp only [stagedEuler, eulerPassTR_eq c M0 ps0 h0_pr]
+    refine hfold rest _ (fun s hs => hstages s (by simp [hs])) ?_ ?_ ?_
+    · exact eulerPass_pairwise c M0 ps0 steps 2 1 [] List.Pairwise.nil (fun _ h => by simp at h)
+    · intro y hy
+      exact eulerPass_ge c M0 ps0 steps 2 1 [] y le_rfl (fun _ h => by simp at h) hy
+    · exact eulerPass_mem c M0 ps0 h0.1 h0_div h0_prm steps 2 1 [] A x le_rfl
+        (by simp [Nat.mod_eq_of_lt h0.1]) hA2 hAlt hsq
+
 lemma prodMod_eq (B k p : ℕ) (hp : 1 < p) :
     prodMod B k p = (∏ i ∈ Finset.range k, (B + 1 + i)) % p := by
   induction k with
@@ -640,87 +428,237 @@ lemma prodMod_mod (B k p : ℕ) : prodMod (B % p) k p = prodMod B k p := by
     congr 1
     simp [Nat.add_mod]
 
-lemma allCover_spec (m k p : ℕ) :
-    ∀ (n lo b : ℕ), allCover m k p n lo = true → lo ≤ b → b < lo + n →
-      m.testBit (prodMod b k p) = true
+lemma allCover_spec (t : Word32Tree) (k p : ℕ) :
+    ∀ (n lo b : ℕ), allCover t k p n lo = true → lo ≤ b → b < lo + n →
+      t.getBit (prodMod b k p) = true
   | 0, _, _, _, hlo, hlt => by omega
   | n + 1, lo, b, hcov, hlo, hlt => by
     simp only [allCover] at hcov
     split_ifs at hcov with hhead
     by_cases hbe : b = lo
     · subst hbe; exact hhead
-    · exact allCover_spec m k p n (lo + 1) b hcov (by omega) (by omega)
+    · exact allCover_spec t k p n (lo + 1) b hcov (by omega) (by omega)
 
-lemma checkLeafList_eq_true {fac M k B : ℕ}
+lemma checkTreeList_eq_true {fac M k B : ℕ}
     (hfac : fac = (∏ i ∈ Finset.range k, (B + 1 + i)) % M) :
-    ∀ (ps : List (ℕ × ℕ)),
+    ∀ (ps : List (ℕ × Word32Tree)),
       (∀ x ∈ ps, 1 < x.1 ∧ x.1 ∣ M ∧ allCover x.2 k x.1 x.1 0 = true) →
-      checkLeafList fac ps = true
+      checkTreeList fac ps = true
   | [], _ => rfl
-  | (p, m) :: ps, hps => by
-    have hp1 : 1 < p := (hps (p, m) (by simp)).1
-    have hpdvd : p ∣ M := (hps (p, m) (by simp)).2.1
-    have hcov : allCover m k p p 0 = true := (hps (p, m) (by simp)).2.2
+  | (p, t) :: ps, hps => by
+    have hp1 : 1 < p := (hps (p, t) (by simp)).1
+    have hpdvd : p ∣ M := (hps (p, t) (by simp)).2.1
+    have hcov : allCover t k p p 0 = true := (hps (p, t) (by simp)).2.2
     have hmod : fac % p = prodMod (B % p) k p := by
       rw [hfac, Nat.mod_mod_of_dvd _ hpdvd, ← prodMod_eq B k p hp1, prodMod_mod B k p]
-    have hhit : m.testBit (fac % p) = true := by
+    have hhit : t.getBit (fac % p) = true := by
       rw [hmod]
-      exact allCover_spec m k p p 0 (B % p) hcov (Nat.zero_le _)
+      exact allCover_spec t k p p 0 (B % p) hcov (Nat.zero_le _)
         (by simpa using Nat.mod_lt B (Nat.zero_lt_of_lt hp1))
-    simp only [checkLeafList, hhit, ↓reduceIte]
-    exact checkLeafList_eq_true hfac ps (fun x hx => hps x (by simp [hx]))
+    simp only [checkTreeList, hhit, ↓reduceIte]
+    exact checkTreeList_eq_true hfac ps (fun x hx => hps x (by simp [hx]))
 
-lemma mem_filterLeafPassMulti_acc (M : ℕ) (ps : List (ℕ × ℕ)) :
+lemma mem_filterTreePassMulti_acc (M : ℕ) (ps : List (ℕ × Word32Tree)) :
     ∀ (steps a fac : ℕ) (acc : List ℕ) (A : ℕ),
-      A ∈ acc → A ∈ filterLeafPassMulti M ps steps a fac acc
-  | 0, _, _, _, A, h => by simpa [filterLeafPassMulti] using h
+      A ∈ acc → A ∈ filterTreePassMulti M ps steps a fac acc
+  | 0, _, _, _, A, h => by simpa [filterTreePassMulti] using h
   | steps + 1, a, fac, acc, A, h => by
-    simp only [filterLeafPassMulti]
+    simp only [filterTreePassMulti]
     split_ifs
-    · exact mem_filterLeafPassMulti_acc M ps steps (a + 1) _ (a :: acc) A (List.mem_cons_of_mem _ h)
-    · exact mem_filterLeafPassMulti_acc M ps steps (a + 1) _ acc A h
+    · exact mem_filterTreePassMulti_acc M ps steps (a + 1) _ (a :: acc) A (List.mem_cons_of_mem _ h)
+    · exact mem_filterTreePassMulti_acc M ps steps (a + 1) _ acc A h
 
-lemma filterLeafPassMulti_mem (M : ℕ) (hM : 1 < M) (ps : List (ℕ × ℕ)) (k : ℕ)
+lemma filterTreePassMulti_pairwise (M : ℕ) (ps : List (ℕ × Word32Tree)) :
+    ∀ (steps a fac : ℕ) (acc : List ℕ),
+      acc.Pairwise (· > ·) → (∀ x ∈ acc, x < a) →
+      (filterTreePassMulti M ps steps a fac acc).Pairwise (· < ·)
+  | 0, _, _, acc, hacc, _ => by simpa [filterTreePassMulti, List.pairwise_reverse] using hacc
+  | steps + 1, a, fac, acc, hacc, hlt => by
+    simp only [filterTreePassMulti]
+    split_ifs
+    · refine filterTreePassMulti_pairwise M ps steps (a + 1) _ (a :: acc)
+        (List.pairwise_cons.mpr ⟨fun x hx => hlt x hx, hacc⟩) fun x hx => by
+          rcases List.mem_cons.mp hx with rfl | hx'
+          · omega
+          · exact lt_trans (hlt x hx') (by omega)
+    · exact filterTreePassMulti_pairwise M ps steps (a + 1) _ acc hacc fun x hx => lt_trans (hlt x hx) (by omega)
+
+lemma filterTreePassMulti_ge (M : ℕ) (ps : List (ℕ × Word32Tree)) :
+    ∀ (steps a fac : ℕ) (acc : List ℕ) (x : ℕ),
+      2 ≤ a → (∀ y ∈ acc, 2 ≤ y) → x ∈ filterTreePassMulti M ps steps a fac acc → 2 ≤ x
+  | 0, _, _, acc, x, _, hacc, hx => by simp only [filterTreePassMulti, List.mem_reverse] at hx; exact hacc x hx
+  | steps + 1, a, fac, acc, x, ha, hacc, hx => by
+    simp only [filterTreePassMulti] at hx
+    split_ifs at hx
+    · exact filterTreePassMulti_ge M ps steps (a + 1) _ (a :: acc) x (by omega)
+        (fun y hy => by rcases List.mem_cons.mp hy with rfl | hy' <;> [exact ha; exact hacc y hy']) hx
+    · exact filterTreePassMulti_ge M ps steps (a + 1) _ acc x (by omega) hacc hx
+
+lemma filterTreePassMulti_mem (M : ℕ) (hM : 1 < M) (ps : List (ℕ × Word32Tree)) (k : ℕ)
     (hps : ∀ x ∈ ps, 1 < x.1 ∧ x.1 ∣ M ∧ allCover x.2 k x.1 x.1 0 = true) :
     ∀ (steps a fac : ℕ) (acc : List ℕ) (A B : ℕ),
       1 ≤ a → fac = (a - 1).factorial % M →
       a ≤ A → A < a + steps →
       A.factorial = ∏ i ∈ Finset.range k, (B + 1 + i) →
-      A ∈ filterLeafPassMulti M ps steps a fac acc
+      A ∈ filterTreePassMulti M ps steps a fac acc
   | 0, a, _, _, A, _, _, _, hge, hlt, _ => by omega
   | steps + 1, a, fac, acc, A, B, ha, hfac, hge, hlt, hEq => by
-    simp only [filterLeafPassMulti]
+    simp only [filterTreePassMulti]
     have hfac' : (fac * a) % M = a.factorial % M := by
       rw [hfac, Nat.mod_mul_mod, mul_comm, Nat.mul_factorial_pred (by omega : a ≠ 0)]
     by_cases hAa : A = a
     · subst hAa
-      have hhit : checkLeafList (fac * A % M) ps = true :=
-        checkLeafList_eq_true (by rw [hfac', hEq]) ps hps
+      have hhit : checkTreeList (fac * A % M) ps = true :=
+        checkTreeList_eq_true (by rw [hfac', hEq]) ps hps
       rw [hhit]; simp only [ite_true]
-      exact mem_filterLeafPassMulti_acc M ps steps (A + 1) _ (A :: acc) A (by simp)
+      exact mem_filterTreePassMulti_acc M ps steps (A + 1) _ (A :: acc) A (by simp)
     · split_ifs
-      · exact filterLeafPassMulti_mem M hM ps k hps steps (a + 1) (fac * a % M) (a :: acc) A B
+      · exact filterTreePassMulti_mem M hM ps k hps steps (a + 1) (fac * a % M) (a :: acc) A B
           (by omega) (by simpa [Nat.add_sub_cancel] using hfac') (by omega) (by omega) hEq
-      · exact filterLeafPassMulti_mem M hM ps k hps steps (a + 1) (fac * a % M) acc A B
+      · exact filterTreePassMulti_mem M hM ps k hps steps (a + 1) (fac * a % M) acc A B
           (by omega) (by simpa [Nat.add_sub_cancel] using hfac') (by omega) (by omega) hEq
 
-lemma eulerPassState_eq (c M : ℕ) (ps : List ℕ) :
-    ∀ (steps a fac : ℕ) (acc : List ℕ),
-      eulerPassState c M ps steps a fac acc =
-        (eulerPassTR c M ps steps a fac acc, facModAux M steps a fac)
-  | 0, _, _, _ => rfl
-  | steps + 1, a, fac, acc => by
-    simp only [eulerPassState, eulerPassTR, facModAux]
-    split_ifs <;> exact eulerPassState_eq c M ps steps (a + 1) ((fac * a) % M) _
+lemma mem_filterTreeSortedMulti_acc (M : ℕ) (ps : List (ℕ × Word32Tree)) :
+    ∀ (steps a fac : ℕ) (targets acc : List ℕ) (A : ℕ),
+      A ∈ acc → A ∈ filterTreeSortedMulti M ps steps a fac targets acc
+  | 0, _, _, _, acc, A, h => by simpa [filterTreeSortedMulti] using h
+  | _ + 1, _, _, [], acc, A, h => by simpa [filterTreeSortedMulti] using h
+  | steps + 1, a, fac, t :: ts, acc, A, h => by
+    simp only [filterTreeSortedMulti]
+    split_ifs
+    · exact mem_filterTreeSortedMulti_acc M ps steps (a + 1) _ ts (a :: acc) A (List.mem_cons_of_mem _ h)
+    · exact mem_filterTreeSortedMulti_acc M ps steps (a + 1) _ ts acc A h
+    · exact mem_filterTreeSortedMulti_acc M ps steps (a + 1) _ (t :: ts) acc A h
 
-lemma filterLeafPassMultiState_eq (M : ℕ) (ps : List (ℕ × ℕ)) :
-    ∀ (steps a fac : ℕ) (acc : List ℕ),
-      filterLeafPassMultiState M ps steps a fac acc =
-        (filterLeafPassMulti M ps steps a fac acc, facModAux M steps a fac)
-  | 0, _, _, _ => rfl
-  | steps + 1, a, fac, acc => by
-    simp only [filterLeafPassMultiState, filterLeafPassMulti, facModAux]
-    split_ifs <;> exact filterLeafPassMultiState_eq M ps steps (a + 1) ((fac * a) % M) _
+lemma filterTreeSortedMulti_pairwise (M : ℕ) (ps : List (ℕ × Word32Tree)) :
+    ∀ (steps a fac : ℕ) (targets acc : List ℕ),
+      targets.Pairwise (· < ·) → acc.Pairwise (· > ·) →
+      (∀ x ∈ acc, ∀ y ∈ targets, x < y) → (∀ y ∈ targets, a ≤ y) →
+      (filterTreeSortedMulti M ps steps a fac targets acc).Pairwise (· < ·)
+  | 0, _, _, _, acc, _, hacc, _, _ => by simpa [filterTreeSortedMulti, List.pairwise_reverse] using hacc
+  | _ + 1, _, _, [], acc, _, hacc, _, _ => by simpa [filterTreeSortedMulti, List.pairwise_reverse] using hacc
+  | steps + 1, a, fac, t :: ts, acc, ht, hacc, hlt, hge => by
+    simp only [filterTreeSortedMulti]
+    have hts : ts.Pairwise (· < ·) := (List.pairwise_cons.mp ht).2
+    have ht_lt : ∀ y ∈ ts, t < y := (List.pairwise_cons.mp ht).1
+    split_ifs with ha hok
+    · have ha_eq : a = t := by simpa using ha
+      subst ha_eq
+      refine filterTreeSortedMulti_pairwise M ps steps (a + 1) _ ts (a :: acc) hts ?_ ?_ ?_
+      · exact List.pairwise_cons.mpr ⟨fun x hx => hlt x hx a (by simp), hacc⟩
+      · intro x hx y hy
+        rcases List.mem_cons.mp hx with rfl | hx'
+        · exact ht_lt y hy
+        · exact hlt x hx' y (List.mem_cons_of_mem _ hy)
+      · intro y hy; have := ht_lt y hy; omega
+    · have ha_eq : a = t := by simpa using ha
+      exact filterTreeSortedMulti_pairwise M ps steps (a + 1) _ ts acc hts hacc
+        (fun x hx y hy => hlt x hx y (List.mem_cons_of_mem _ hy))
+        (fun y hy => by have := ht_lt y hy; omega)
+    · have hne : a ≠ t := by simpa using ha
+      have hta : a < t := by have := hge t (by simp); omega
+      exact filterTreeSortedMulti_pairwise M ps steps (a + 1) _ (t :: ts) acc ht hacc hlt
+        (fun y hy => by
+          rcases List.mem_cons.mp hy with rfl | hy'
+          · omega
+          · have := ht_lt y hy'; omega)
+
+lemma filterTreeSortedMulti_ge (M : ℕ) (ps : List (ℕ × Word32Tree)) :
+    ∀ (steps a fac : ℕ) (targets acc : List ℕ) (x : ℕ),
+      2 ≤ a → (∀ y ∈ targets, 2 ≤ y) → (∀ y ∈ acc, 2 ≤ y) →
+      x ∈ filterTreeSortedMulti M ps steps a fac targets acc → 2 ≤ x
+  | 0, _, _, _, acc, x, _, _, hacc, hx => by simp only [filterTreeSortedMulti, List.mem_reverse] at hx; exact hacc x hx
+  | _ + 1, _, _, [], acc, x, _, _, hacc, hx => by simp only [filterTreeSortedMulti, List.mem_reverse] at hx; exact hacc x hx
+  | steps + 1, a, fac, t :: ts, acc, x, ha, hts, hacc, hx => by
+    simp only [filterTreeSortedMulti] at hx
+    split_ifs at hx
+    · exact filterTreeSortedMulti_ge M ps steps (a + 1) _ ts (a :: acc) x (by omega)
+        (fun y hy => hts y (by simp [hy]))
+        (fun y hy => by rcases List.mem_cons.mp hy with rfl | hy' <;> [exact ha; exact hacc y hy']) hx
+    · exact filterTreeSortedMulti_ge M ps steps (a + 1) _ ts acc x (by omega)
+        (fun y hy => hts y (by simp [hy])) hacc hx
+    · exact filterTreeSortedMulti_ge M ps steps (a + 1) _ (t :: ts) acc x (by omega) hts hacc hx
+
+lemma filterTreeSortedMulti_mem (M : ℕ) (hM : 1 < M) (ps : List (ℕ × Word32Tree)) (k : ℕ)
+    (hps : ∀ x ∈ ps, 1 < x.1 ∧ x.1 ∣ M ∧ allCover x.2 k x.1 x.1 0 = true) :
+    ∀ (steps a fac : ℕ) (targets acc : List ℕ) (A B : ℕ),
+      1 ≤ a → fac = (a - 1).factorial % M →
+      targets.Pairwise (· < ·) → (∀ y ∈ targets, a ≤ y) →
+      A ∈ targets → A < a + steps →
+      A.factorial = ∏ i ∈ Finset.range k, (B + 1 + i) →
+      A ∈ filterTreeSortedMulti M ps steps a fac targets acc
+  | 0, a, _, targets, acc, A, _, _, _, _, hge, hmem, hlt, _ => by have := hge A hmem; omega
+  | _ + 1, _, _, [], _, _, _, _, _, _, _, hmem, _, _ => by simp at hmem
+  | steps + 1, a, fac, t :: ts, acc, A, B, ha, hfac, ht, hge, hmem, hlt, hEq => by
+    simp only [filterTreeSortedMulti]
+    have hts : ts.Pairwise (· < ·) := (List.pairwise_cons.mp ht).2
+    have ht_lt : ∀ y ∈ ts, t < y := (List.pairwise_cons.mp ht).1
+    have hfac' : (fac * a) % M = a.factorial % M := by
+      rw [hfac, Nat.mod_mul_mod, mul_comm, Nat.mul_factorial_pred (by omega : a ≠ 0)]
+    by_cases hat : a = t
+    · have hbeq : (a == t) = true := by simpa using hat
+      simp only [hbeq, ↓reduceIte]
+      rcases List.mem_cons.mp hmem with rfl | hmem'
+      · have hhit : checkTreeList (fac * a % M) ps = true := by
+          rw [← hat] at hEq
+          exact checkTreeList_eq_true (by rw [hfac', hEq]) ps hps
+        rw [hhit, ← hat]; simp only [ite_true]
+        exact mem_filterTreeSortedMulti_acc M ps steps (a + 1) _ ts (a :: acc) a (by simp)
+      · split_ifs
+        · exact filterTreeSortedMulti_mem M hM ps k hps steps (a + 1) (fac * a % M) ts (a :: acc) A B
+            (by omega) (by simpa [Nat.add_sub_cancel] using hfac') hts
+            (fun y hy => by have := ht_lt y hy; omega) hmem' (by omega) hEq
+        · exact filterTreeSortedMulti_mem M hM ps k hps steps (a + 1) (fac * a % M) ts acc A B
+            (by omega) (by simpa [Nat.add_sub_cancel] using hfac') hts
+            (fun y hy => by have := ht_lt y hy; omega) hmem' (by omega) hEq
+    · have hbeq : (a == t) = false := beq_false_of_ne hat
+      simp only [hbeq, Bool.false_eq_true, ↓reduceIte]
+      have hge' : ∀ y ∈ t :: ts, a + 1 ≤ y := by
+        intro y hy
+        have hta : t ≥ a := hge t (by simp)
+        rcases List.mem_cons.mp hy with rfl | hy'
+        · omega
+        · have := ht_lt y hy'; omega
+      exact filterTreeSortedMulti_mem M hM ps k hps steps (a + 1) (fac * a % M) (t :: ts) acc A B
+        (by omega) (by simpa [Nat.add_sub_cancel] using hfac') ht hge' hmem (by omega) hEq
+
+lemma stagedTreeSieve_mem (k : ℕ) (stages : List (ℕ × List (ℕ × Word32Tree))) (steps A B : ℕ)
+    (hA2 : 2 ≤ A) (hAlt : A < 2 + steps)
+    (hEq : A.factorial = ∏ i ∈ Finset.range k, (B + 1 + i))
+    (hne : stages ≠ [])
+    (hstages : ∀ st ∈ stages, 1 < st.1 ∧ ∀ x ∈ st.2, 1 < x.1 ∧ x.1 ∣ st.1 ∧ allCover x.2 k x.1 x.1 0 = true) :
+    A ∈ stagedTreeSieve stages steps := by
+  cases stages with
+  | nil => exact absurd rfl hne
+  | cons st0 rest =>
+    obtain ⟨M0, ps0⟩ := st0
+    have h0 := hstages (M0, ps0) (by simp)
+    have hfold : ∀ (rs : List (ℕ × List (ℕ × Word32Tree))) (targets : List ℕ),
+        (∀ st ∈ rs, 1 < st.1 ∧ ∀ x ∈ st.2, 1 < x.1 ∧ x.1 ∣ st.1 ∧ allCover x.2 k x.1 x.1 0 = true) →
+        targets.Pairwise (· < ·) → (∀ y ∈ targets, 2 ≤ y) → A ∈ targets →
+        A ∈ rs.foldl (fun t st => filterTreeSortedMulti st.1 st.2 steps 2 1 t []) targets := by
+      intro rs
+      induction rs with
+      | nil => intro targets _ _ _ hmem; exact hmem
+      | cons r rs' ih =>
+        intro targets hrs hpw hge hmem
+        obtain ⟨Mi, psi⟩ := r
+        have hi := hrs (Mi, psi) (by simp)
+        simp only [List.foldl_cons]
+        refine ih _ (fun s hs => hrs s (by simp [hs])) ?_ ?_ ?_
+        · exact filterTreeSortedMulti_pairwise Mi psi steps 2 1 targets [] hpw List.Pairwise.nil
+            (fun _ h => by simp at h) hge
+        · intro y hy
+          exact filterTreeSortedMulti_ge Mi psi steps 2 1 targets [] y le_rfl hge (fun _ h => by simp at h) hy
+        · exact filterTreeSortedMulti_mem Mi hi.1 psi k hi.2 steps 2 1 targets [] A B (by omega)
+            (by simp [Nat.mod_eq_of_lt hi.1]) hpw hge hmem hAlt hEq
+    simp only [stagedTreeSieve]
+    refine hfold rest _ (fun s hs => hstages s (by simp [hs])) ?_ ?_ ?_
+    · exact filterTreePassMulti_pairwise M0 ps0 steps 2 1 [] List.Pairwise.nil (fun _ h => by simp at h)
+    · intro y hy
+      exact filterTreePassMulti_ge M0 ps0 steps 2 1 [] y le_rfl (fun _ h => by simp at h) hy
+    · exact filterTreePassMulti_mem M0 h0.1 ps0 k h0.2 steps 2 1 [] A B (by omega)
+        (by simp [Nat.mod_eq_of_lt h0.1]) hA2 hAlt hEq
 
 private lemma nat_eq_of_int_emod_eq {a b p : ℕ} (ha : a < p) (hb : b < p)
     (h : ((a : ℤ) % (p : ℤ)) = ((b : ℤ) % (p : ℤ))) : a = b := by
@@ -908,63 +846,63 @@ private lemma prod_consec_symm (k p b : ℕ) (hk : k ≤ p) (hb : b + k ≤ p) :
   rw [h2, Finset.prod_neg, Finset.card_range, ← Nat.cast_prod,
     Finset.prod_range_reflect (fun i => b + 1 + i) k]
 
-private lemma allCover_of_forall (m k p : ℕ)
-    (h : ∀ b < p, m.testBit (prodMod b k p) = true) :
-    ∀ n lo, lo + n ≤ p → allCover m k p n lo = true
+private lemma allCover_of_forall (t : Word32Tree) (k p : ℕ)
+    (h : ∀ b < p, t.getBit (prodMod b k p) = true) :
+    ∀ n lo, lo + n ≤ p → allCover t k p n lo = true
   | 0, _, _ => rfl
   | n + 1, lo, hle => by
     simp only [allCover, h lo (by omega), ↓reduceIte]
-    exact allCover_of_forall m k p h n (lo + 1) (by omega)
+    exact allCover_of_forall t k p h n (lo + 1) (by omega)
 
-private lemma allCoverEven_spec (m k p : ℕ) :
-    ∀ (n lo b : ℕ), allCoverEven m k p n lo = true → lo ≤ b → b < lo + n →
-      m.testBit (prodMid k b p) = true
+private lemma allCoverEven_spec (t : Word32Tree) (k p : ℕ) :
+    ∀ (n lo b : ℕ), allCoverEven t k p n lo = true → lo ≤ b → b < lo + n →
+      t.getBit (prodMid k b p) = true
   | 0, _, _, _, hlo, hlt => by omega
   | n + 1, lo, b, hcov, hlo, hlt => by
     simp only [allCoverEven] at hcov
     split_ifs at hcov with hhead
     by_cases hbe : b = lo
     · subst hbe; exact hhead
-    · exact allCoverEven_spec m k p n (lo + 1) b hcov (by omega) (by omega)
+    · exact allCoverEven_spec t k p n (lo + 1) b hcov (by omega) (by omega)
 
-private lemma allCoverOdd_spec (m k p : ℕ) :
-    ∀ (n lo b : ℕ), allCoverOdd m k p n lo = true → lo ≤ b → b < lo + n →
-      m.testBit (prodMid k b p) = true ∧ m.testBit ((p - prodMid k b p) % p) = true
+private lemma allCoverOdd_spec (t : Word32Tree) (k p : ℕ) :
+    ∀ (n lo b : ℕ), allCoverOdd t k p n lo = true → lo ≤ b → b < lo + n →
+      t.getBit (prodMid k b p) = true ∧ t.getBit ((p - prodMid k b p) % p) = true
   | 0, _, _, _, hlo, hlt => by omega
   | n + 1, lo, b, hcov, hlo, hlt => by
     simp only [allCoverOdd, Bool.and_eq_true] at hcov
     split_ifs at hcov with hhead
     by_cases hbe : b = lo
     · subst hbe; exact hhead
-    · exact allCoverOdd_spec m k p n (lo + 1) b hcov (by omega) (by omega)
+    · exact allCoverOdd_spec t k p n (lo + 1) b hcov (by omega) (by omega)
 
-lemma allCoverEven_add (m k p : ℕ) :
-    ∀ n1 n2 lo, allCoverEven m k p (n1 + n2) lo =
-      (allCoverEven m k p n1 lo && allCoverEven m k p n2 (lo + n1))
+lemma allCoverEven_add (t : Word32Tree) (k p : ℕ) :
+    ∀ n1 n2 lo, allCoverEven t k p (n1 + n2) lo =
+      (allCoverEven t k p n1 lo && allCoverEven t k p n2 (lo + n1))
   | 0, n2, lo => by simp [allCoverEven]
   | n1 + 1, n2, lo => by
     have : n1 + 1 + n2 = (n1 + n2) + 1 := by omega
     rw [this, allCoverEven, allCoverEven]
     split_ifs with h
-    · rw [allCoverEven_add m k p n1 n2 (lo + 1), show lo + 1 + n1 = lo + (n1 + 1) by omega]
+    · rw [allCoverEven_add t k p n1 n2 (lo + 1), show lo + 1 + n1 = lo + (n1 + 1) by omega]
     · rfl
 
-lemma allCoverOdd_add (m k p : ℕ) :
-    ∀ n1 n2 lo, allCoverOdd m k p (n1 + n2) lo =
-      (allCoverOdd m k p n1 lo && allCoverOdd m k p n2 (lo + n1))
+lemma allCoverOdd_add (t : Word32Tree) (k p : ℕ) :
+    ∀ n1 n2 lo, allCoverOdd t k p (n1 + n2) lo =
+      (allCoverOdd t k p n1 lo && allCoverOdd t k p n2 (lo + n1))
   | 0, n2, lo => by simp [allCoverOdd]
   | n1 + 1, n2, lo => by
     have : n1 + 1 + n2 = (n1 + n2) + 1 := by omega
     rw [this, allCoverOdd, allCoverOdd]
     split_ifs with h
-    · rw [allCoverOdd_add m k p n1 n2 (lo + 1), show lo + 1 + n1 = lo + (n1 + 1) by omega]
+    · rw [allCoverOdd_add t k p n1 n2 (lo + 1), show lo + 1 + n1 = lo + (n1 + 1) by omega]
     · rfl
 
-lemma allCover_of_even (m k p : ℕ) (hp : 49 < p)
+lemma allCover_of_even (t : Word32Tree) (k p : ℕ) (hp : 49 < p)
     (hk : k ∈ [6, 8, 10, 12, 14])
-    (h0 : m.testBit 0 = true)
-    (hcov : allCoverEven m k p ((p - k) / 2 + 1) 0 = true) :
-    allCover m k p p 0 = true := by
+    (h0 : t.getBit 0 = true)
+    (hcov : allCoverEven t k p ((p - k) / 2 + 1) 0 = true) :
+    allCover t k p p 0 = true := by
   have hk' : k ∈ [3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] := by
     rcases (by simpa using hk : k = 6 ∨ k = 8 ∨ k = 10 ∨ k = 12 ∨ k = 14) with
       rfl | rfl | rfl | rfl | rfl <;> simp
@@ -974,10 +912,10 @@ lemma allCover_of_even (m k p : ℕ) (hp : 49 < p)
   have hk_lt_p : k < p := by
     rcases (by simpa using hk : k = 6 ∨ k = 8 ∨ k = 10 ∨ k = 12 ∨ k = 14) with
       rfl | rfl | rfl | rfl | rfl <;> omega
-  refine allCover_of_forall m k p (fun b hb => ?_) p 0 (by omega)
+  refine allCover_of_forall t k p (fun b hb => ?_) p 0 (by omega)
   by_cases hb1 : b ≤ (p - k) / 2
   · rw [← prodMid_eq k b p hp hk']
-    exact allCoverEven_spec m k p ((p - k) / 2 + 1) 0 b hcov (Nat.zero_le _) (by omega)
+    exact allCoverEven_spec t k p ((p - k) / 2 + 1) 0 b hcov (Nat.zero_le _) (by omega)
   · by_cases hb2 : b < p - k
     · let b' := p - k - 1 - b
       have hb'_le : b' ≤ (p - k) / 2 := by omega
@@ -999,15 +937,15 @@ lemma allCover_of_even (m k p : ℕ) (hp : 49 < p)
             ((∏ i ∈ Finset.range k, (b' + 1 + i) : ℕ) : ℤ) % (p : ℤ) := by push_cast; rfl
         rw [hl, hr, Int.emod_emod, Int.emod_emod, h1]
       rw [hsymm, ← prodMid_eq k b' p hp hk']
-      exact allCoverEven_spec m k p ((p - k) / 2 + 1) 0 b' hcov (Nat.zero_le _) (by omega)
+      exact allCoverEven_spec t k p ((p - k) / 2 + 1) 0 b' hcov (Nat.zero_le _) (by omega)
     · rw [prod_consec_ge_sub_emod k p b (by omega) (by omega) hb]
       exact h0
 
-lemma allCover_of_odd (m k p : ℕ) (hp : 49 < p)
+lemma allCover_of_odd (t : Word32Tree) (k p : ℕ) (hp : 49 < p)
     (hk : k ∈ [3, 5, 7, 9, 11, 13, 15])
-    (h0 : m.testBit 0 = true)
-    (hcov : allCoverOdd m k p ((p - k) / 2 + 1) 0 = true) :
-    allCover m k p p 0 = true := by
+    (h0 : t.getBit 0 = true)
+    (hcov : allCoverOdd t k p ((p - k) / 2 + 1) 0 = true) :
+    allCover t k p p 0 = true := by
   have hk' : k ∈ [3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] := by
     rcases (by simpa using hk : k = 3 ∨ k = 5 ∨ k = 7 ∨ k = 9 ∨ k = 11 ∨ k = 13 ∨ k = 15) with
       rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp
@@ -1017,10 +955,10 @@ lemma allCover_of_odd (m k p : ℕ) (hp : 49 < p)
   have hk_lt_p : k < p := by
     rcases (by simpa using hk : k = 3 ∨ k = 5 ∨ k = 7 ∨ k = 9 ∨ k = 11 ∨ k = 13 ∨ k = 15) with
       rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> omega
-  refine allCover_of_forall m k p (fun b hb => ?_) p 0 (by omega)
+  refine allCover_of_forall t k p (fun b hb => ?_) p 0 (by omega)
   by_cases hb1 : b ≤ (p - k) / 2
   · rw [← prodMid_eq k b p hp hk']
-    exact (allCoverOdd_spec m k p ((p - k) / 2 + 1) 0 b hcov (Nat.zero_le _) (by omega)).1
+    exact (allCoverOdd_spec t k p ((p - k) / 2 + 1) 0 b hcov (Nat.zero_le _) (by omega)).1
   · by_cases hb2 : b < p - k
     · let b' := p - k - 1 - b
       have hb'_le : b' ≤ (p - k) / 2 := by omega
@@ -1050,7 +988,7 @@ lemma allCover_of_odd (m k p : ℕ) (hp : 49 < p)
             ((p - (∏ i ∈ Finset.range k, (b' + 1 + i)) % p : ℕ) : ℤ) % (p : ℤ) := by push_cast; rfl
         rw [hl, hr, Int.emod_emod, hmod_symm, hneg, ← hsub, Int.emod_emod]
       rw [hsymm]
-      exact (allCoverOdd_spec m k p ((p - k) / 2 + 1) 0 b' hcov (Nat.zero_le _) (by omega)).2
+      exact (allCoverOdd_spec t k p ((p - k) / 2 + 1) 0 b' hcov (Nat.zero_le _) (by omega)).2
     · rw [prod_consec_ge_sub_emod k p b (by omega) (by omega) hb]
       exact h0
 

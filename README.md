@@ -1,57 +1,91 @@
 # Surányi's Conjecture (Erdős Problem 373, `suranyi` variant) in Lean 4
 
-Complete, zero-`sorry`, zero-`native_decide`, pure-kernel Lean 4 formalization of **Surányi's Conjecture** (`Erdos373.erdos_373.variants.suranyi`):
+A Lean 4 proof of **Surányi's conjecture**, stated as `Erdos373.erdos_373.variants.suranyi` in
+[`google-deepmind/formal-conjectures`](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/373.lean):
 
-$$\{(n, a, b) \in \mathbb{N}^3 \mid n! = a!\, b! \land 1 < n \land 1 < a \land 1 < b \land b \le a \land a + 1 \ne n\} = \{(10, 7, 6)\}$$
+$$\{(n, a, b) \in \mathbb{N}^3 \mid n! = a!\, b! \land 1 < n \land 1 < a \land 1 < b \land b \le a \land a + 1 \ne n\} = \{(10, 7, 6)\}.$$
 
-Verified with `lake comparator` and `#print axioms Erdos373.erdos_373.variants.suranyi`:
+In words: apart from the trivial family $n! = (n-1)!\,n$ with $n = b!$ (excluded by $a + 1 \ne n$),
+the only solution of $a!\,b! = n!$ with $1 < b \le a$ is $6!\,7! = 10!$.
+
+The proof has no `sorry` and no `native_decide`. It depends only on the standard axioms:
+
 ```
 'Erdos373.erdos_373.variants.suranyi' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
-## Scope and Provenance
+## The statement
 
-- **What this settles:** The two-factorial case $A!\, B! = C!$ with $2 \le A \le B$ and $B + 2 \le C$ (`Erdos373.erdos_373.variants.suranyi`), matching `google-deepmind/formal-conjectures` (`FormalConjectures/ErdosProblems/373.lean`) verbatim in [Challenge.lean](Challenge.lean). It does **not** address the general multi-factorial Erdős Problem #373 (`Erdos373.erdos_373`) or Hickerson's conjecture for three or more factorials.
-- **External mathematical machinery:** In the asymptotic regime (`A > cutoff`), [Suranyi.lean](src/SuranyiProof/Suranyi.lean) uses the local, cyclic, and spectral degree-six theorems from `OAI.NumberTheory.Beal.*` (`github.com/openai/math`, commit `d8a83e95f2784780115951f4e26343f0de305676`, Apache-2.0). While those Lean modules verify cleanly under the standard axioms `[propext, Classical.choice, Quot.sound]`, the underlying mathematical papers in `openai/math` are currently awaiting independent human peer review.
+- [`Challenge.lean`](Challenge.lean) reproduces `Erdos373.erdos_373.variants.suranyi` verbatim
+  from `formal-conjectures` (`FormalConjectures/ErdosProblems/373.lean`), importing only Mathlib.
+- [`Solution.lean`](Solution.lean) proves it, and [`comparator.json`](comparator.json) configures
+  [Comparator](https://github.com/leanprover/comparator) to check that `Solution` proves exactly
+  the `Challenge` statement using only `propext`, `Quot.sound` and `Classical.choice`.
+- Read as triples $(n, a, b)$, the conditions $1 < b \le a$ and $a + 1 \ne n$ are the usual
+  normalisation of Surányi's problem: $b \le a$ removes the symmetric duplicate, $1 < b$ removes
+  $b! = 1$, and $a + 1 \ne n$ removes the trivial infinite family above.
 
-## Informal Proof Outline
+## Scope and limitations
 
-Set $A = b$, $B = a$, $C = n$, and $k = C - B \ge 2$, so the equation becomes:
-$$A! = (B + 1)(B + 2)\cdots(B + k), \qquad 2 \le A \le B.$$
+- This settles only the two-factorial case $a!\,b! = n!$. It does **not** settle Erdős
+  Problem 373 itself (`Erdos373.erdos_373`, arbitrarily many factorials), nor Hickerson's
+  conjecture on products of three or more factorials.
+- The proof imports results from the Lean formalization in
+  [`openai/math`](https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean)
+  (`OAI.NumberTheory.Beal.*`, commit `d8a83e95f2784780115951f4e26343f0de305676`, Apache-2.0). The
+  806 modules of its transitive import closure are vendored under [`OAI/`](OAI), with checksums in
+  `OAI/SHA256SUMS`. They are adapted to Lean `v4.35.0-rc2` / Mathlib `065356127b1d` by the lemma
+  renames listed in [`OAI/PATCHES.md`](OAI/PATCHES.md), with no statement changes. Everything is
+  checked by Lean's kernel together with this project.
 
-1. **Legendre $2$-adic compression (`k ≤ 15` for large `A`, `Suranyi.lean`):**
-   Using $v_2(m!) = m - s_2(m)$ (`v2_suranyi_ineq`), $A! = (B+1)\cdots(B+k)$ yields $A \le k + \lfloor \log_2 B \rfloor + s_2(A)$. Combined with $2^A (B+1)^k \le 2^A A! \le (A+1)^A$ (`two_pow_mul_factorial_le`, `succ_pow_le_factorial_of_mul`):
-   - For $700 \le A \le 100{,}000$, this forces $k \le 15$ (`k_bound_of_v2_le_100000`).
-   - For $A > 100{,}000$, it forces an upper bound on $k$ (`k_bound_of_v2_gt_100000`).
-   - For $2 \le A < 700$ and $k \ge 16$, `k_bound_of_v2_lt_700` and `smallALCheckRange` eliminate all cases by kernel computation (`decide +kernel`).
-2. **Asymptotic elimination via Chebyshev bounds and `(2, 3)`-blocks (`ChebyshevBound.lean`, `SuranyiAsymptotic.lean`, `Suranyi.lean`):**
-   For each $2 \le k \le 15$, consecutive factors in $(B+1)\cdots(B+k)$ are paired into disjoint $2$- and $3$-blocks $(Q, L)$ with $Q + 1 = L$ (`SuranyiAsymptotic.blocks B k`). Combining the `OAI.NumberTheory.Beal` degree-six local/spectral estimate (`degreeSix_piecewise` via `Spectral.inequality`) with an elementary Chebyshev upper bound on $\theta(x) \le \psi(x)$ and a prime-factor deficit sum over $A!$ rules out all solutions above finite $k \bmod 3$ cutoffs:
-   - $k \in \{2, 4\}$: $A > 580{,}000$,
-   - $k \equiv 0 \pmod 3$: $A > 55{,}000$,
-   - $k \equiv 2 \pmod 3$: $A > 112{,}000$,
-   - $k \equiv 1 \pmod 3$: $A > 165{,}000$.
-3. **Pure-kernel finite modular sieves (`SieveDefs.lean`, `SieveCore.lean`, `generate_sieves.py`):**
-   - For $k \in \{2, 4\}$ and $2 \le A \le 580{,}000$, quadratic discriminant identities $4 A! + 1 = (2B + 3)^2$ ($k=2$) and $A! + 1 = (B^2 + 5B + 5)^2$ ($k=4$) are eliminated via CRT-packed Legendre-symbol passes modulo 19 primes $> 580{,}000$ (`SieveK2`, `SieveK4`).
-   - For $3 \le k \le 15$ below each cutoff, greedy set-cover primes, midpoint polynomial identities (`prodMid`), symmetric half-range `allCoverEven` / `allCoverOdd`, and $4096$-bit bitset trees (`Leaf4096`) prove by `decide +kernel` that the sole remaining solution is $(A, B, C) = (6, 7, 10)$.
+## Literature and novelty
 
-## Repository Structure
+Surányi conjectured that $6!\,7! = 10!$ is the only non-trivial solution of $a!\,b! = n!$ (see
+[erdosproblems.com/373](https://www.erdosproblems.com/373) and the `formal-conjectures` entry).
+Earlier work known to us gives conditional results (via linear forms in logarithms or the abc
+conjecture, by Luca, Saradha and Shorey) and computational verification for large ranges
+(Habsieger). We are not aware of a previous unconditional proof. This statement of novelty rests
+on our own literature search and the Erdős problems database, not on an exhaustive survey.
 
-- `Challenge.lean` — Verbatim statement of `Erdos373.erdos_373.variants.suranyi`.
-- `Solution.lean` — Proof of `Erdos373.erdos_373.variants.suranyi` from `Suranyi.suranyi_complete`.
-- `comparator.json` — `lake comparator` configuration checking `Erdos373.erdos_373.variants.suranyi`.
-- `formalization.yaml` — Metadata manifest (`v0.4` schema).
-- `src/SuranyiProof/` — Proof modules (`module`-header enabled, each `≤ 4,045` lines).
-- `OAI/` — `806`-module transitive import closure of `OAI.NumberTheory.Beal.*` from `github.com/openai/math` (commit `d8a83e95f2784780115951f4e26343f0de305676`, Apache-2.0), with `OAI/SHA256SUMS` and `OAI/PATCHES.md`.
-- `generate_sieves.py` — Generator for all finite modular sieve certificates.
+## Authorship, AI involvement and review
 
-## Building & Verification
+- Author and maintainer: Siddhartha Mahajan.
+- The Lean development, including the generator `generate_sieves.py`, was produced with
+  substantial AI assistance:
+  - Gemini 4 Hydrogen in Google Antigravity (agent mode) for most of the formalization;
+  - Gemini 4 Neon (high reasoning, in the Gemini app) as a consulted reviewer, whose
+    suggestions were applied;
+  - Claude Code (Claude Opus 5.5 and Claude Sonnet 5.5) for later proof repairs, splitting the
+    `k = 2` certificate into windows, and documentation.
+
+  The author directed the work and checked the results. `formalization.yaml` records the same.
+- Checking before submission: a full `lake build` of this commit, and `#print axioms` as above.
+  No independent human review of the proof has taken place.
+
+## Repository layout
+
+- `Challenge.lean`, `Solution.lean`, `comparator.json`, `formalization.yaml`, `LICENSE`.
+- `src/SuranyiProof/`: proof modules. Every file uses a `module` header and has at most 2,100 lines.
+- `generate_sieves.py` regenerates the generated modules `SieveK2*.lean`, `SieveK4.lean`,
+  `SieveTrees_*.lean` and `SieveMod*.lean`.
+- `OAI/`: the vendored `openai/math` modules described above.
+
+## Building
 
 ```sh
 lake exe cache get
 lake build
 ```
 
-To run `lake comparator` locally (on macOS without `bubblewrap`, pass `--inadvisably-no-sandbox`; on Linux CI with `bubblewrap`, omit it):
+Comparator (on macOS without `bubblewrap`, add `--inadvisably-no-sandbox`):
+
 ```sh
-lake comparator --inadvisably-no-sandbox
+lake comparator
 ```
+
+Some modules use a lot of memory when built in parallel. Building one module at a time keeps
+the peak around 5 GB.
+
+## Licence
+
+Apache-2.0 (see [`LICENSE`](LICENSE)). The vendored `OAI/` files are Apache-2.0 from `openai/math`.

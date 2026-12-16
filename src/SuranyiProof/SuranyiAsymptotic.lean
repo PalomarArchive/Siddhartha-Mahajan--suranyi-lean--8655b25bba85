@@ -1,6 +1,6 @@
 /-
-  Asymptotic closure (`suranyi_gt_cutoff`) using `ChebyshevBound.theta_le_chebyshev`
-  and disjoint `2`/`3`-blocks for all `A > cutoff(k mod 3)`.
+  Asymptotic closure (`suranyi_gt_cutoff`) using `ChebyshevBound.theta_le_chebyshev`,
+  `ChebyshevBound.theta_ge_chebyshev`, optimized asymmetric `(2, 3)`-blocks, and `q = 361/100, M = 27`.
 -/
 
 
@@ -16,33 +16,150 @@ namespace SuranyiAsymptotic
 
 open Real Chebyshev
 
-def lowDeficit (v : ℕ) : ℝ :=
-  match v with
-  | 1 => 0.80
-  | 2 => 0.60
-  | 3 => 0.46
-  | 4 => 0.31
-  | 5 => 0.22
-  | 6 => 0.16
-  | 7 => 0.12
-  | 8 => 0.08
-  | 9 => 0.05
-  | 10 => 0.03
+/-- Worst-case per-prime deficit on the `true` (short-flag) side for `q = 361/100, M = 27`
+    relative to `0.31718 * v_p(Q or L)`. -/
+def lowDeficitTQ : ℕ → ℚ
+  | 1 => 0.81718
+  | 2 => 0.63436
+  | 3 => 0.5308
+  | 4 => 0.3687
+  | 5 => 0.2836
+  | 6 => 0.2295
+  | 7 => 0.1915
+  | 8 => 0.1630
+  | 9 => 0.1407
+  | 10 => 0.1226
+  | 11 => 0.1076
+  | 12 => 0.0948
+  | 13 => 0.0836
+  | 14 => 0.0739
+  | 15 => 0.0651
+  | 16 => 0.0573
+  | 17 => 0.0501
+  | 18 => 0.0435
+  | 19 => 0.0375
+  | 20 => 0.0318
+  | 21 => 0.0265
+  | 22 => 0.0215
+  | 23 => 0.0168
+  | 24 => 0.0123
+  | 25 => 0.0080
+  | 26 => 0.0039
   | _ => 0
 
-lemma lowDeficit_nonneg (v : ℕ) : 0 ≤ lowDeficit v := by
-  rcases v with _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ <;> simp [lowDeficit] <;> norm_num
+/-- Worst-case per-prime deficit on the `false` (long-flag) side for `q = 361/100, M = 27`
+    relative to `0.14899 * v_p(Q or L)`. -/
+def lowDeficitFQ : ℕ → ℚ
+  | 1 => 0.64899
+  | 2 => 0.29798
+  | 3 => 0.4033
+  | 4 => 0.2802
+  | 5 => 0.2155
+  | 6 => 0.1744
+  | 7 => 0.1455
+  | 8 => 0.1239
+  | 9 => 0.1070
+  | 10 => 0.0932
+  | 11 => 0.0818
+  | 12 => 0.0720
+  | 13 => 0.0636
+  | 14 => 0.0562
+  | 15 => 0.0495
+  | 16 => 0.0436
+  | 17 => 0.0381
+  | 18 => 0.0332
+  | 19 => 0.0285
+  | 20 => 0.0242
+  | 21 => 0.0202
+  | 22 => 0.0164
+  | 23 => 0.0128
+  | 24 => 0.0094
+  | 25 => 0.0062
+  | 26 => 0.0030
+  | _ => 0
 
-lemma lowDeficit_le (v : ℕ) : lowDeficit v ≤ 0.80 := by
-  rcases v with _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ <;> norm_num [lowDeficit]
+noncomputable def lowDeficitT (v : ℕ) : ℝ := (lowDeficitTQ v : ℝ)
+noncomputable def lowDeficitF (v : ℕ) : ℝ := (lowDeficitFQ v : ℝ)
 
-lemma lowDeficit_antitone {u v : ℕ} (hu : 1 ≤ u) (huv : u ≤ v) :
-    lowDeficit v ≤ lowDeficit u := by
-  rcases u with _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | u'
-  · omega
-  all_goals
-    rcases v with _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | v' <;>
-      first | omega | norm_num [lowDeficit]
+lemma lowDeficitTQ_nonneg (v : ℕ) : 0 ≤ lowDeficitTQ v := by
+  rcases v with _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ <;>
+    norm_num [lowDeficitTQ]
+
+lemma lowDeficitFQ_nonneg (v : ℕ) : 0 ≤ lowDeficitFQ v := by
+  rcases v with _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ <;>
+    norm_num [lowDeficitFQ]
+
+lemma lowDeficitTQ_le (v : ℕ) : lowDeficitTQ v ≤ 0.81718 := by
+  rcases v with _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ <;>
+    norm_num [lowDeficitTQ]
+
+lemma lowDeficitFQ_le (v : ℕ) : lowDeficitFQ v ≤ 0.64899 := by
+  rcases v with _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ <;>
+    norm_num [lowDeficitFQ]
+
+lemma lowDeficitTQ_of_ge {v : ℕ} (hv : 27 ≤ v) : lowDeficitTQ v = 0 := by
+  rcases v with _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ <;>
+    first | omega | norm_num [lowDeficitTQ]
+
+lemma lowDeficitFQ_of_ge {v : ℕ} (hv : 27 ≤ v) : lowDeficitFQ v = 0 := by
+  rcases v with _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ <;>
+    first | omega | norm_num [lowDeficitFQ]
+
+lemma lowDeficitT_of_ge {v : ℕ} (hv : 27 ≤ v) : lowDeficitT v = 0 := by
+  unfold lowDeficitT; rw [lowDeficitTQ_of_ge hv, Rat.cast_zero]
+
+lemma lowDeficitF_of_ge {v : ℕ} (hv : 27 ≤ v) : lowDeficitF v = 0 := by
+  unfold lowDeficitF; rw [lowDeficitFQ_of_ge hv, Rat.cast_zero]
+
+/-- Per-prime deficit for a coprime `(Q, L)` block with orientation `swap`. -/
+noncomputable def blockDeficit (Q L : ℕ) (swap : Bool) (p : ℕ) : ℝ :=
+  if swap then lowDeficitF (Q.factorization p) + lowDeficitT (L.factorization p)
+  else lowDeficitT (Q.factorization p) + lowDeficitF (L.factorization p)
+
+lemma blockDeficit_nonneg (Q L : ℕ) (swap : Bool) (p : ℕ) : 0 ≤ blockDeficit Q L swap p := by
+  unfold blockDeficit lowDeficitT lowDeficitF
+  cases swap
+  · exact add_nonneg (by exact_mod_cast lowDeficitTQ_nonneg _) (by exact_mod_cast lowDeficitFQ_nonneg _)
+  · exact add_nonneg (by exact_mod_cast lowDeficitFQ_nonneg _) (by exact_mod_cast lowDeficitTQ_nonneg _)
+
+lemma blockDeficit_zero {Q L : ℕ} (swap : Bool) {p : ℕ}
+    (hQ : Q.factorization p = 0) (hL : L.factorization p = 0) :
+    blockDeficit Q L swap p = 0 := by
+  unfold blockDeficit lowDeficitT lowDeficitF
+  rw [hQ, hL]
+  split_ifs <;> norm_num [lowDeficitTQ, lowDeficitFQ]
+
+lemma blockDeficit_le_max {Q L p : ℕ} (hcop : Nat.Coprime Q L) (swap : Bool) (hp : Nat.Prime p) :
+    blockDeficit Q L swap p ≤ 0.81718 := by
+  unfold blockDeficit lowDeficitT lowDeficitF
+  have hTle : (lowDeficitTQ (Q.factorization p) : ℝ) ≤ 0.81718 :=
+    (by exact_mod_cast lowDeficitTQ_le _ : (lowDeficitTQ _ : ℝ) ≤ ((0.81718 : ℚ) : ℝ)).trans (by norm_num)
+  have hFle : (lowDeficitFQ (Q.factorization p) : ℝ) ≤ 0.81718 :=
+    (by exact_mod_cast (lowDeficitFQ_le _).trans (by norm_num : (0.64899 : ℚ) ≤ 0.81718) :
+      (lowDeficitFQ _ : ℝ) ≤ ((0.81718 : ℚ) : ℝ)).trans (by norm_num)
+  have hTleL : (lowDeficitTQ (L.factorization p) : ℝ) ≤ 0.81718 :=
+    (by exact_mod_cast lowDeficitTQ_le _ : (lowDeficitTQ _ : ℝ) ≤ ((0.81718 : ℚ) : ℝ)).trans (by norm_num)
+  have hFleL : (lowDeficitFQ (L.factorization p) : ℝ) ≤ 0.81718 :=
+    (by exact_mod_cast (lowDeficitFQ_le _).trans (by norm_num : (0.64899 : ℚ) ≤ 0.81718) :
+      (lowDeficitFQ _ : ℝ) ≤ ((0.81718 : ℚ) : ℝ)).trans (by norm_num)
+  by_cases hQ : p ∣ Q
+  · have hL : ¬ p ∣ L := fun h => hp.not_dvd_one (hcop.gcd_eq_one ▸ Nat.dvd_gcd hQ h)
+    rw [Nat.factorization_eq_zero_of_not_dvd hL]
+    cases swap
+    · have h0 : lowDeficitFQ 0 = 0 := by norm_num [lowDeficitFQ]
+      simp only [Bool.false_eq_true, ite_false, h0, Rat.cast_zero, add_zero]
+      exact hTle
+    · have h0 : lowDeficitTQ 0 = 0 := by norm_num [lowDeficitTQ]
+      simp only [ite_true, h0, Rat.cast_zero, add_zero]
+      exact hFle
+  · rw [Nat.factorization_eq_zero_of_not_dvd hQ]
+    cases swap
+    · have h0 : lowDeficitTQ 0 = 0 := by norm_num [lowDeficitTQ]
+      simp only [Bool.false_eq_true, ite_false, h0, Rat.cast_zero, zero_add]
+      exact hFleL
+    · have h0 : lowDeficitFQ 0 = 0 := by norm_num [lowDeficitFQ]
+      simp only [ite_true, h0, Rat.cast_zero, zero_add]
+      exact hTleL
 
 lemma log_factorial_ge (A : ℕ) : (A : ℝ) * Real.log A - A ≤ Real.log (A.factorial) := by
   have hT : Real.log (A.factorial) = ChebyshevBound.T A := by
@@ -55,114 +172,208 @@ lemma log_factorial_ge (A : ℕ) : (A : ℝ) * Real.log A - A ≤ Real.log (A.fa
   rw [hT]
   exact ChebyshevBound.T_bound_lo A
 
-/-- Disjoint `2`- and `3`-blocks `(Q, L)` with `1 + Q = L` from `[B + 1, B + k]`. -/
-def blocks (B : ℕ) : ℕ → List (ℕ × ℕ)
+/-- Weighted `(w, Q, L, swap)` block entry (`w` copies of `(Q, L)` with orientation `swap`). -/
+structure BlockEntry where
+  w : ℕ
+  Q : ℕ
+  L : ℕ
+  swap : Bool
+
+/-- Optimized asymmetric / overlapping `(2, 3)`-blocks from `[B + 1, B + k]`. -/
+def blocks (B : ℕ) : ℕ → List BlockEntry
   | 0 => []
   | 1 => []
-  | 2 => [(B + 1, B + 2)]
-  | 3 => [((B + 1) * (B + 3), (B + 2) ^ 2)]
-  | 4 => [(B + 1, B + 2), (B + 3, B + 4)]
-  | k + 3 => ((B + 1) * (B + 3), (B + 2) ^ 2) :: blocks (B + 3) k
+  | 2 => [⟨1, B + 1, B + 2, false⟩, ⟨1, B + 1, B + 2, true⟩]
+  | 3 => [⟨2, (B + 1) * (B + 3), (B + 2) ^ 2, true⟩]
+  | 4 => [⟨1, (B + 1) * (B + 3), (B + 2) ^ 2, true⟩,
+          ⟨1, (B + 2) * (B + 4), (B + 3) ^ 2, true⟩]
+  | 5 => [⟨2, (B + 1) * (B + 3), (B + 2) ^ 2, true⟩,
+          ⟨1, B + 4, B + 5, false⟩, ⟨1, B + 4, B + 5, true⟩,
+          ⟨1, B + 1, B + 2, false⟩, ⟨1, B + 1, B + 2, true⟩,
+          ⟨2, (B + 3) * (B + 5), (B + 4) ^ 2, true⟩]
+  | k' + 6 =>
+      let w := if (k' + 6) % 3 = 2 then 4 else 2
+      ⟨w, (B + 1) * (B + 3), (B + 2) ^ 2, true⟩ :: blocks (B + 3) (k' + 3)
 
-lemma blocks_valid (B k : ℕ) : ∀ p ∈ blocks B k, 1 + p.1 = p.2 ∧ 0 < p.1 ∧ 0 < p.2 := by
+lemma blocks_valid (B k : ℕ) : ∀ e ∈ blocks B k, 1 + e.Q = e.L ∧ 0 < e.Q ∧ 0 < e.L := by
   induction k using Nat.strong_induction_on generalizing B with
   | h k ih =>
     match k with
     | 0 | 1 => simp [blocks]
     | 2 =>
-      intro p hp
-      simp only [blocks, List.mem_singleton] at hp
-      subst hp; exact ⟨by omega, by omega, by omega⟩
+      intro e he
+      simp only [blocks, List.mem_cons, List.not_mem_nil, or_false] at he
+      rcases he with rfl | rfl <;> exact ⟨by ring, by positivity, by positivity⟩
     | 3 =>
-      intro p hp
-      simp only [blocks, List.mem_singleton] at hp
-      subst hp
-      refine ⟨by ring, by positivity, by positivity⟩
+      intro e he
+      simp only [blocks, List.mem_singleton] at he
+      subst he; exact ⟨by ring, by positivity, by positivity⟩
     | 4 =>
-      intro p hp
-      simp only [blocks, List.mem_cons, List.not_mem_nil, or_false] at hp
-      rcases hp with rfl | rfl <;> exact ⟨by omega, by omega, by omega⟩
-    | k' + 5 =>
-      intro p hp
-      simp only [blocks, List.mem_cons] at hp
-      rcases hp with rfl | hp'
-      · refine ⟨by ring, by positivity, by positivity⟩
-      · exact ih (k' + 2) (by omega) (B + 3) p hp'
+      intro e he
+      simp only [blocks, List.mem_cons, List.not_mem_nil, or_false] at he
+      rcases he with rfl | rfl <;> exact ⟨by ring, by positivity, by positivity⟩
+    | 5 =>
+      intro e he
+      simp only [blocks, List.mem_cons, List.not_mem_nil, or_false] at he
+      rcases he with rfl | rfl | rfl | rfl | rfl | rfl
+      · exact ⟨by ring, by positivity, by positivity⟩
+      · exact ⟨by ring, by positivity, by positivity⟩
+      · exact ⟨by ring, by positivity, by positivity⟩
+      · exact ⟨by ring, by positivity, by positivity⟩
+      · exact ⟨by ring, by positivity, by positivity⟩
+      · exact ⟨by ring, by positivity, by positivity⟩
+    | k' + 6 =>
+      intro e he
+      simp only [blocks, List.mem_cons] at he
+      rcases he with rfl | he'
+      · exact ⟨by ring, by positivity, by positivity⟩
+      · exact ih (k' + 3) (by omega) (B + 3) e he'
 
-lemma blocks_length_le (B k : ℕ) : (blocks B k).length ≤ k := by
-  induction k using Nat.strong_induction_on generalizing B with
-  | h k ih =>
-    match k with
-    | 0 | 1 => simp [blocks]
-    | 2 | 3 => simp [blocks]; try omega
-    | 4 => simp [blocks]
-    | k' + 5 =>
-      simp only [blocks, List.length_cons]
-      have := ih (k' + 2) (by omega) (B + 3)
-      omega
-
-/-- Weight `w(k)` = number of `log B` units in `∑_{(Q, L) ∈ blocks B k} log Q`. -/
-def blockWeight : ℕ → ℕ
+/-- Total weight `∑ e.w` across `blocks B k`. -/
+def sumW : ℕ → ℕ
   | 0 => 0
   | 1 => 0
-  | 2 => 1
+  | 2 => 2
   | 3 => 2
   | 4 => 2
-  | k + 3 => 2 + blockWeight k
+  | 5 => 8
+  | k' + 6 => (if (k' + 6) % 3 = 2 then 4 else 2) + sumW (k' + 3)
 
-lemma blocks_log_sum_ge (B k : ℕ) (hB : 1 ≤ B) :
-    (blockWeight k : ℝ) * Real.log (B + 1) ≤ (blocks B k).foldl (fun acc p => acc + Real.log p.1) 0 := by
-  have hfold_add (l : List (ℕ × ℕ)) (init : ℝ) :
-      l.foldl (fun acc p => acc + Real.log p.1) init =
-        init + l.foldl (fun acc p => acc + Real.log p.1) 0 := by
+lemma sumW_eq_foldl_real (B k : ℕ) : (blocks B k).foldl (fun acc e => acc + (e.w : ℝ)) 0 = (sumW k : ℝ) := by
+  have hadd (l : List BlockEntry) (init : ℝ) :
+      l.foldl (fun acc e => acc + (e.w : ℝ)) init = init + l.foldl (fun acc e => acc + (e.w : ℝ)) 0 := by
     induction l generalizing init with
     | nil => simp
     | cons x xs ih =>
       simp only [List.foldl_cons, zero_add]
-      rw [ih (init + Real.log x.1), ih (Real.log x.1)]
-      ring
+      rw [ih (init + (x.w : ℝ)), ih (x.w : ℝ)]; ring
   induction k using Nat.strong_induction_on generalizing B with
   | h k ih =>
     match k with
-    | 0 | 1 => simp [blocks, blockWeight]
+    | 0 | 1 | 2 | 3 | 4 | 5 => simp [blocks, sumW]; try norm_num
+    | k' + 6 =>
+      simp only [blocks, sumW, List.foldl_cons, zero_add]
+      rw [hadd, ih (k' + 3) (by omega) (B + 3)]
+      push_cast; ring
+
+lemma sumW_eq_foldl (B k : ℕ) : (blocks B k).foldl (fun acc e => acc + e.w) 0 = sumW k := by
+  have hadd (l : List BlockEntry) (init : ℕ) :
+      l.foldl (fun acc e => acc + e.w) init = init + l.foldl (fun acc e => acc + e.w) 0 := by
+    induction l generalizing init with
+    | nil => simp
+    | cons x xs ih => simp only [List.foldl_cons, zero_add]; rw [ih (init + x.w), ih x.w]; omega
+  induction k using Nat.strong_induction_on generalizing B with
+  | h k ih =>
+    match k with
+    | 0 | 1 | 2 | 3 | 4 | 5 => simp [blocks, sumW]
+    | k' + 6 =>
+      simp only [blocks, sumW, List.foldl_cons, zero_add]
+      rw [hadd, ih (k' + 3) (by omega) (B + 3)]
+
+lemma sumW_bounds (k : ℕ) :
+    (k % 3 = 0 → 3 ≤ k → sumW k = 2 * (k / 3)) ∧
+    (k % 3 = 1 → 4 ≤ k → sumW k = 2 * ((k - 1) / 3)) ∧
+    (k % 3 = 2 → 5 ≤ k → sumW k = 4 * ((k + 1) / 3)) := by
+  induction k using Nat.strong_induction_on with
+  | h k ih =>
+    match k with
+    | 0 | 1 | 2 => refine ⟨fun _ h => by omega, fun _ h => by omega, fun _ h => by omega⟩
+    | 3 => refine ⟨fun _ _ => by simp [sumW], fun h => by omega, fun h => by omega⟩
+    | 4 => refine ⟨fun h => by omega, fun _ _ => by simp [sumW], fun h => by omega⟩
+    | 5 => refine ⟨fun h => by omega, fun h => by omega, fun _ _ => by simp [sumW]⟩
+    | k' + 6 =>
+      have ⟨h0, h1, h2⟩ := ih (k' + 3) (by omega)
+      refine ⟨fun hm _ => ?_, fun hm _ => ?_, fun hm _ => ?_⟩
+      · have := h0 (by omega) (by omega); simp only [sumW]; split_ifs <;> omega
+      · have := h1 (by omega) (by omega); simp only [sumW]; split_ifs <;> omega
+      · have := h2 (by omega) (by omega); simp only [sumW]; split_ifs <;> omega
+
+/-- Number of `log (B + 1)` units in `∑ e ∈ blocks B k, e.w * log e.Q`. -/
+def logWeight : ℕ → ℕ
+  | 0 => 0
+  | 1 => 0
+  | 2 => 2
+  | 3 => 4
+  | 4 => 4
+  | 5 => 12
+  | k' + 6 => (if (k' + 6) % 3 = 2 then 8 else 4) + logWeight (k' + 3)
+
+lemma blocks_log_sum_ge (B k : ℕ) (hB : 1 ≤ B) :
+    (logWeight k : ℝ) * Real.log (B + 1) ≤ (blocks B k).foldl (fun acc e => acc + (e.w : ℝ) * Real.log e.Q) 0 := by
+  have hadd (l : List BlockEntry) (init : ℝ) :
+      l.foldl (fun acc e => acc + (e.w : ℝ) * Real.log e.Q) init =
+        init + l.foldl (fun acc e => acc + (e.w : ℝ) * Real.log e.Q) 0 := by
+    induction l generalizing init with
+    | nil => simp
+    | cons x xs ih =>
+      simp only [List.foldl_cons, zero_add]
+      rw [ih (init + (x.w : ℝ) * Real.log x.Q), ih ((x.w : ℝ) * Real.log x.Q)]
+      ring
+  have hlog_ge (B₀ n : ℕ) (hB₀ : 1 ≤ B₀) (hn : B₀ + 1 ≤ n) : Real.log (B₀ + 1) ≤ Real.log n :=
+    Real.log_le_log (by positivity) (by exact_mod_cast hn)
+  have hmul_ge (B₀ a b : ℕ) (hB₀ : 1 ≤ B₀) (ha : B₀ + 1 ≤ a) (hb : B₀ + 1 ≤ b) :
+      2 * Real.log (B₀ + 1) ≤ Real.log ((a : ℝ) * (b : ℝ)) := by
+    have ha0 : (0 : ℝ) < a := by exact_mod_cast (by omega : 0 < a)
+    have hb0 : (0 : ℝ) < b := by exact_mod_cast (by omega : 0 < b)
+    rw [Real.log_mul ha0.ne' hb0.ne']
+    linarith [hlog_ge B₀ a hB₀ ha, hlog_ge B₀ b hB₀ hb]
+  induction k using Nat.strong_induction_on generalizing B with
+  | h k ih =>
+    match k with
+    | 0 | 1 => simp [blocks, logWeight]
     | 2 =>
-      simp only [blocks, blockWeight, List.foldl_cons, List.foldl_nil, zero_add, Nat.cast_one, one_mul]
-      push_cast; rfl
+      simp only [blocks, logWeight, List.foldl_cons, List.foldl_nil, zero_add, Nat.cast_one, one_mul]
+      push_cast; norm_num; linarith
     | 3 =>
-      simp only [blocks, blockWeight, List.foldl_cons, List.foldl_nil, zero_add, Nat.cast_ofNat]
-      have hB1 : (0 : ℝ) < B + 1 := by positivity
-      have hB3 : (0 : ℝ) < B + 3 := by positivity
-      have hle : Real.log (B + 1) ≤ Real.log (B + 3) := Real.log_le_log hB1 (by linarith)
-      have hmul : Real.log (((B + 1) * (B + 3) : ℕ) : ℝ) = Real.log (B + 1) + Real.log (B + 3) := by
-        push_cast; exact Real.log_mul hB1.ne' hB3.ne'
-      rw [hmul]; linarith
+      simp only [blocks, logWeight, List.foldl_cons, List.foldl_nil, zero_add]
+      have h13 := hmul_ge B (B + 1) (B + 3) hB (by omega) (by omega)
+      push_cast at h13 ⊢; linarith
     | 4 =>
-      simp only [blocks, blockWeight, List.foldl_cons, List.foldl_nil, zero_add, Nat.cast_ofNat]
-      have hB1 : (0 : ℝ) < B + 1 := by positivity
-      have hle : Real.log (B + 1) ≤ Real.log (B + 3) := Real.log_le_log hB1 (by linarith)
-      push_cast; linarith
-    | k' + 5 =>
-      simp only [blocks, blockWeight, List.foldl_cons, zero_add]
-      rw [hfold_add]
-      have ih' := ih (k' + 2) (by omega) (B + 3) (by omega)
-      have hB1 : (0 : ℝ) < B + 1 := by positivity
-      have hB3 : (0 : ℝ) < B + 3 := by positivity
-      have hB4 : (0 : ℝ) < B + 4 := by positivity
-      have hle1 : Real.log (B + 1) ≤ Real.log (B + 3) := Real.log_le_log hB1 (by linarith)
-      have hle4 : Real.log (B + 1) ≤ Real.log ((B + 3 : ℕ) + 1) := by
-        apply Real.log_le_log hB1; push_cast; linarith
-      have hmul : Real.log (((B + 1) * (B + 3) : ℕ) : ℝ) = Real.log (B + 1) + Real.log (B + 3) := by
-        push_cast; exact Real.log_mul hB1.ne' hB3.ne'
-      have hmul_w : (blockWeight (k' + 2) : ℝ) * Real.log (B + 1) ≤
-          (blockWeight (k' + 2) : ℝ) * Real.log ((B + 3 : ℕ) + 1) := by
-        gcongr
-      rw [hmul]
-      push_cast
-      linarith
+      simp only [blocks, logWeight, List.foldl_cons, List.foldl_nil, zero_add]
+      have h13 := hmul_ge B (B + 1) (B + 3) hB (by omega) (by omega)
+      have h24 := hmul_ge B (B + 2) (B + 4) hB (by omega) (by omega)
+      push_cast at h13 h24 ⊢; linarith
+    | 5 =>
+      simp only [blocks, logWeight, List.foldl_cons, List.foldl_nil, zero_add]
+      have h13 := hmul_ge B (B + 1) (B + 3) hB (by omega) (by omega)
+      have h4 := hlog_ge B (B + 4) hB (by omega)
+      have h1 := hlog_ge B (B + 1) hB (by omega)
+      have h35 := hmul_ge B (B + 3) (B + 5) hB (by omega) (by omega)
+      push_cast at h13 h4 h1 h35 ⊢; linarith
+    | k' + 6 =>
+      simp only [blocks, logWeight, List.foldl_cons, zero_add]
+      rw [hadd]
+      have ih' := ih (k' + 3) (by omega) (B + 3) (by omega)
+      have hmul3 := hmul_ge B (B + 1) (B + 3) hB (by omega) (by omega)
+      have hB4 : Real.log (B + 1) ≤ Real.log ((B + 3 : ℕ) + 1) := by
+        apply Real.log_le_log (by positivity); push_cast; linarith
+      have hlw : (logWeight (k' + 3) : ℝ) * Real.log (B + 1) ≤
+          (logWeight (k' + 3) : ℝ) * Real.log ((B + 3 : ℕ) + 1) := by gcongr
+      split_ifs with hmod <;> (push_cast at hmul3 ih' hB4 hlw ⊢; linarith)
+
+lemma logWeight_eq_mod (k : ℕ) :
+    (k = 2 → logWeight k = 2) ∧
+    (k % 3 = 0 → 3 ≤ k → 3 * logWeight k = 4 * k) ∧
+    (k % 3 = 1 → 4 ≤ k → 3 * logWeight k = 4 * k - 4) ∧
+    (k % 3 = 2 → 5 ≤ k → 3 * logWeight k = 8 * k - 4) := by
+  induction k using Nat.strong_induction_on with
+  | h k ih =>
+    match k with
+    | 0 | 1 => refine ⟨fun h => by omega, fun _ h => by omega, fun _ h => by omega, fun _ h => by omega⟩
+    | 2 => refine ⟨fun _ => by simp [logWeight], fun h => by omega, fun _ h => by omega, fun _ h => by omega⟩
+    | 3 => refine ⟨fun h => by omega, fun _ _ => by simp [logWeight], fun h => by omega, fun _ h => by omega⟩
+    | 4 => refine ⟨fun h => by omega, fun h => by omega, fun _ _ => by simp [logWeight], fun h => by omega⟩
+    | 5 => refine ⟨fun h => by omega, fun h => by omega, fun h => by omega, fun _ _ => by simp [logWeight]⟩
+    | k' + 6 =>
+      have ⟨_, h0, h1, h2⟩ := ih (k' + 3) (by omega)
+      refine ⟨fun h => by omega, fun hm _ => ?_, fun hm _ => ?_, fun hm _ => ?_⟩
+      · have := h0 (by omega) (by omega); simp only [logWeight]; split_ifs <;> omega
+      · have := h1 (by omega) (by omega); simp only [logWeight]; split_ifs <;> omega
+      · have := h2 (by omega) (by omega); simp only [logWeight]; split_ifs <;> omega
 
 noncomputable def blockPrimeSum (B k : ℕ) : ℝ :=
-  (blocks B k).foldl (fun acc p =>
-    acc + ∑ q ∈ ((p.1 * p.2).primeFactors : Finset ℕ), lowDeficit ((p.1 * p.2).factorization q) * Real.log (q : ℝ)) 0
+  (blocks B k).foldl (fun acc e =>
+    acc + (e.w : ℝ) * ∑ q ∈ ((e.Q * e.L).primeFactors : Finset ℕ), blockDeficit e.Q e.L e.swap q * Real.log (q : ℝ)) 0
 
 private lemma foldl_add_const {α : Type*} (l : List α) (f : α → ℝ) (init : ℝ) :
     l.foldl (fun acc x => acc + f x) init = init + l.foldl (fun acc x => acc + f x) 0 := by
@@ -174,45 +385,54 @@ private lemma foldl_add_const {α : Type*} (l : List α) (f : α → ℝ) (init 
     ring
 
 private lemma blocks_dvd_prod_sq (B k : ℕ) :
-    ∀ q ∈ blocks B k, q.1 * q.2 ∣ (∏ i ∈ Finset.range k, (B + 1 + i)) ^ 2 := by
+    ∀ e ∈ blocks B k, e.Q * e.L ∣ (∏ i ∈ Finset.range k, (B + 1 + i)) ^ 2 := by
   induction k using Nat.strong_induction_on generalizing B with
   | h k ih =>
     match k with
     | 0 | 1 => simp [blocks]
     | 2 =>
-      intro q hq
-      simp only [blocks, List.mem_singleton] at hq
-      subst hq
-      simp only [Finset.prod_range_succ, Finset.prod_range_zero, one_mul]
-      exact dvd_pow_self _ (by norm_num)
+      intro e he
+      simp only [blocks, List.mem_cons, List.not_mem_nil, or_false] at he
+      rcases he with rfl | rfl <;>
+        · simp only [Finset.prod_range_succ, Finset.prod_range_zero, one_mul]
+          exact dvd_pow_self _ (by norm_num)
     | 3 =>
-      intro q hq
-      simp only [blocks, List.mem_singleton] at hq
-      subst hq
+      intro e he
+      simp only [blocks, List.mem_singleton] at he
+      subst he
       simp only [Finset.prod_range_succ, Finset.prod_range_zero, one_mul]
-      refine ⟨(B + 1) * (B + 3), ?_⟩
-      ring
+      refine ⟨(B + 1) * (B + 3), by ring⟩
     | 4 =>
-      intro q hq
-      simp only [blocks, List.mem_cons, List.not_mem_nil, or_false] at hq
+      intro e he
+      simp only [blocks, List.mem_cons, List.not_mem_nil, or_false] at he
       simp only [Finset.prod_range_succ, Finset.prod_range_zero, one_mul]
-      rcases hq with rfl | rfl
-      · refine dvd_trans ⟨(B + 3) * (B + 4), by ring⟩ (dvd_pow_self _ (by norm_num))
-      · refine dvd_trans ⟨(B + 1) * (B + 2), by ring⟩ (dvd_pow_self _ (by norm_num))
-    | k' + 5 =>
-      intro q hq
-      have hsplit : ∏ i ∈ Finset.range (k' + 5), (B + 1 + i) =
-          (∏ i ∈ Finset.range 3, (B + 1 + i)) * (∏ i ∈ Finset.range (k' + 2), (B + 3 + 1 + i)) := by
-        rw [show k' + 5 = 3 + (k' + 2) by omega, Finset.prod_range_add]
-        congr 1
-        refine Finset.prod_congr rfl fun i _ => by omega
+      rcases he with rfl | rfl
+      · exact ⟨(B + 1) * (B + 3) * (B + 4) ^ 2, by ring⟩
+      · exact ⟨(B + 1) ^ 2 * (B + 2) * (B + 4), by ring⟩
+    | 5 =>
+      intro e he
+      simp only [blocks, List.mem_cons, List.not_mem_nil, or_false] at he
+      simp only [Finset.prod_range_succ, Finset.prod_range_zero, one_mul]
+      rcases he with rfl | rfl | rfl | rfl | rfl | rfl
+      · exact ⟨(B + 1) * (B + 3) * (B + 4) ^ 2 * (B + 5) ^ 2, by ring⟩
+      · exact ⟨(B + 1) ^ 2 * (B + 2) ^ 2 * (B + 3) ^ 2 * (B + 4) * (B + 5), by ring⟩
+      · exact ⟨(B + 1) ^ 2 * (B + 2) ^ 2 * (B + 3) ^ 2 * (B + 4) * (B + 5), by ring⟩
+      · exact ⟨(B + 1) * (B + 2) * (B + 3) ^ 2 * (B + 4) ^ 2 * (B + 5) ^ 2, by ring⟩
+      · exact ⟨(B + 1) * (B + 2) * (B + 3) ^ 2 * (B + 4) ^ 2 * (B + 5) ^ 2, by ring⟩
+      · exact ⟨(B + 1) ^ 2 * (B + 2) ^ 2 * (B + 3) * (B + 5), by ring⟩
+    | k' + 6 =>
+      intro e he
+      simp only [blocks, List.mem_cons] at he
+      have hsplit : ∏ i ∈ Finset.range (k' + 6), (B + 1 + i) =
+          (∏ i ∈ Finset.range 3, (B + 1 + i)) * (∏ i ∈ Finset.range (k' + 3), (B + 3 + 1 + i)) := by
+        rw [show k' + 6 = 3 + (k' + 3) by omega, Finset.prod_range_add]
+        congr 1; refine Finset.prod_congr rfl fun i _ => by omega
       rw [hsplit, mul_pow]
-      simp only [blocks, List.mem_cons] at hq
-      rcases hq with rfl | hq'
+      rcases he with rfl | he'
       · refine dvd_mul_of_dvd_left ?_ _
         simp only [Finset.prod_range_succ, Finset.prod_range_zero, one_mul]
         exact ⟨(B + 1) * (B + 3), by ring⟩
-      · exact dvd_mul_of_dvd_right (ih (k' + 2) (by omega) (B + 3) q hq') _
+      · exact dvd_mul_of_dvd_right (ih (k' + 3) (by omega) (B + 3) e he') _
 
 private lemma prod_consec_prime_unique {B k p i j : ℕ} (hp : Nat.Prime p) (hpk : k < p)
     (hi : i < k) (hj : j < k) (hpi : p ∣ B + 1 + i) (hpj : p ∣ B + 1 + j) : i = j := by
@@ -226,128 +446,404 @@ private lemma prod_consec_prime_unique {B k p i j : ℕ} (hp : Nat.Prime p) (hpk
   have hle := Nat.le_of_dvd (by omega) hdvd
   omega
 
+/-- Rational per-prime deficit upper bounds for each regime (`v = v_p(A!)`). -/
+def D_avg2Q (v : ℕ) : ℚ := lowDeficitTQ v + lowDeficitFQ v
+def D_ov4Q (v : ℕ) : ℚ := lowDeficitFQ v + lowDeficitTQ (2 * v)
+def D_mod01Q (v : ℕ) : ℚ := 2 * max (lowDeficitFQ v) (lowDeficitTQ (2 * v))
+def D_mod2Q (v : ℕ) : ℚ :=
+  max (max (4 * max (lowDeficitFQ v) (lowDeficitTQ (2 * v)))
+           (3 * lowDeficitFQ v + lowDeficitTQ v))
+      (max (2 * lowDeficitTQ (2 * v) + lowDeficitTQ v + lowDeficitFQ v)
+           (4 * lowDeficitFQ v))
+
+def regimeDeficitQ (k : ℕ) : ℕ → ℚ :=
+  if k = 2 then D_avg2Q
+  else if k = 4 then D_ov4Q
+  else if k % 3 = 2 then D_mod2Q
+  else D_mod01Q
+
+private lemma lowDeficitTQ_zero : lowDeficitTQ 0 = 0 := rfl
+private lemma lowDeficitFQ_zero : lowDeficitFQ 0 = 0 := rfl
+
+private lemma D_ov4_le_mod01 (v : ℕ) : D_ov4Q v ≤ D_mod01Q v := by
+  unfold D_ov4Q D_mod01Q
+  have h1 := le_max_left (lowDeficitFQ v) (lowDeficitTQ (2 * v))
+  have h2 := le_max_right (lowDeficitFQ v) (lowDeficitTQ (2 * v))
+  linarith
+
+private lemma fac_prod3 {a b c p : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) (hc : c ≠ 0) :
+    (a * b * c).factorization p = a.factorization p + b.factorization p + c.factorization p := by
+  rw [Nat.factorization_mul (mul_ne_zero ha hb) hc, Nat.factorization_mul ha hb]
+  simp only [Finsupp.coe_add, Pi.add_apply]
+
+private lemma fac_prod4 {a b c d p : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) (hc : c ≠ 0) (hd : d ≠ 0) :
+    (a * b * c * d).factorization p = a.factorization p + b.factorization p + c.factorization p + d.factorization p := by
+  rw [Nat.factorization_mul (mul_ne_zero (mul_ne_zero ha hb) hc) hd]
+  simp only [Finsupp.coe_add, Pi.add_apply]
+  rw [fac_prod3 ha hb hc]
+
+private lemma fac_prod5 {a b c d e p : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) (hc : c ≠ 0) (hd : d ≠ 0) (he : e ≠ 0) :
+    (a * b * c * d * e).factorization p =
+      a.factorization p + b.factorization p + c.factorization p + d.factorization p + e.factorization p := by
+  rw [Nat.factorization_mul (mul_ne_zero (mul_ne_zero (mul_ne_zero ha hb) hc) hd) he]
+  simp only [Finsupp.coe_add, Pi.add_apply]
+  rw [fac_prod4 ha hb hc hd]
+
+private lemma prod3_swap_bound {B p : ℕ} (hp : Nat.Prime p) (h3 : 3 < p) :
+    let v := ((B + 1) * (B + 2) * (B + 3)).factorization p
+    (blockDeficit ((B + 1) * (B + 3)) ((B + 2) ^ 2) true p : ℝ) ≤
+      (max (lowDeficitFQ v) (lowDeficitTQ (2 * v)) : ℝ) := by
+  intro v
+  have hdvd_not_both : ¬ (p ∣ (B + 1) * (B + 3) ∧ p ∣ (B + 2) ^ 2) := by
+    rintro ⟨h13, h2sq⟩
+    have h2 := hp.dvd_of_dvd_pow h2sq
+    rcases hp.dvd_mul.mp h13 with h1 | h3'
+    · exact absurd (prod_consec_prime_unique hp h3 (by omega : 0 < 3) (by omega : 1 < 3) h1 h2) (by omega)
+    · exact absurd (prod_consec_prime_unique hp h3 (by omega : 2 < 3) (by omega : 1 < 3) h3' h2) (by omega)
+  unfold blockDeficit lowDeficitT lowDeficitF
+  simp only [ite_true]
+  by_cases h13 : p ∣ (B + 1) * (B + 3)
+  · have h2nd : ¬ p ∣ (B + 2) ^ 2 := fun h => hdvd_not_both ⟨h13, h⟩
+    have h2' : ¬ p ∣ (B + 2) := fun h => h2nd (dvd_pow h (by norm_num))
+    have h2z : (B + 2).factorization p = 0 := Nat.factorization_eq_zero_of_not_dvd h2'
+    have hv_eq : ((B + 1) * (B + 3)).factorization p = v := by
+      dsimp [v]
+      rw [Nat.factorization_mul (by positivity) (by positivity),
+        fac_prod3 (by positivity) (by positivity) (by positivity), h2z]
+      simp only [Finsupp.coe_add, Pi.add_apply]; omega
+    rw [Nat.factorization_eq_zero_of_not_dvd h2nd, hv_eq]
+    norm_num [lowDeficitTQ]
+  · have h1nd : ¬ p ∣ B + 1 := fun h => h13 (dvd_mul_of_dvd_left h _)
+    have h3nd : ¬ p ∣ B + 3 := fun h => h13 (dvd_mul_of_dvd_right h _)
+    have h1z : (B + 1).factorization p = 0 := Nat.factorization_eq_zero_of_not_dvd h1nd
+    have h3z : (B + 3).factorization p = 0 := Nat.factorization_eq_zero_of_not_dvd h3nd
+    have hv_eq : ((B + 2) ^ 2).factorization p = 2 * v := by
+      dsimp [v]
+      rw [Nat.factorization_pow, fac_prod3 (by positivity) (by positivity) (by positivity), h1z, h3z]
+      simp only [Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul]; omega
+    rw [Nat.factorization_eq_zero_of_not_dvd h13, hv_eq]
+    norm_num [lowDeficitFQ]
+
 private lemma blocks_prime_sum_le (B k p : ℕ) (hp : Nat.Prime p) (hpk : k < p) :
-    (blocks B k).foldl (fun acc q => acc + lowDeficit ((q.1 * q.2).factorization p)) 0 ≤
-      lowDeficit ((∏ i ∈ Finset.range k, (B + 1 + i)).factorization p) := by
-  have hmem_dvd : ∀ q ∈ blocks B k, q.1 * q.2 ∣ ∏ i ∈ Finset.range k, (B + 1 + i) ^ 2 := by
-    intro q hq
-    rw [Finset.prod_pow]
-    exact blocks_dvd_prod_sq B k q hq
-  -- At most one block in `blocks B k` is divisible by `p`, and if one is, its valuation ≥ prod's valuation
-  have haux : ∀ (B₀ k₀ : ℕ), k₀ ≤ k →
-      (blocks B₀ k₀).foldl (fun acc q => acc + lowDeficit ((q.1 * q.2).factorization p)) 0 ≤
-        lowDeficit ((∏ i ∈ Finset.range k₀, (B₀ + 1 + i)).factorization p) := by
-    intro B₀ k₀ hk₀
+    (blocks B k).foldl (fun acc e => acc + (e.w : ℝ) * blockDeficit e.Q e.L e.swap p) 0 ≤
+      (regimeDeficitQ k ((∏ i ∈ Finset.range k, (B + 1 + i)).factorization p) : ℝ) := by
+  have haux : ∀ (B₀ k₀ : ℕ), k₀ ≤ k → 2 ≤ k₀ →
+      (blocks B₀ k₀).foldl (fun acc e => acc + (e.w : ℝ) * blockDeficit e.Q e.L e.swap p) 0 ≤
+        (regimeDeficitQ k₀ ((∏ i ∈ Finset.range k₀, (B₀ + 1 + i)).factorization p) : ℝ) := by
+    intro B₀ k₀ hk₀ hk₀2
     induction k₀ using Nat.strong_induction_on generalizing B₀ with
     | h k₀ ih =>
+      have hk₀p : k₀ < p := lt_of_le_of_lt hk₀ hpk
       match k₀ with
-      | 0 | 1 => simp [blocks, lowDeficit_nonneg]
+      | 0 | 1 => omega
       | 2 =>
-        simp only [blocks, List.foldl_cons, List.foldl_nil, zero_add,
-          Finset.prod_range_succ, Finset.prod_range_zero, one_mul]
-        exact le_rfl
+        have hprod2 : (∏ i ∈ Finset.range 2, (B₀ + 1 + i)) = (B₀ + 1) * (B₀ + 2) := by
+          simp [Finset.prod_range_succ, Nat.add_assoc]
+        rw [hprod2]
+        simp only [blocks, List.foldl_cons, List.foldl_nil, zero_add, Nat.cast_one, one_mul,
+          regimeDeficitQ, ite_true]
+        unfold D_avg2Q blockDeficit lowDeficitT lowDeficitF
+        simp only [Bool.false_eq_true, ite_false, ite_true]
+        have hnot : ¬ (p ∣ B₀ + 1 ∧ p ∣ B₀ + 2) := by
+          rintro ⟨h1, h2⟩
+          exact absurd (prod_consec_prime_unique hp hk₀p (by omega : 0 < 2) (by omega : 1 < 2) h1 h2) (by omega)
+        by_cases h1 : p ∣ B₀ + 1
+        · have h2 : ¬ p ∣ B₀ + 2 := fun h => hnot ⟨h1, h⟩
+          have h2z : (B₀ + 2).factorization p = 0 := Nat.factorization_eq_zero_of_not_dvd h2
+          rw [Nat.factorization_mul (by positivity) (by positivity)]
+          simp only [Finsupp.coe_add, Pi.add_apply, h2z, add_zero, lowDeficitTQ_zero, lowDeficitFQ_zero]
+          push_cast; linarith
+        · have h1z : (B₀ + 1).factorization p = 0 := Nat.factorization_eq_zero_of_not_dvd h1
+          rw [Nat.factorization_mul (by positivity) (by positivity)]
+          simp only [Finsupp.coe_add, Pi.add_apply, h1z, zero_add, lowDeficitTQ_zero, lowDeficitFQ_zero]
+          push_cast; linarith
       | 3 =>
-        simp only [blocks, List.foldl_cons, List.foldl_nil, zero_add,
-          Finset.prod_range_succ, Finset.prod_range_zero, one_mul]
-        by_cases hp13 : p ∣ (B₀ + 1) * (B₀ + 3) * (B₀ + 2) ^ 2
-        · have hpos1 : (0 : ℕ) < ((B₀ + 1) * (B₀ + 2) * (B₀ + 3)).factorization p := by
-            apply Nat.Prime.factorization_pos_of_dvd hp (by positivity)
-            rcases hp.dvd_mul.mp hp13 with h12 | h2sq
-            · rcases hp.dvd_mul.mp h12 with h1 | h3
-              · exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left h1 _) _
-              · exact dvd_mul_of_dvd_right h3 _
-            · exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_right (hp.dvd_of_dvd_pow h2sq) _) _
-          have hle_val : ((B₀ + 1) * (B₀ + 2) * (B₀ + 3)).factorization p ≤
-              ((B₀ + 1) * (B₀ + 3) * (B₀ + 2) ^ 2).factorization p := by
-            rw [Nat.factorization_mul (by positivity) (by positivity),
-              Nat.factorization_mul (by positivity) (by positivity),
-              Nat.factorization_mul (by positivity) (by positivity),
-              Nat.factorization_mul (by positivity) (by positivity),
-              Nat.factorization_pow]
-            simp only [Finsupp.coe_add, Finsupp.coe_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-            omega
-          exact lowDeficit_antitone hpos1 hle_val
-        · have hz1 : ((B₀ + 1) * (B₀ + 3) * (B₀ + 2) ^ 2).factorization p = 0 :=
-            Nat.factorization_eq_zero_of_not_dvd hp13
-          rw [hz1]
-          exact lowDeficit_nonneg _
+        have hprod3 : (∏ i ∈ Finset.range 3, (B₀ + 1 + i)) = (B₀ + 1) * (B₀ + 2) * (B₀ + 3) := by
+          simp [Finset.prod_range_succ, Nat.add_assoc]
+        rw [hprod3]
+        simp only [blocks, List.foldl_cons, List.foldl_nil, zero_add, Nat.cast_ofNat,
+          regimeDeficitQ, show (3 : ℕ) ≠ 2 by omega, show (3 : ℕ) ≠ 4 by omega, ite_false, Nat.mod_self]
+        unfold D_mod01Q
+        have hb3 := prod3_swap_bound (B := B₀) hp hk₀p
+        push_cast
+        exact mul_le_mul_of_nonneg_left hb3 (by norm_num : (0 : ℝ) ≤ 2)
       | 4 =>
-        have h4p : 4 < p := lt_of_le_of_lt hk₀ hpk
-        simp only [blocks, List.foldl_cons, List.foldl_nil, zero_add,
-          Finset.prod_range_succ, Finset.prod_range_zero, one_mul]
-        by_cases hp12 : p ∣ (B₀ + 1) * (B₀ + 2)
-        · have hp34 : ¬ p ∣ (B₀ + 3) * (B₀ + 4) := by
-            intro hp34
-            rcases hp.dvd_mul.mp hp12 with h1 | h2 <;> rcases hp.dvd_mul.mp hp34 with h3 | h4
-            · exact absurd (prod_consec_prime_unique hp h4p (by omega : 0 < 4) (by omega : 2 < 4) h1 h3) (by omega)
-            · exact absurd (prod_consec_prime_unique hp h4p (by omega : 0 < 4) (by omega : 3 < 4) h1 h4) (by omega)
-            · exact absurd (prod_consec_prime_unique hp h4p (by omega : 1 < 4) (by omega : 2 < 4) h2 h3) (by omega)
-            · exact absurd (prod_consec_prime_unique hp h4p (by omega : 1 < 4) (by omega : 3 < 4) h2 h4) (by omega)
-          rw [Nat.factorization_eq_zero_of_not_dvd hp34]
-          simp only [lowDeficit, add_zero]
-          have h34z : ((B₀ + 3) * (B₀ + 4)).factorization p = 0 :=
-            Nat.factorization_eq_zero_of_not_dvd hp34
-          have h_eq : ((B₀ + 1) * (B₀ + 2) * (B₀ + 3) * (B₀ + 4)).factorization p =
-              ((B₀ + 1) * (B₀ + 2)).factorization p := by
-            rw [mul_assoc ((B₀ + 1) * (B₀ + 2)) (B₀ + 3) (B₀ + 4),
-              Nat.factorization_mul (by positivity) (by positivity)]
-            simp only [Finsupp.coe_add, Pi.add_apply, h34z, add_zero]
-          rw [h_eq]
-        · rw [Nat.factorization_eq_zero_of_not_dvd hp12]
-          simp only [lowDeficit, zero_add]
-          by_cases hp34 : p ∣ (B₀ + 3) * (B₀ + 4)
-          · have h12z : ((B₀ + 1) * (B₀ + 2)).factorization p = 0 :=
-              Nat.factorization_eq_zero_of_not_dvd hp12
-            have h_eq : ((B₀ + 1) * (B₀ + 2) * (B₀ + 3) * (B₀ + 4)).factorization p =
-                ((B₀ + 3) * (B₀ + 4)).factorization p := by
-              rw [mul_assoc ((B₀ + 1) * (B₀ + 2)) (B₀ + 3) (B₀ + 4),
+        have hprod4 : (∏ i ∈ Finset.range 4, (B₀ + 1 + i)) = (B₀ + 1) * (B₀ + 2) * (B₀ + 3) * (B₀ + 4) := by
+          simp [Finset.prod_range_succ, Nat.add_assoc]
+        rw [hprod4]
+        simp only [blocks, List.foldl_cons, List.foldl_nil, zero_add, Nat.cast_one, one_mul,
+          regimeDeficitQ, show (4 : ℕ) ≠ 2 by omega, ite_false, ite_true, D_ov4Q]
+        let v := ((B₀ + 1) * (B₀ + 2) * (B₀ + 3) * (B₀ + 4)).factorization p
+        have hv_fac : v = (B₀ + 1).factorization p + (B₀ + 2).factorization p +
+            (B₀ + 3).factorization p + (B₀ + 4).factorization p :=
+          fac_prod4 (by positivity) (by positivity) (by positivity) (by positivity)
+        have hd : ∀ i < 4, p ∣ B₀ + 1 + i →
+            ∀ j < 4, j ≠ i → ¬ p ∣ B₀ + 1 + j := by
+          intro i hi hpi j hj hne hpj
+          exact hne (prod_consec_prime_unique hp hk₀p hj hi hpj hpi)
+        have hzero_block (Q L : ℕ) (hQ : ¬ p ∣ Q) (hL : ¬ p ∣ L) :
+            blockDeficit Q L true p = 0 :=
+          blockDeficit_zero true (Nat.factorization_eq_zero_of_not_dvd hQ) (Nat.factorization_eq_zero_of_not_dvd hL)
+        by_cases h1 : p ∣ B₀ + 1
+        · have h2 : ¬ p ∣ B₀ + 2 := by simpa [Nat.add_assoc] using hd 0 (by omega) h1 1 (by omega) (by omega)
+          have h3 : ¬ p ∣ B₀ + 3 := by simpa [Nat.add_assoc] using hd 0 (by omega) h1 2 (by omega) (by omega)
+          have h4 : ¬ p ∣ B₀ + 4 := by simpa [Nat.add_assoc] using hd 0 (by omega) h1 3 (by omega) (by omega)
+          have hb2 : blockDeficit ((B₀ + 2) * (B₀ + 4)) ((B₀ + 3) ^ 2) true p = 0 :=
+            hzero_block _ _ (hp.not_dvd_mul h2 h4) (fun h => h3 (hp.dvd_of_dvd_pow h))
+          have hveq : ((B₀ + 1) * (B₀ + 3)).factorization p = v := by
+            have h2z : (B₀ + 2).factorization p = 0 := Nat.factorization_eq_zero_of_not_dvd h2
+            have h3z : (B₀ + 3).factorization p = 0 := Nat.factorization_eq_zero_of_not_dvd h3
+            have h4z : (B₀ + 4).factorization p = 0 := Nat.factorization_eq_zero_of_not_dvd h4
+            rw [hv_fac, Nat.factorization_mul (by positivity) (by positivity), h2z, h3z, h4z]
+            simp only [Finsupp.coe_add, Pi.add_apply]; omega
+          simp only [blockDeficit, lowDeficitT, lowDeficitF, ite_true] at hb2 ⊢
+          rw [hb2, add_zero, Nat.factorization_eq_zero_of_not_dvd (fun h => h2 (hp.dvd_of_dvd_pow h)), hveq]
+          simp only [lowDeficitTQ_zero, Rat.cast_zero, add_zero]
+          have hnn : (0 : ℝ) ≤ (lowDeficitTQ (2 * v) : ℝ) := by exact_mod_cast lowDeficitTQ_nonneg (2 * v)
+          push_cast; linarith
+        · by_cases h2 : p ∣ B₀ + 2
+          · have h2' : p ∣ B₀ + 1 + 1 := by simpa [Nat.add_assoc] using h2
+            have h3 : ¬ p ∣ B₀ + 3 := by simpa [Nat.add_assoc] using hd 1 (by omega) h2' 2 (by omega) (by omega)
+            have h4 : ¬ p ∣ B₀ + 4 := by simpa [Nat.add_assoc] using hd 1 (by omega) h2' 3 (by omega) (by omega)
+            have hveq : (B₀ + 2).factorization p = v := by
+              have h1z : (B₀ + 1).factorization p = 0 := Nat.factorization_eq_zero_of_not_dvd h1
+              have h3z : (B₀ + 3).factorization p = 0 := Nat.factorization_eq_zero_of_not_dvd h3
+              have h4z : (B₀ + 4).factorization p = 0 := Nat.factorization_eq_zero_of_not_dvd h4
+              rw [hv_fac, h1z, h3z, h4z]; omega
+            simp only [blockDeficit, lowDeficitT, lowDeficitF, ite_true]
+            rw [Nat.factorization_eq_zero_of_not_dvd (hp.not_dvd_mul h1 h3),
+              Nat.factorization_eq_zero_of_not_dvd (fun h => h3 (hp.dvd_of_dvd_pow h)),
+              Nat.factorization_pow, Nat.factorization_mul (by positivity) (by positivity)]
+            simp only [Finsupp.coe_smul, Finsupp.coe_add, Pi.smul_apply, Pi.add_apply, smul_eq_mul]
+            rw [Nat.factorization_eq_zero_of_not_dvd h4, hveq]
+            simp only [add_zero, lowDeficitFQ_zero, lowDeficitTQ_zero, Rat.cast_zero, zero_add]
+            push_cast; linarith
+          · by_cases h3 : p ∣ B₀ + 3
+            · have h3' : p ∣ B₀ + 1 + 2 := by simpa [Nat.add_assoc] using h3
+              have h4 : ¬ p ∣ B₀ + 4 := by simpa [Nat.add_assoc] using hd 2 (by omega) h3' 3 (by omega) (by omega)
+              have hveq : (B₀ + 3).factorization p = v := by
+                rw [hv_fac, Nat.factorization_eq_zero_of_not_dvd h1, Nat.factorization_eq_zero_of_not_dvd h2,
+                  Nat.factorization_eq_zero_of_not_dvd h4]; omega
+              simp only [blockDeficit, lowDeficitT, lowDeficitF, ite_true]
+              rw [Nat.factorization_eq_zero_of_not_dvd (fun h => h2 (hp.dvd_of_dvd_pow h)),
+                Nat.factorization_eq_zero_of_not_dvd (hp.not_dvd_mul h2 h4),
+                Nat.factorization_pow, Nat.factorization_mul (by positivity) (by positivity)]
+              simp only [Finsupp.coe_smul, Finsupp.coe_add, Pi.smul_apply, Pi.add_apply, smul_eq_mul]
+              rw [Nat.factorization_eq_zero_of_not_dvd h1, hveq]
+              simp only [zero_add, lowDeficitFQ_zero, lowDeficitTQ_zero, Rat.cast_zero, add_zero]
+              push_cast; linarith
+            · by_cases h4 : p ∣ B₀ + 4
+              · have hb1 : blockDeficit ((B₀ + 1) * (B₀ + 3)) ((B₀ + 2) ^ 2) true p = 0 :=
+                  hzero_block _ _ (hp.not_dvd_mul h1 h3) (fun h => h2 (hp.dvd_of_dvd_pow h))
+                have hveq : ((B₀ + 2) * (B₀ + 4)).factorization p = v := by
+                  rw [hv_fac, Nat.factorization_mul (by positivity) (by positivity)]
+                  simp only [Finsupp.coe_add, Pi.add_apply]
+                  rw [Nat.factorization_eq_zero_of_not_dvd h1, Nat.factorization_eq_zero_of_not_dvd h2,
+                    Nat.factorization_eq_zero_of_not_dvd h3]
+                simp only [blockDeficit, lowDeficitT, lowDeficitF, ite_true] at hb1 ⊢
+                rw [hb1, zero_add, Nat.factorization_eq_zero_of_not_dvd (fun h => h3 (hp.dvd_of_dvd_pow h)), hveq]
+                simp only [lowDeficitTQ_zero, Rat.cast_zero, add_zero]
+                have hnn : (0 : ℝ) ≤ (lowDeficitTQ (2 * v) : ℝ) := by exact_mod_cast lowDeficitTQ_nonneg (2 * v)
+                push_cast; linarith
+              · have hb1 := hzero_block ((B₀ + 1) * (B₀ + 3)) ((B₀ + 2) ^ 2) (hp.not_dvd_mul h1 h3) (fun h => h2 (hp.dvd_of_dvd_pow h))
+                have hb2 := hzero_block ((B₀ + 2) * (B₀ + 4)) ((B₀ + 3) ^ 2) (hp.not_dvd_mul h2 h4) (fun h => h3 (hp.dvd_of_dvd_pow h))
+                rw [hb1, hb2, add_zero]
+                exact_mod_cast add_nonneg (lowDeficitFQ_nonneg _) (lowDeficitTQ_nonneg _)
+      | 5 =>
+        have hprod5 : (∏ i ∈ Finset.range 5, (B₀ + 1 + i)) =
+            (B₀ + 1) * (B₀ + 2) * (B₀ + 3) * (B₀ + 4) * (B₀ + 5) := by
+          simp [Finset.prod_range_succ, Nat.add_assoc]
+        rw [hprod5]
+        simp only [blocks, List.foldl_cons, List.foldl_nil, zero_add, Nat.cast_one, one_mul, Nat.cast_ofNat,
+          regimeDeficitQ, show (5 : ℕ) ≠ 2 by omega, show (5 : ℕ) ≠ 4 by omega, ite_false,
+          show (5 : ℕ) % 3 = 2 by omega, ite_true, D_mod2Q]
+        let v := ((B₀ + 1) * (B₀ + 2) * (B₀ + 3) * (B₀ + 4) * (B₀ + 5)).factorization p
+        have hv_fac : v = (B₀ + 1).factorization p + (B₀ + 2).factorization p +
+            (B₀ + 3).factorization p + (B₀ + 4).factorization p + (B₀ + 5).factorization p :=
+          fac_prod5 (by positivity) (by positivity) (by positivity) (by positivity) (by positivity)
+        have hd : ∀ i < 5, p ∣ B₀ + 1 + i → ∀ j < 5, j ≠ i → ¬ p ∣ B₀ + 1 + j := by
+          intro i hi hpi j hj hne hpj
+          exact hne (prod_consec_prime_unique hp hk₀p hj hi hpj hpi)
+        have hzero_block (Q L : ℕ) (sw : Bool) (hQ : ¬ p ∣ Q) (hL : ¬ p ∣ L) :
+            blockDeficit Q L sw p = 0 :=
+          blockDeficit_zero sw (Nat.factorization_eq_zero_of_not_dvd hQ) (Nat.factorization_eq_zero_of_not_dvd hL)
+        have hd_max_nn : 0 ≤ (D_mod2Q v : ℝ) := by
+          have : 0 ≤ 4 * lowDeficitFQ v := mul_nonneg (by norm_num) (lowDeficitFQ_nonneg v)
+          exact_mod_cast this.trans (le_trans (le_max_right _ _) (le_max_right _ _))
+        by_cases h1 : p ∣ B₀ + 1
+        · have h2 : ¬ p ∣ B₀ + 2 := by simpa [Nat.add_assoc] using hd 0 (by omega) h1 1 (by omega) (by omega)
+          have h3 : ¬ p ∣ B₀ + 3 := by simpa [Nat.add_assoc] using hd 0 (by omega) h1 2 (by omega) (by omega)
+          have h4 : ¬ p ∣ B₀ + 4 := by simpa [Nat.add_assoc] using hd 0 (by omega) h1 3 (by omega) (by omega)
+          have h5 : ¬ p ∣ B₀ + 5 := by simpa [Nat.add_assoc] using hd 0 (by omega) h1 4 (by omega) (by omega)
+          have hb2 := hzero_block (B₀ + 4) (B₀ + 5) false h4 h5
+          have hb3 := hzero_block (B₀ + 4) (B₀ + 5) true h4 h5
+          have hb6 := hzero_block ((B₀ + 3) * (B₀ + 5)) ((B₀ + 4) ^ 2) true (hp.not_dvd_mul h3 h5) (fun h => h4 (hp.dvd_of_dvd_pow h))
+          have hv1 : (B₀ + 1).factorization p = v := by
+            rw [hv_fac, Nat.factorization_eq_zero_of_not_dvd h2, Nat.factorization_eq_zero_of_not_dvd h3,
+              Nat.factorization_eq_zero_of_not_dvd h4, Nat.factorization_eq_zero_of_not_dvd h5]; omega
+          simp only [blockDeficit, lowDeficitT, lowDeficitF, ite_true, Bool.false_eq_true, ite_false] at hb2 hb3 hb6 ⊢
+          rw [hb2, hb3, hb6, Nat.factorization_eq_zero_of_not_dvd (fun h => h2 (hp.dvd_of_dvd_pow h)),
+            Nat.factorization_eq_zero_of_not_dvd h2,
+            Nat.factorization_mul (by positivity) (by positivity)]
+          simp only [Finsupp.coe_add, Pi.add_apply]
+          rw [Nat.factorization_eq_zero_of_not_dvd h3, hv1]
+          simp only [add_zero, lowDeficitTQ_zero, lowDeficitFQ_zero, Rat.cast_zero, mul_zero, zero_add]
+          have hle : (3 * lowDeficitFQ v + lowDeficitTQ v : ℚ) ≤ D_mod2Q v :=
+            (le_max_right _ _).trans (le_max_left _ _)
+          have hle' : ((3 * lowDeficitFQ v + lowDeficitTQ v : ℚ) : ℝ) ≤ (D_mod2Q v : ℝ) := by exact_mod_cast hle
+          unfold D_mod2Q at hle'
+          push_cast at hle' ⊢; linarith
+        · by_cases h2 : p ∣ B₀ + 2
+          · have h2' : p ∣ B₀ + 1 + 1 := by simpa [Nat.add_assoc] using h2
+            have h3 : ¬ p ∣ B₀ + 3 := by simpa [Nat.add_assoc] using hd 1 (by omega) h2' 2 (by omega) (by omega)
+            have h4 : ¬ p ∣ B₀ + 4 := by simpa [Nat.add_assoc] using hd 1 (by omega) h2' 3 (by omega) (by omega)
+            have h5 : ¬ p ∣ B₀ + 5 := by simpa [Nat.add_assoc] using hd 1 (by omega) h2' 4 (by omega) (by omega)
+            have hb2 := hzero_block (B₀ + 4) (B₀ + 5) false h4 h5
+            have hb3 := hzero_block (B₀ + 4) (B₀ + 5) true h4 h5
+            have hb6 := hzero_block ((B₀ + 3) * (B₀ + 5)) ((B₀ + 4) ^ 2) true (hp.not_dvd_mul h3 h5) (fun h => h4 (hp.dvd_of_dvd_pow h))
+            have hv2 : (B₀ + 2).factorization p = v := by
+              rw [hv_fac, Nat.factorization_eq_zero_of_not_dvd h1, Nat.factorization_eq_zero_of_not_dvd h3,
+                Nat.factorization_eq_zero_of_not_dvd h4, Nat.factorization_eq_zero_of_not_dvd h5]; omega
+            simp only [blockDeficit, lowDeficitT, lowDeficitF, ite_true, Bool.false_eq_true, ite_false] at hb2 hb3 hb6 ⊢
+            rw [hb2, hb3, hb6, Nat.factorization_eq_zero_of_not_dvd (hp.not_dvd_mul h1 h3),
+              Nat.factorization_eq_zero_of_not_dvd h1, Nat.factorization_pow]
+            simp only [Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul]
+            rw [hv2]
+            simp only [lowDeficitTQ_zero, lowDeficitFQ_zero, Rat.cast_zero, mul_zero, zero_add, add_zero]
+            have hle : (2 * lowDeficitTQ (2 * v) + lowDeficitTQ v + lowDeficitFQ v : ℚ) ≤ D_mod2Q v :=
+              (le_max_left _ _).trans (le_max_right _ _)
+            have hle' : ((2 * lowDeficitTQ (2 * v) + lowDeficitTQ v + lowDeficitFQ v : ℚ) : ℝ) ≤ (D_mod2Q v : ℝ) := by
+              exact_mod_cast hle
+            unfold D_mod2Q at hle'
+            push_cast at hle' ⊢; linarith
+          · by_cases h3 : p ∣ B₀ + 3
+            · have h3' : p ∣ B₀ + 1 + 2 := by simpa [Nat.add_assoc] using h3
+              have h4 : ¬ p ∣ B₀ + 4 := by simpa [Nat.add_assoc] using hd 2 (by omega) h3' 3 (by omega) (by omega)
+              have h5 : ¬ p ∣ B₀ + 5 := by simpa [Nat.add_assoc] using hd 2 (by omega) h3' 4 (by omega) (by omega)
+              have hb2 := hzero_block (B₀ + 4) (B₀ + 5) false h4 h5
+              have hb3 := hzero_block (B₀ + 4) (B₀ + 5) true h4 h5
+              have hb4 := hzero_block (B₀ + 1) (B₀ + 2) false h1 h2
+              have hb5 := hzero_block (B₀ + 1) (B₀ + 2) true h1 h2
+              have hv3 : (B₀ + 3).factorization p = v := by
+                rw [hv_fac, Nat.factorization_eq_zero_of_not_dvd h1, Nat.factorization_eq_zero_of_not_dvd h2,
+                  Nat.factorization_eq_zero_of_not_dvd h4, Nat.factorization_eq_zero_of_not_dvd h5]; omega
+              simp only [blockDeficit, lowDeficitT, lowDeficitF, ite_true] at hb2 hb3 hb4 hb5 ⊢
+              rw [hb2, hb3, hb4, hb5,
+                Nat.factorization_eq_zero_of_not_dvd (fun h => h2 (hp.dvd_of_dvd_pow h)),
+                Nat.factorization_eq_zero_of_not_dvd (fun h => h4 (hp.dvd_of_dvd_pow h)),
+                Nat.factorization_mul (by positivity) (by positivity),
                 Nat.factorization_mul (by positivity) (by positivity)]
-              simp only [Finsupp.coe_add, Pi.add_apply, h12z, zero_add]
-            rw [h_eq]
-          · rw [Nat.factorization_eq_zero_of_not_dvd hp34]
-            exact lowDeficit_nonneg _
-      | k' + 5 =>
-        have hk₀p : k' + 5 < p := lt_of_le_of_lt hk₀ hpk
+              simp only [Finsupp.coe_add, Pi.add_apply]
+              rw [Nat.factorization_eq_zero_of_not_dvd h1, Nat.factorization_eq_zero_of_not_dvd h5, hv3]
+              simp only [zero_add, add_zero, lowDeficitTQ_zero, Rat.cast_zero, mul_zero]
+              have hle : (4 * lowDeficitFQ v : ℚ) ≤ D_mod2Q v :=
+                (le_max_right _ _).trans (le_max_right _ _)
+              have hle' : ((4 * lowDeficitFQ v : ℚ) : ℝ) ≤ (D_mod2Q v : ℝ) := by exact_mod_cast hle
+              unfold D_mod2Q at hle'
+              push_cast at hle' ⊢; linarith
+            · by_cases h4 : p ∣ B₀ + 4
+              · have h4' : p ∣ B₀ + 1 + 3 := by simpa [Nat.add_assoc] using h4
+                have h5 : ¬ p ∣ B₀ + 5 := by simpa [Nat.add_assoc] using hd 3 (by omega) h4' 4 (by omega) (by omega)
+                have hb1 := hzero_block ((B₀ + 1) * (B₀ + 3)) ((B₀ + 2) ^ 2) true (hp.not_dvd_mul h1 h3) (fun h => h2 (hp.dvd_of_dvd_pow h))
+                have hb4 := hzero_block (B₀ + 1) (B₀ + 2) false h1 h2
+                have hb5 := hzero_block (B₀ + 1) (B₀ + 2) true h1 h2
+                have hv4 : (B₀ + 4).factorization p = v := by
+                  rw [hv_fac, Nat.factorization_eq_zero_of_not_dvd h1, Nat.factorization_eq_zero_of_not_dvd h2,
+                    Nat.factorization_eq_zero_of_not_dvd h3, Nat.factorization_eq_zero_of_not_dvd h5]; omega
+                simp only [blockDeficit, lowDeficitT, lowDeficitF, ite_true, Bool.false_eq_true, ite_false] at hb1 hb4 hb5 ⊢
+                rw [hb1, hb4, hb5, Nat.factorization_eq_zero_of_not_dvd h5,
+                  Nat.factorization_eq_zero_of_not_dvd (hp.not_dvd_mul h3 h5),
+                  Nat.factorization_pow]
+                simp only [Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul]
+                rw [hv4]
+                simp only [lowDeficitTQ_zero, lowDeficitFQ_zero, Rat.cast_zero, mul_zero, zero_add, add_zero]
+                have hle : (2 * lowDeficitTQ (2 * v) + lowDeficitTQ v + lowDeficitFQ v : ℚ) ≤ D_mod2Q v :=
+                  (le_max_left _ _).trans (le_max_right _ _)
+                have hle' : ((2 * lowDeficitTQ (2 * v) + lowDeficitTQ v + lowDeficitFQ v : ℚ) : ℝ) ≤ (D_mod2Q v : ℝ) := by
+                  exact_mod_cast hle
+                unfold D_mod2Q at hle'
+                push_cast at hle' ⊢; linarith
+              · by_cases h5 : p ∣ B₀ + 5
+                · have hb1 := hzero_block ((B₀ + 1) * (B₀ + 3)) ((B₀ + 2) ^ 2) true (hp.not_dvd_mul h1 h3) (fun h => h2 (hp.dvd_of_dvd_pow h))
+                  have hb4 := hzero_block (B₀ + 1) (B₀ + 2) false h1 h2
+                  have hb5 := hzero_block (B₀ + 1) (B₀ + 2) true h1 h2
+                  have hv5 : (B₀ + 5).factorization p = v := by
+                    rw [hv_fac, Nat.factorization_eq_zero_of_not_dvd h1, Nat.factorization_eq_zero_of_not_dvd h2,
+                      Nat.factorization_eq_zero_of_not_dvd h3, Nat.factorization_eq_zero_of_not_dvd h4]; omega
+                  simp only [blockDeficit, lowDeficitT, lowDeficitF, ite_true, Bool.false_eq_true, ite_false] at hb1 hb4 hb5 ⊢
+                  rw [hb1, hb4, hb5, Nat.factorization_eq_zero_of_not_dvd h4,
+                    Nat.factorization_eq_zero_of_not_dvd (fun h => h4 (hp.dvd_of_dvd_pow h)),
+                    Nat.factorization_mul (by positivity) (by positivity)]
+                  simp only [Finsupp.coe_add, Pi.add_apply]
+                  rw [Nat.factorization_eq_zero_of_not_dvd h3, hv5]
+                  simp only [zero_add, lowDeficitTQ_zero, lowDeficitFQ_zero, Rat.cast_zero, mul_zero, add_zero]
+                  have hle : (3 * lowDeficitFQ v + lowDeficitTQ v : ℚ) ≤ D_mod2Q v :=
+                    (le_max_right _ _).trans (le_max_left _ _)
+                  have hle' : ((3 * lowDeficitFQ v + lowDeficitTQ v : ℚ) : ℝ) ≤ (D_mod2Q v : ℝ) := by exact_mod_cast hle
+                  unfold D_mod2Q at hle'
+                  push_cast at hle' ⊢; linarith
+                · have hb1 := hzero_block ((B₀ + 1) * (B₀ + 3)) ((B₀ + 2) ^ 2) true (hp.not_dvd_mul h1 h3) (fun h => h2 (hp.dvd_of_dvd_pow h))
+                  have hb2 := hzero_block (B₀ + 4) (B₀ + 5) false h4 h5
+                  have hb3 := hzero_block (B₀ + 4) (B₀ + 5) true h4 h5
+                  have hb4 := hzero_block (B₀ + 1) (B₀ + 2) false h1 h2
+                  have hb5 := hzero_block (B₀ + 1) (B₀ + 2) true h1 h2
+                  have hb6 := hzero_block ((B₀ + 3) * (B₀ + 5)) ((B₀ + 4) ^ 2) true (hp.not_dvd_mul h3 h5) (fun h => h4 (hp.dvd_of_dvd_pow h))
+                  rw [hb1, hb2, hb3, hb4, hb5, hb6]
+                  unfold D_mod2Q at hd_max_nn
+                  linarith
+      | k' + 6 =>
         simp only [blocks, List.foldl_cons, zero_add]
         rw [foldl_add_const]
-        have hsplit : ∏ i ∈ Finset.range (k' + 5), (B₀ + 1 + i) =
-            (∏ i ∈ Finset.range 3, (B₀ + 1 + i)) * (∏ i ∈ Finset.range (k' + 2), (B₀ + 3 + 1 + i)) := by
-          rw [show k' + 5 = 3 + (k' + 2) by omega, Finset.prod_range_add]
+        have hsplit : ∏ i ∈ Finset.range (k' + 6), (B₀ + 1 + i) =
+            (∏ i ∈ Finset.range 3, (B₀ + 1 + i)) * (∏ i ∈ Finset.range (k' + 3), (B₀ + 3 + 1 + i)) := by
+          rw [show k' + 6 = 3 + (k' + 3) by omega, Finset.prod_range_add]
           congr 1; refine Finset.prod_congr rfl fun i _ => by omega
         rw [hsplit]
         by_cases hhead : p ∣ (B₀ + 1) * (B₀ + 3) * (B₀ + 2) ^ 2
-        · have htail_ndvd : ∀ i ∈ Finset.range (k' + 2), ¬ p ∣ (B₀ + 3 + 1 + i) := by
+        · have htail_ndvd : ∀ i ∈ Finset.range (k' + 3), ¬ p ∣ (B₀ + 3 + 1 + i) := by
             intro i hi hpi
-            have hi' : i < k' + 2 := Finset.mem_range.mp hi
+            have hi' : i < k' + 3 := Finset.mem_range.mp hi
             have hpi' : p ∣ B₀ + 1 + (i + 3) := by convert hpi using 1; omega
             rcases hp.dvd_mul.mp hhead with h13 | h2sq
             · rcases hp.dvd_mul.mp h13 with h1 | h3
-              · exact absurd (prod_consec_prime_unique hp hk₀p (by omega : 0 < k' + 5) (by omega : i + 3 < k' + 5) h1 hpi') (by omega)
-              · exact absurd (prod_consec_prime_unique hp hk₀p (by omega : 2 < k' + 5) (by omega : i + 3 < k' + 5) h3 hpi') (by omega)
-            · exact absurd (prod_consec_prime_unique hp hk₀p (by omega : 1 < k' + 5) (by omega : i + 3 < k' + 5) (hp.dvd_of_dvd_pow h2sq) hpi') (by omega)
-          have htail_zero : ∀ q ∈ blocks (B₀ + 3) (k' + 2), (q.1 * q.2).factorization p = 0 := by
-            intro q hq
-            have hdvd := blocks_dvd_prod_sq (B₀ + 3) (k' + 2) q hq
+              · exact absurd (prod_consec_prime_unique hp hk₀p (by omega : 0 < k' + 6) (by omega : i + 3 < k' + 6) h1 hpi') (by omega)
+              · exact absurd (prod_consec_prime_unique hp hk₀p (by omega : 2 < k' + 6) (by omega : i + 3 < k' + 6) h3 hpi') (by omega)
+            · exact absurd (prod_consec_prime_unique hp hk₀p (by omega : 1 < k' + 6) (by omega : i + 3 < k' + 6) (hp.dvd_of_dvd_pow h2sq) hpi') (by omega)
+          have htail_zero : ∀ e ∈ blocks (B₀ + 3) (k' + 3), (e.Q * e.L).factorization p = 0 := by
+            intro e he
+            have hdvd := blocks_dvd_prod_sq (B₀ + 3) (k' + 3) e he
             apply Nat.factorization_eq_zero_of_not_dvd
-            intro hqp
-            have hprod_dvd : p ∣ ∏ i ∈ Finset.range (k' + 2), (B₀ + 3 + 1 + i) :=
-              hp.dvd_of_dvd_pow (dvd_trans hqp hdvd)
+            intro hep
+            have hprod_dvd : p ∣ ∏ i ∈ Finset.range (k' + 3), (B₀ + 3 + 1 + i) :=
+              hp.dvd_of_dvd_pow (dvd_trans hep hdvd)
             obtain ⟨i, hi, hpi⟩ := (hp.prime.dvd_finsetProd_iff _).mp hprod_dvd
             exact htail_ndvd i hi hpi
-          have hfold_zero : (blocks (B₀ + 3) (k' + 2)).foldl
-              (fun acc q => acc + lowDeficit ((q.1 * q.2).factorization p)) 0 = 0 := by
-            have : ∀ l : List (ℕ × ℕ), (∀ q ∈ l, (q.1 * q.2).factorization p = 0) →
-                l.foldl (fun acc q => acc + lowDeficit ((q.1 * q.2).factorization p)) 0 = 0 := by
+          have htail_zero : ∀ e ∈ blocks (B₀ + 3) (k' + 3), ¬ p ∣ e.Q * e.L := by
+            intro e he hep
+            have hdvd := blocks_dvd_prod_sq (B₀ + 3) (k' + 3) e he
+            have hprod_dvd : p ∣ ∏ i ∈ Finset.range (k' + 3), (B₀ + 3 + 1 + i) :=
+              hp.dvd_of_dvd_pow (dvd_trans hep hdvd)
+            obtain ⟨i, hi, hpi⟩ := (hp.prime.dvd_finsetProd_iff _).mp hprod_dvd
+            exact htail_ndvd i hi hpi
+          have hfold_zero : (blocks (B₀ + 3) (k' + 3)).foldl
+              (fun acc e => acc + (e.w : ℝ) * blockDeficit e.Q e.L e.swap p) 0 = 0 := by
+            have : ∀ l : List BlockEntry, (∀ e ∈ l, ¬ p ∣ e.Q * e.L) →
+                l.foldl (fun acc e => acc + (e.w : ℝ) * blockDeficit e.Q e.L e.swap p) 0 = 0 := by
               intro l hl
               induction l with
               | nil => rfl
               | cons x xs ihl =>
                 simp only [List.foldl_cons, zero_add]
-                rw [foldl_add_const, hl x (by simp), ihl (fun q hq => hl q (by simp [hq]))]
-                simp [lowDeficit]
+                rw [foldl_add_const, ihl (fun q hq => hl q (by simp [hq]))]
+                have hnd := hl x (by simp)
+                have hQ : x.Q.factorization p = 0 :=
+                  Nat.factorization_eq_zero_of_not_dvd (fun h => hnd (dvd_mul_of_dvd_left h _))
+                have hL : x.L.factorization p = 0 :=
+                  Nat.factorization_eq_zero_of_not_dvd (fun h => hnd (dvd_mul_of_dvd_right h _))
+                rw [blockDeficit_zero x.swap hQ hL, mul_zero, add_zero]
             exact this _ htail_zero
           rw [hfold_zero, add_zero]
-          have hprod_tail_ndvd : ¬ p ∣ ∏ i ∈ Finset.range (k' + 2), (B₀ + 3 + 1 + i) := by
+          have hprod_tail_ndvd : ¬ p ∣ ∏ i ∈ Finset.range (k' + 3), (B₀ + 3 + 1 + i) := by
             intro h
             obtain ⟨i, hi, hpi⟩ := (hp.prime.dvd_finsetProd_iff _).mp h
             exact htail_ndvd i hi hpi
@@ -355,26 +851,29 @@ private lemma blocks_prime_sum_le (B k p : ℕ) (hp : Nat.Prime p) (hpk : k < p)
             (Finset.prod_ne_zero_iff.mpr fun i _ => by omega)]
           simp only [Finsupp.coe_add, Pi.add_apply,
             Nat.factorization_eq_zero_of_not_dvd hprod_tail_ndvd, add_zero]
-          simp only [Finset.prod_range_succ, Finset.prod_range_zero, one_mul]
-          have hpos1 : 1 ≤ ((B₀ + 1) * (B₀ + 2) * (B₀ + 3)).factorization p := by
-            apply Nat.Prime.factorization_pos_of_dvd hp (by positivity)
-            rcases hp.dvd_mul.mp hhead with h13 | h2sq
-            · rcases hp.dvd_mul.mp h13 with h1 | h3
-              · exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left h1 _) _
-              · exact dvd_mul_of_dvd_right h3 _
-            · exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_right (hp.dvd_of_dvd_pow h2sq) _) _
-          have hle_val : ((B₀ + 1) * (B₀ + 2) * (B₀ + 3)).factorization p ≤
-              ((B₀ + 1) * (B₀ + 3) * (B₀ + 2) ^ 2).factorization p := by
-            rw [Nat.factorization_mul (by positivity) (by positivity),
-              Nat.factorization_mul (by positivity) (by positivity),
-              Nat.factorization_mul (by positivity) (by positivity),
-              Nat.factorization_mul (by positivity) (by positivity),
-              Nat.factorization_pow]
-            simp only [Finsupp.coe_add, Finsupp.coe_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-            omega
-          exact lowDeficit_antitone hpos1 hle_val
-        · rw [Nat.factorization_eq_zero_of_not_dvd hhead]
-          simp only [lowDeficit, zero_add]
+          have hprod3 : (∏ i ∈ Finset.range 3, (B₀ + 1 + i)) = (B₀ + 1) * (B₀ + 2) * (B₀ + 3) := by
+            simp [Finset.prod_range_succ, Nat.add_assoc]
+          rw [hprod3]
+          have h3p : 3 < p := lt_of_le_of_lt (by omega : 3 ≤ k' + 6) hk₀p
+          have hb3 := prod3_swap_bound (B := B₀) hp h3p
+          dsimp only at hb3
+          simp only [regimeDeficitQ, show k' + 6 ≠ 2 by omega, show k' + 6 ≠ 4 by omega, ite_false]
+          split_ifs with hmod
+          · push_cast
+            have hle : (4 * max (lowDeficitFQ (((B₀ + 1) * (B₀ + 2) * (B₀ + 3)).factorization p))
+                (lowDeficitTQ (2 * ((B₀ + 1) * (B₀ + 2) * (B₀ + 3)).factorization p)) : ℚ) ≤
+                D_mod2Q (((B₀ + 1) * (B₀ + 2) * (B₀ + 3)).factorization p) :=
+              (le_max_left _ _).trans (le_max_left _ _)
+            have hle' : ((4 * max (lowDeficitFQ (((B₀ + 1) * (B₀ + 2) * (B₀ + 3)).factorization p))
+                (lowDeficitTQ (2 * ((B₀ + 1) * (B₀ + 2) * (B₀ + 3)).factorization p)) : ℚ) : ℝ) ≤
+                (D_mod2Q (((B₀ + 1) * (B₀ + 2) * (B₀ + 3)).factorization p) : ℝ) := by exact_mod_cast hle
+            push_cast at hle'
+            linarith
+          · unfold D_mod01Q; push_cast; linarith
+        · have hQ : ¬ p ∣ (B₀ + 1) * (B₀ + 3) := fun h => hhead (dvd_mul_of_dvd_left h _)
+          have hL : ¬ p ∣ (B₀ + 2) ^ 2 := fun h => hhead (dvd_mul_of_dvd_right h _)
+          rw [blockDeficit_zero true (Nat.factorization_eq_zero_of_not_dvd hQ)
+            (Nat.factorization_eq_zero_of_not_dvd hL), mul_zero, zero_add]
           have hhead_prod_ndvd : ¬ p ∣ ∏ i ∈ Finset.range 3, (B₀ + 1 + i) := by
             intro h
             simp only [Finset.prod_range_succ, Finset.prod_range_zero, one_mul] at h
@@ -388,32 +887,51 @@ private lemma blocks_prime_sum_le (B k p : ℕ) (hp : Nat.Prime p) (hpk : k < p)
             (Finset.prod_ne_zero_iff.mpr fun i _ => by omega)]
           simp only [Finsupp.coe_add, Pi.add_apply,
             Nat.factorization_eq_zero_of_not_dvd hhead_prod_ndvd, zero_add]
-          exact ih (k' + 2) (by omega) (B₀ + 3) (by omega)
-  exact haux B k le_rfl
+          have ih' := ih (k' + 3) (by omega) (B₀ + 3) (by omega) (by omega)
+          refine ih'.trans ?_
+          by_cases h4 : k' + 3 = 4
+          · have h7 : k' + 6 = 7 := by omega
+            simp only [regimeDeficitQ, h4, h7, show (4 : ℕ) ≠ 2 by omega, show (7 : ℕ) ≠ 2 by omega,
+              show (7 : ℕ) ≠ 4 by omega, show (7 : ℕ) % 3 ≠ 2 by omega, ite_false, ite_true]
+            exact_mod_cast D_ov4_le_mod01 ((∏ i ∈ Finset.range 4, (B₀ + 3 + 1 + i)).factorization p)
+          · have hmod_eq : (k' + 6) % 3 = (k' + 3) % 3 := by omega
+            simp only [regimeDeficitQ, show k' + 3 ≠ 2 by omega, show k' + 6 ≠ 2 by omega,
+              show k' + 6 ≠ 4 by omega, h4, ite_false, hmod_eq, le_rfl]
+  rcases lt_or_ge k 2 with hk2 | hk2
+  · interval_cases k
+    · simp only [blocks, List.foldl_nil, regimeDeficitQ, show (0 : ℕ) ≠ 2 by omega,
+        show (0 : ℕ) ≠ 4 by omega, show (0 : ℕ) % 3 ≠ 2 by omega, ite_false, D_mod01Q]
+      exact_mod_cast mul_nonneg (by norm_num) (le_trans (lowDeficitFQ_nonneg _) (le_max_left _ _))
+    · simp only [blocks, List.foldl_nil, regimeDeficitQ, show (1 : ℕ) ≠ 2 by omega,
+        show (1 : ℕ) ≠ 4 by omega, show (1 : ℕ) % 3 ≠ 2 by omega, ite_false, D_mod01Q]
+      exact_mod_cast mul_nonneg (by norm_num) (le_trans (lowDeficitFQ_nonneg _) (le_max_left _ _))
+  · exact haux B k le_rfl hk2
 
 lemma sum_lowDeficit_blocks_le {A B k : ℕ} (hk : 2 ≤ k) (_hA : 1 ≤ A)
     (hEq : A.factorial = ∏ i ∈ Finset.range k, (B + 1 + i)) :
     blockPrimeSum B k ≤
-      (∑ q ∈ A.factorial.primeFactors, lowDeficit (A.factorial.factorization q) * Real.log q) +
-        0.80 * (k : ℝ) * (Real.log 4 * k) := by
+      (∑ q ∈ A.factorial.primeFactors, (regimeDeficitQ k (A.factorial.factorization q) : ℝ) * Real.log q) +
+        0.81718 * (sumW k : ℝ) * (Real.log 4 * k) := by
   let P := A.factorial.primeFactors
-  have hsub_pf : ∀ q ∈ blocks B k, (q.1 * q.2).primeFactors ⊆ P := by
-    intro q hq p hp
-    have hdvd := blocks_dvd_prod_sq B k q hq
+  have hsub_pf : ∀ e ∈ blocks B k, (e.Q * e.L).primeFactors ⊆ P := by
+    intro e he p hp
+    have hdvd := blocks_dvd_prod_sq B k e he
     rw [← hEq] at hdvd
     have hp_prime := Nat.prime_of_mem_primeFactors hp
     have hp_dvd : p ∣ A.factorial ^ 2 := (Nat.dvd_of_mem_primeFactors hp).trans hdvd
     exact Nat.mem_primeFactors.mpr ⟨hp_prime, hp_prime.dvd_of_dvd_pow hp_dvd, (Nat.factorial_pos A).ne'⟩
-  have hterm : ∀ q ∈ blocks B k,
-      ∑ p ∈ (q.1 * q.2).primeFactors, lowDeficit ((q.1 * q.2).factorization p) * Real.log p ≤
-      ∑ p ∈ P, lowDeficit ((q.1 * q.2).factorization p) * Real.log p := by
-    intro q hq
-    refine Finset.sum_le_sum_of_subset_of_nonneg (hsub_pf q hq) ?_
-    intro p _ _
-    exact mul_nonneg (lowDeficit_nonneg _) (Real.log_nonneg (by norm_cast; exact (Nat.prime_of_mem_primeFactors ‹_›).one_lt.le))
-  have hfold_le : ∀ (l : List (ℕ × ℕ)), (∀ q ∈ l, q ∈ blocks B k) →
-      l.foldl (fun acc q => acc + ∑ p ∈ ((q.1 * q.2).primeFactors : Finset ℕ), lowDeficit ((q.1 * q.2).factorization p) * Real.log (p : ℝ)) 0 ≤
-      ∑ p ∈ P, l.foldl (fun acc q => acc + lowDeficit ((q.1 * q.2).factorization p)) 0 * Real.log (p : ℝ) := by
+  have hterm : ∀ e ∈ blocks B k,
+      (e.w : ℝ) * ∑ p ∈ (e.Q * e.L).primeFactors, blockDeficit e.Q e.L e.swap p * Real.log p ≤
+      (e.w : ℝ) * ∑ p ∈ P, blockDeficit e.Q e.L e.swap p * Real.log p := by
+    intro e he
+    refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum_of_subset_of_nonneg (hsub_pf e he) ?_) (by positivity)
+    intro p hp _
+    exact mul_nonneg (blockDeficit_nonneg _ _ _ _)
+      (Real.log_nonneg (by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).one_lt.le))
+  have hfold_le : ∀ (l : List BlockEntry), (∀ e ∈ l, e ∈ blocks B k) →
+      l.foldl (fun acc e => acc + (e.w : ℝ) * ∑ p ∈ ((e.Q * e.L).primeFactors : Finset ℕ),
+        blockDeficit e.Q e.L e.swap p * Real.log (p : ℝ)) 0 ≤
+      ∑ p ∈ P, l.foldl (fun acc e => acc + (e.w : ℝ) * blockDeficit e.Q e.L e.swap p) 0 * Real.log (p : ℝ) := by
     intro l hl
     induction l with
     | nil => simp
@@ -422,24 +940,37 @@ lemma sum_lowDeficit_blocks_le {A B k : ℕ} (hk : 2 ≤ k) (_hA : 1 ≤ A)
       rw [foldl_add_const]
       have hx := hterm x (hl x (by simp))
       have hxs := ih (fun q hq => hl q (by simp [hq]))
-      have hswap : ∑ p ∈ P, lowDeficit ((x.1 * x.2).factorization p) * Real.log (p : ℝ) +
-          ∑ p ∈ P, xs.foldl (fun acc q => acc + lowDeficit ((q.1 * q.2).factorization p)) 0 * Real.log (p : ℝ) =
-          ∑ p ∈ P, xs.foldl (fun acc q => acc + lowDeficit ((q.1 * q.2).factorization p))
-            (lowDeficit ((x.1 * x.2).factorization p)) * Real.log (p : ℝ) := by
+      have hmul_eq : (x.w : ℝ) * ∑ p ∈ P, blockDeficit x.Q x.L x.swap p * Real.log (p : ℝ) =
+          ∑ p ∈ P, ((x.w : ℝ) * blockDeficit x.Q x.L x.swap p) * Real.log (p : ℝ) := by
+        rw [Finset.mul_sum]
+        refine Finset.sum_congr rfl fun p _ => by ring
+      have hswap : ∑ p ∈ P, ((x.w : ℝ) * blockDeficit x.Q x.L x.swap p) * Real.log (p : ℝ) +
+          ∑ p ∈ P, xs.foldl (fun acc e => acc + (e.w : ℝ) * blockDeficit e.Q e.L e.swap p) 0 * Real.log (p : ℝ) =
+          ∑ p ∈ P, xs.foldl (fun acc e => acc + (e.w : ℝ) * blockDeficit e.Q e.L e.swap p)
+            ((x.w : ℝ) * blockDeficit x.Q x.L x.swap p) * Real.log (p : ℝ) := by
         rw [← Finset.sum_add_distrib]
         refine Finset.sum_congr rfl fun p _ => ?_
-        rw [foldl_add_const (init := lowDeficit ((x.1 * x.2).factorization p))]; ring
+        rw [foldl_add_const (init := (x.w : ℝ) * blockDeficit x.Q x.L x.swap p)]; ring
       linarith
   have h1 := hfold_le (blocks B k) (fun _ h => h)
   change blockPrimeSum B k ≤ _ at h1
   refine h1.trans ?_
   rw [← Finset.sum_filter_add_sum_filter_not P (fun p => p ≤ k)]
+  have hD_nn : ∀ v, (0 : ℝ) ≤ (regimeDeficitQ k v : ℝ) := by
+    intro v
+    unfold regimeDeficitQ D_avg2Q D_ov4Q D_mod01Q D_mod2Q
+    split_ifs
+    · exact_mod_cast add_nonneg (lowDeficitTQ_nonneg v) (lowDeficitFQ_nonneg v)
+    · exact_mod_cast add_nonneg (lowDeficitFQ_nonneg v) (lowDeficitTQ_nonneg (2 * v))
+    · have : 0 ≤ 4 * lowDeficitFQ v := mul_nonneg (by norm_num) (lowDeficitFQ_nonneg v)
+      exact_mod_cast this.trans (le_trans (le_max_right _ _) (le_max_right _ _))
+    · exact_mod_cast mul_nonneg (by norm_num) ((lowDeficitFQ_nonneg v).trans (le_max_left _ _))
   have hhi : ∑ p ∈ P.filter (fun p => ¬ p ≤ k),
-      (blocks B k).foldl (fun acc q => acc + lowDeficit ((q.1 * q.2).factorization p)) 0 * Real.log p ≤
-      ∑ p ∈ P, lowDeficit (A.factorial.factorization p) * Real.log p := by
+      (blocks B k).foldl (fun acc e => acc + (e.w : ℝ) * blockDeficit e.Q e.L e.swap p) 0 * Real.log p ≤
+      ∑ p ∈ P, (regimeDeficitQ k (A.factorial.factorization p) : ℝ) * Real.log p := by
     refine le_trans (Finset.sum_le_sum fun p hp => ?_) (Finset.sum_le_sum_of_subset_of_nonneg
       (Finset.filter_subset _ _) fun p hp _ =>
-        mul_nonneg (lowDeficit_nonneg _) (Real.log_nonneg (by norm_cast; exact (Nat.prime_of_mem_primeFactors hp).one_lt.le)))
+        mul_nonneg (hD_nn _) (Real.log_nonneg (by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).one_lt.le)))
     have hp_mem : p ∈ P := (Finset.mem_filter.mp hp).1
     have hp_gt : k < p := Nat.lt_of_not_le (Finset.mem_filter.mp hp).2
     have hp_pr := Nat.prime_of_mem_primeFactors hp_mem
@@ -447,143 +978,312 @@ lemma sum_lowDeficit_blocks_le {A B k : ℕ} (hk : 2 ≤ k) (_hA : 1 ≤ A)
     rw [hEq]
     exact mul_le_mul_of_nonneg_right (blocks_prime_sum_le B k p hp_pr hp_gt) hlog_nn
   have hlo : ∑ p ∈ P.filter (fun p => p ≤ k),
-      (blocks B k).foldl (fun acc q => acc + lowDeficit ((q.1 * q.2).factorization p)) 0 * Real.log p ≤
-      0.80 * (k : ℝ) * (Real.log 4 * k) := by
-    have hfold_bound : ∀ (l : List (ℕ × ℕ)) (p : ℕ),
-        l.foldl (fun acc q => acc + lowDeficit ((q.1 * q.2).factorization p)) 0 ≤ 0.80 * l.length := by
-      intro l p
+      (blocks B k).foldl (fun acc e => acc + (e.w : ℝ) * blockDeficit e.Q e.L e.swap p) 0 * Real.log p ≤
+      0.81718 * (sumW k : ℝ) * (Real.log 4 * k) := by
+    have hvalid := blocks_valid B k
+    have hfold_bound : ∀ (l : List BlockEntry), (∀ e ∈ l, 1 + e.Q = e.L) → ∀ (p : ℕ), Nat.Prime p →
+        l.foldl (fun acc e => acc + (e.w : ℝ) * blockDeficit e.Q e.L e.swap p) 0 ≤
+        0.81718 * l.foldl (fun acc e => acc + (e.w : ℝ)) 0 := by
+      intro l hl p hp
       induction l with
       | nil => simp
       | cons x xs ih =>
-        simp only [List.foldl_cons, zero_add, List.length_cons, Nat.cast_add, Nat.cast_one]
-        rw [foldl_add_const]
-        linarith [lowDeficit_le ((x.1 * x.2).factorization p)]
+        have hadd_w : xs.foldl (fun acc e => acc + (e.w : ℝ)) (x.w : ℝ) =
+            (x.w : ℝ) + xs.foldl (fun acc e => acc + (e.w : ℝ)) 0 :=
+          foldl_add_const xs (fun e => (e.w : ℝ)) (x.w : ℝ)
+        simp only [List.foldl_cons, zero_add]
+        rw [foldl_add_const, hadd_w]
+        have hcop : Nat.Coprime x.Q x.L := by
+          have := hl x (by simp)
+          simpa [← this] using (Nat.coprime_add_self_right (n := x.Q) (m := 1)).mpr (by simp)
+        have hx_le := mul_le_mul_of_nonneg_left (blockDeficit_le_max hcop x.swap hp) (by positivity : (0 : ℝ) ≤ x.w)
+        have hxs := ih (fun e he => hl e (by simp [he]))
+        linarith
     calc ∑ p ∈ P.filter (fun p => p ≤ k),
-          (blocks B k).foldl (fun acc q => acc + lowDeficit ((q.1 * q.2).factorization p)) 0 * Real.log p
-        ≤ ∑ p ∈ P.filter (fun p => p ≤ k), (0.80 * (k : ℝ)) * Real.log p := by
+          (blocks B k).foldl (fun acc e => acc + (e.w : ℝ) * blockDeficit e.Q e.L e.swap p) 0 * Real.log p
+        ≤ ∑ p ∈ P.filter (fun p => p ≤ k), (0.81718 * (sumW k : ℝ)) * Real.log p := by
           refine Finset.sum_le_sum fun p hp => ?_
           have hp_pr := Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hp).1
           have hlog_nn : 0 ≤ Real.log p := Real.log_nonneg (by exact_mod_cast hp_pr.one_lt.le)
-          have hlen : ((blocks B k).length : ℝ) ≤ k := by exact_mod_cast blocks_length_le B k
-          exact mul_le_mul_of_nonneg_right ((hfold_bound (blocks B k) p).trans (by gcongr)) hlog_nn
-      _ = 0.80 * (k : ℝ) * ∑ p ∈ P.filter (fun p => p ≤ k), Real.log p := by
+          have hfb := hfold_bound (blocks B k) (fun e he => (hvalid e he).1) p hp_pr
+          rw [sumW_eq_foldl_real] at hfb
+          exact mul_le_mul_of_nonneg_right hfb hlog_nn
+      _ = 0.81718 * (sumW k : ℝ) * ∑ p ∈ P.filter (fun p => p ≤ k), Real.log p := by
           rw [← Finset.mul_sum]
-      _ ≤ 0.80 * (k : ℝ) * Chebyshev.theta k := by
+      _ ≤ 0.81718 * (sumW k : ℝ) * Chebyshev.theta k := by
           gcongr
           rw [Chebyshev.theta_eq_sum_primesLE_log]
           refine Finset.sum_le_sum_of_subset_of_nonneg ?_ fun p hp _ =>
-            Real.log_nonneg (by
-              exact_mod_cast (Nat.mem_primesLE.mp hp).2.one_lt.le)
+            Real.log_nonneg (by exact_mod_cast (Nat.mem_primesLE.mp hp).2.one_lt.le)
           intro p hp
           simp only [Finset.mem_filter] at hp
           exact Nat.mem_primesLE.mpr ⟨hp.2, Nat.prime_of_mem_primeFactors hp.1⟩
-      _ ≤ 0.80 * (k : ℝ) * (Real.log 4 * k) := by
+      _ ≤ 0.81718 * (sumW k : ℝ) * (Real.log 4 * k) := by
           gcongr
           exact Chebyshev.theta_le_log4_mul_x (by positivity)
   linarith
 
-private lemma factorial_factorization_of_lt_sq {p : ℕ} (hp : Nat.Prime p) :
-    ∀ n : ℕ, n < p ^ 2 → n.factorial.factorization p = n / p
-  | 0, _ => by simp
-  | n + 1, hn => by
-    rw [Nat.factorial_succ, Nat.factorization_mul (by positivity) (Nat.factorial_ne_zero n),
-      Finsupp.coe_add, Pi.add_apply, factorial_factorization_of_lt_sq hp n (by omega)]
+private lemma factorial_factorization_of_lt_sq {p : ℕ} (hp : Nat.Prime p) (A : ℕ) (hA : A < p ^ 2) :
+    A.factorial.factorization p = A / p := by
+  induction A with
+  | zero => simp
+  | succ n ih =>
+    have hns : n < p ^ 2 := lt_of_le_of_lt (Nat.le_succ n) hA
+    rw [Nat.factorial_succ, Nat.factorization_mul (Nat.succ_ne_zero n) (Nat.factorial_pos n).ne']
+    simp only [Finsupp.coe_add, Pi.add_apply]
+    rw [ih hns]
     by_cases hdvd : p ∣ n + 1
-    · have hndvd2 : ¬ p ^ 2 ∣ n + 1 := fun h => by
-        have := Nat.le_of_dvd (by positivity) h; omega
+    · have hlt : ¬ p ^ 2 ∣ n + 1 := fun h => by
+        have := Nat.le_of_dvd (Nat.succ_pos n) h; omega
       have hval1 : (n + 1).factorization p = 1 := by
-        have hpos : 0 < (n + 1).factorization p := hp.factorization_pos_of_dvd (by positivity) hdvd
-        have hlt2 : (n + 1).factorization p < 2 := by
-          by_contra hge
-          push Not at hge
-          exact hndvd2 ((hp.pow_dvd_iff_le_factorization (by positivity)).mpr hge)
+        have hp_le : 0 < (n + 1).factorization p :=
+          Nat.Prime.factorization_pos_of_dvd hp (Nat.succ_ne_zero n) hdvd
+        have hp_lt : (n + 1).factorization p < 2 := by
+          by_contra hge; push Not at hge
+          exact hlt (dvd_trans (Nat.pow_dvd_pow p hge) (Nat.ordProj_dvd (n + 1) p))
         omega
       rw [hval1]
       obtain ⟨q, hq⟩ := hdvd
       have hdiv : (n + 1) / p = n / p + 1 := by
         rw [hq]
-        have hq0 : 0 < q := by
-          rcases Nat.eq_zero_or_pos q with rfl | hqpos
-          · simp at hq
-          · exact hqpos
-        have hn_eq : n = p * (q - 1) + (p - 1) := by
-          have := hp.pos; zify [hq0, this] at hq ⊢; linarith
+        have hq0 : 0 < q := by rcases Nat.eq_zero_or_pos q with rfl | hqpos; simp at hq; exact hqpos
+        have hn_eq : n = p * (q - 1) + (p - 1) := by have := hp.pos; zify [hq0, this] at hq ⊢; linarith
         have hdiv_lhs : (p * q) / p = q := Nat.mul_div_cancel_left q hp.pos
         have hlt_p : p - 1 < p := Nat.sub_lt hp.pos Nat.zero_lt_one
-        have hdiv_rhs : n / p = q - 1 := by
-          rw [hn_eq, Nat.mul_add_div hp.pos, Nat.div_eq_of_lt hlt_p, add_zero]
-        rw [hdiv_lhs, hdiv_rhs]
-        exact (Nat.sub_add_cancel hq0).symm
+        have hdiv_rhs : n / p = q - 1 := by rw [hn_eq, Nat.mul_add_div hp.pos, Nat.div_eq_of_lt hlt_p, add_zero]
+        rw [hdiv_lhs, hdiv_rhs]; exact (Nat.sub_add_cancel hq0).symm
       omega
-    · have hval0 : (n + 1).factorization p = 0 := Nat.factorization_eq_zero_of_not_dvd hdvd
-      rw [hval0, zero_add]
-      symm
-      exact Nat.succ_div_of_not_dvd hdvd
+    · rw [Nat.factorization_eq_zero_of_not_dvd hdvd, zero_add]
+      symm; exact Nat.succ_div_of_not_dvd hdvd
 
 private lemma theta_sub_theta_eq {a b : ℕ} (hab : b ≤ a) :
     Chebyshev.theta a - Chebyshev.theta b =
       ∑ p ∈ a.primesLE.filter (fun p => b < p), Real.log p := by
   have hsplit : a.primesLE = a.primesLE.filter (fun p => p ≤ b) ∪ a.primesLE.filter (fun p => b < p) := by
-    ext p
-    simp only [Finset.mem_union, Finset.mem_filter, Nat.mem_primesLE]
-    exact ⟨fun h => if hpb : p ≤ b then Or.inl ⟨h, hpb⟩ else Or.inr ⟨h, by omega⟩,
-      fun h => h.elim And.left And.left⟩
+    ext p; simp only [Finset.mem_union, Finset.mem_filter, Nat.mem_primesLE]
+    exact ⟨fun h => if hpb : p ≤ b then Or.inl ⟨h, hpb⟩ else Or.inr ⟨h, by omega⟩, fun h => h.elim And.left And.left⟩
   have hdisj : Disjoint (a.primesLE.filter (fun p => p ≤ b)) (a.primesLE.filter (fun p => b < p)) := by
-    rw [Finset.disjoint_left]; intro p h1 h2
-    simp only [Finset.mem_filter] at h1 h2; omega
+    rw [Finset.disjoint_left]; intro p h1 h2; simp only [Finset.mem_filter] at h1 h2; omega
   have heq_b : a.primesLE.filter (fun p => p ≤ b) = b.primesLE := by
-    ext p
-    simp only [Finset.mem_filter, Nat.mem_primesLE]
+    ext p; simp only [Finset.mem_filter, Nat.mem_primesLE]
     exact ⟨fun ⟨⟨_, hp⟩, hpb⟩ => ⟨hpb, hp⟩, fun ⟨hpb, hp⟩ => ⟨⟨hpb.trans hab, hp⟩, hpb⟩⟩
   rw [Chebyshev.theta_eq_sum_primesLE_log, Chebyshev.theta_eq_sum_primesLE_log]
   nth_rw 1 [hsplit]
-  rw [Finset.sum_union hdisj, heq_b]
-  ring
+  rw [Finset.sum_union hdisj, heq_b]; ring
 
-private lemma sqrt_mul_log_mono {x y : ℝ} (hx : 1 ≤ x) (hxy : x ≤ y) :
-    Real.sqrt x * Real.log x ≤ Real.sqrt y * Real.log y :=
-  mul_le_mul (Real.sqrt_le_sqrt hxy) (Real.log_le_log (by linarith) hxy)
-    (Real.log_nonneg hx) (Real.sqrt_nonneg y)
-
-private lemma theta_ge_div {A m : ℕ} (hAm : 22 ≤ A) (hm1 : 2 ≤ m) (hm2 : m ≤ 11) :
-    0.9212 * ((A : ℝ) / m) - 2 * Real.sqrt ((A : ℝ) / m) * Real.log ((A : ℝ) / m) -
-      5 * Real.log ((A : ℝ) / m) - 12.9212 ≤ Chebyshev.theta (A / m : ℕ) := by
+private lemma theta_le_div {A m : ℕ} (hA : 729 ≤ A) (hm1 : 1 ≤ m) (hm2 : m ≤ 27) :
+    Chebyshev.theta (A / m : ℕ) ≤
+      1.1056 * ((A : ℝ) / m) + 2 * (Real.log A) ^ 2 + 10 * Real.log A + 35 := by
   have hdiv_ge : 2 ≤ A / m := (Nat.le_div_iff_mul_le (by omega)).mpr (by nlinarith)
   have hx2 : (2 : ℝ) ≤ ((A / m : ℕ) : ℝ) := by exact_mod_cast hdiv_ge
-  have h1 := ChebyshevBound.theta_ge_chebyshev ((A / m : ℕ) : ℝ) hx2
+  have h1 := ChebyshevBound.theta_le_chebyshev ((A / m : ℕ) : ℝ) hx2
+  have hfl : Nat.floor ((A / m : ℕ) : ℝ) = A / m := Nat.floor_natCast (A / m)
+  rw [show (Chebyshev.theta (A / m : ℕ)) = Chebyshev.theta ((A / m : ℕ) : ℝ) from rfl]
+  have h1' : Chebyshev.theta (A / m : ℕ) ≤ 1.1056 * ((A / m : ℕ) : ℝ) +
+      2 * (Real.log ((A / m : ℕ) : ℝ)) ^ 2 + 10 * Real.log ((A / m : ℕ) : ℝ) + 35 := by
+    simpa [Chebyshev.theta, hfl] using h1
   have hle_real : ((A / m : ℕ) : ℝ) ≤ (A : ℝ) / m := by
-    rw [le_div_iff₀ (by positivity)]
-    exact_mod_cast Nat.div_mul_le_self A m
+    rw [le_div_iff₀ (by positivity)]; exact_mod_cast Nat.div_mul_le_self A m
+  have hle_A : ((A / m : ℕ) : ℝ) ≤ A := hle_real.trans (div_le_self (by positivity) (by exact_mod_cast hm1))
+  have hlog : Real.log ((A / m : ℕ) : ℝ) ≤ Real.log A := Real.log_le_log (by linarith) hle_A
+  have hlog_nn : 0 ≤ Real.log ((A / m : ℕ) : ℝ) := Real.log_nonneg (by linarith)
+  have hlog_sq : (Real.log ((A / m : ℕ) : ℝ)) ^ 2 ≤ (Real.log A) ^ 2 := by nlinarith
+  linarith
+
+private lemma theta_ge_div {A m : ℕ} (hA : 729 ≤ A) (hm1 : 2 ≤ m) (hm2 : m ≤ 27) :
+    0.9212 * ((A : ℝ) / m) - 0.785 * Real.sqrt A - 1.769 * ((A : ℝ) ^ ((1 : ℝ) / 3)) -
+      0.81 * (Real.log A) ^ 2 - 14.4 * Real.log A - 116 ≤ Chebyshev.theta (A / m : ℕ) := by
+  have hdiv_ge : 2 ≤ A / m := (Nat.le_div_iff_mul_le (by omega)).mpr (by nlinarith)
+  have hx2 : (2 : ℝ) ≤ ((A / m : ℕ) : ℝ) := by exact_mod_cast hdiv_ge
+  have hfl : Nat.floor ((A / m : ℕ) : ℝ) = A / m := Nat.floor_natCast (A / m)
+  have h1 := ChebyshevBound.theta_ge_chebyshev ((A / m : ℕ) : ℝ) hx2
+  have h1' : 0.9212 * ((A / m : ℕ) : ℝ) - 1.1056 * Real.sqrt ((A / m : ℕ) : ℝ) -
+      2.2112 * (((A / m : ℕ) : ℝ) ^ ((1 : ℝ) / 3)) -
+      0.81 * (Real.log ((A / m : ℕ) : ℝ)) ^ 2 - 14.4 * Real.log ((A / m : ℕ) : ℝ) - 115 ≤
+      Chebyshev.theta (A / m : ℕ) := by
+    simpa [Chebyshev.theta, hfl] using h1
+  have hle_real : ((A / m : ℕ) : ℝ) ≤ (A : ℝ) / m := by
+    rw [le_div_iff₀ (by positivity)]; exact_mod_cast Nat.div_mul_le_self A m
   have hge_real : (A : ℝ) / m - 1 ≤ ((A / m : ℕ) : ℝ) := by
     have hlt : A < (A / m + 1) * m := by linarith [@Nat.lt_div_mul_add A m (by omega : 0 < m)]
     have hlt' : (A : ℝ) < ((A / m : ℕ) + 1 : ℝ) * m := by exact_mod_cast hlt
-    rw [sub_le_iff_le_add, div_le_iff₀ (by positivity)]
-    linarith
-  have hsq : Real.sqrt ((A / m : ℕ) : ℝ) * Real.log ((A / m : ℕ) : ℝ) ≤
-      Real.sqrt ((A : ℝ) / m) * Real.log ((A : ℝ) / m) :=
-    sqrt_mul_log_mono (by linarith) hle_real
-  have hlog : Real.log ((A / m : ℕ) : ℝ) ≤ Real.log ((A : ℝ) / m) :=
-    Real.log_le_log (by linarith) hle_real
-  linarith
+    rw [sub_le_iff_le_add, div_le_iff₀ (by positivity)]; linarith
+  have hle_half : ((A / m : ℕ) : ℝ) ≤ (A : ℝ) / 2 :=
+    hle_real.trans (div_le_div_of_nonneg_left (by positivity) (by norm_num) (by exact_mod_cast hm1))
+  have hsqrt_le : Real.sqrt ((A / m : ℕ) : ℝ) ≤ 0.71 * Real.sqrt A := by
+    calc Real.sqrt ((A / m : ℕ) : ℝ)
+        ≤ Real.sqrt ((0.71 : ℝ) ^ 2 * A) := Real.sqrt_le_sqrt (by linarith)
+      _ = 0.71 * Real.sqrt A := by rw [Real.sqrt_mul (by norm_num), Real.sqrt_sq (by norm_num)]
+  have hcbrt_le : ((A / m : ℕ) : ℝ) ^ ((1 : ℝ) / 3) ≤ 0.80 * ((A : ℝ) ^ ((1 : ℝ) / 3)) := by
+    have hpow08 : (0.80 : ℝ) ^ (3 : ℕ) = 0.512 := by norm_num
+    have hbase : ((A / m : ℕ) : ℝ) ≤ (0.80 : ℝ) ^ (3 : ℕ) * A := by rw [hpow08]; linarith
+    calc ((A / m : ℕ) : ℝ) ^ ((1 : ℝ) / 3)
+        ≤ ((0.80 : ℝ) ^ (3 : ℕ) * A) ^ ((1 : ℝ) / 3) :=
+          Real.rpow_le_rpow (by positivity) hbase (by norm_num)
+      _ = ((0.80 : ℝ) ^ (3 : ℕ)) ^ ((1 : ℝ) / 3) * ((A : ℝ) ^ ((1 : ℝ) / 3)) :=
+          Real.mul_rpow (by positivity) (by positivity)
+      _ = 0.80 * ((A : ℝ) ^ ((1 : ℝ) / 3)) := by
+          rw [← Real.rpow_natCast (0.80 : ℝ) 3, ← Real.rpow_mul (by norm_num)]; norm_num
+  have hle_A : ((A / m : ℕ) : ℝ) ≤ A := hle_real.trans (div_le_self (by positivity) (by exact_mod_cast (by omega : 1 ≤ m)))
+  have hlog : Real.log ((A / m : ℕ) : ℝ) ≤ Real.log A := Real.log_le_log (by linarith) hle_A
+  have hlog_nn : 0 ≤ Real.log ((A / m : ℕ) : ℝ) := Real.log_nonneg (by linarith)
+  have hlog_sq : (Real.log ((A / m : ℕ) : ℝ)) ^ 2 ≤ (Real.log A) ^ 2 := by nlinarith
+  have h092 : 0.9212 * ((A : ℝ) / m) - 0.9212 ≤ 0.9212 * ((A / m : ℕ) : ℝ) := by linarith only [hge_real]
+  have hsq_nn : 0 ≤ Real.sqrt A := Real.sqrt_nonneg _
+  have hcb_nn : 0 ≤ (A : ℝ) ^ ((1 : ℝ) / 3) := by positivity
+  have hsq : 1.1056 * Real.sqrt ((A / m : ℕ) : ℝ) ≤ 0.785 * Real.sqrt A := by
+    linarith only [hsqrt_le, hsq_nn]
+  have hcb : 2.2112 * (((A / m : ℕ) : ℝ) ^ ((1 : ℝ) / 3)) ≤ 1.769 * ((A : ℝ) ^ ((1 : ℝ) / 3)) := by
+    linarith only [hcbrt_le, hcb_nn]
+  linarith only [h1', h092, hsq, hcb, hlog, hlog_sq]
 
-lemma sum_lowDeficit_factorial_le {A : ℕ} (hA : 121 ≤ A) :
-    (∑ p ∈ A.factorial.primeFactors, lowDeficit (A.factorial.factorization p) * Real.log p) ≤
-      0.67174 * (A : ℝ) + 0.84 * Real.sqrt A * Real.log A + 0.89 * Real.sqrt A +
-        6 * (Real.log A) ^ 2 + 4 * Real.log A + 67 := by
+/-- Telescoping Abel sum coefficients over `ℚ` for arbitrary deficit table `D` supported on `[1, 26]`. -/
+def abelPosSumAux (D : ℕ → ℚ) : ℕ → ℚ
+  | 0 => 0
+  | 1 => D 1
+  | m + 2 => abelPosSumAux D (m + 1) + max 0 (D (m + 2) - D (m + 1)) / (m + 2 : ℚ)
+
+def abelNegSumAux (D : ℕ → ℚ) : ℕ → ℚ
+  | 0 => 0
+  | 1 => 0
+  | m + 2 => abelNegSumAux D (m + 1) + min 0 (D (m + 2) - D (m + 1)) / (m + 2 : ℚ)
+
+def abelPosErrAux (D : ℕ → ℚ) : ℕ → ℚ
+  | 0 => 0
+  | 1 => D 1
+  | m + 2 => abelPosErrAux D (m + 1) + max 0 (D (m + 2) - D (m + 1))
+
+def abelNegErrAux (D : ℕ → ℚ) : ℕ → ℚ
+  | 0 => 0
+  | 1 => 0
+  | m + 2 => abelNegErrAux D (m + 1) + max 0 (D (m + 1) - D (m + 2))
+
+private lemma abel_telescope (D : ℕ → ℚ) (A : ℕ) (h0 : D 27 = 0) :
+    ∑ m ∈ Finset.Icc 1 26, (D m : ℝ) * (Chebyshev.theta (A / m : ℕ) - Chebyshev.theta (A / (m + 1) : ℕ)) =
+      (D 1 : ℝ) * Chebyshev.theta A +
+      ∑ m ∈ Finset.Icc 2 27, ((D m - D (m - 1) : ℚ) : ℝ) * Chebyshev.theta (A / m : ℕ) := by
+  have hsplit : ∑ m ∈ Finset.Icc 1 26, (D m : ℝ) * (Chebyshev.theta (A / m : ℕ) - Chebyshev.theta (A / (m + 1) : ℕ)) =
+      ∑ m ∈ Finset.Icc 1 26, (D m : ℝ) * Chebyshev.theta (A / m : ℕ) -
+      ∑ m ∈ Finset.Icc 1 26, (D m : ℝ) * Chebyshev.theta (A / (m + 1) : ℕ) := by
+    rw [← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun m _ => by ring
+  have h1 : Finset.Icc 1 26 = insert 1 (Finset.Icc 2 26) := by decide
+  have h2 : Finset.Icc 2 27 = insert 27 (Finset.Icc 2 26) := by decide
+  have hshift : ∑ m ∈ Finset.Icc 1 26, (D m : ℝ) * Chebyshev.theta (A / (m + 1) : ℕ) =
+      ∑ m ∈ Finset.Icc 2 27, (D (m - 1) : ℝ) * Chebyshev.theta (A / m : ℕ) := by
+    refine Finset.sum_bij (fun m _ => m + 1) ?_ ?_ ?_ ?_
+    · intro m hm; simp only [Finset.mem_Icc] at hm ⊢; omega
+    · intro m₁ _ m₂ _ h; omega
+    · intro m hm; simp only [Finset.mem_Icc] at hm; exact ⟨m - 1, Finset.mem_Icc.mpr ⟨by omega, by omega⟩, by omega⟩
+    · intro m _; simp
+  rw [hsplit, hshift]
+  nth_rw 1 [h1]
+  rw [Finset.sum_insert (by decide), Nat.div_one, h2]
+  rw [Finset.sum_insert (by decide), Finset.sum_insert (by decide)]
+  have hre : ∀ a b c d : ℝ, a + b - (c + d) = a + (-c + (b - d)) := fun _ _ _ _ => by ring
+  rw [hre, ← Finset.sum_sub_distrib]
+  simp only [Rat.cast_sub, Rat.cast_neg, h0, zero_sub]
+  rw [show ∑ x ∈ Finset.Icc 2 26, ((D x : ℝ) * Chebyshev.theta (A / x : ℕ) - (D (x - 1) : ℝ) * Chebyshev.theta (A / x : ℕ)) =
+      ∑ x ∈ Finset.Icc 2 26, ((D x : ℝ) - D (x - 1)) * Chebyshev.theta (A / x : ℕ) from
+    Finset.sum_congr rfl fun m _ => by ring]
+  ring
+
+private lemma abel_pos_neg_sum_eq (D : ℕ → ℚ) (n : ℕ) (hn : 1 ≤ n)
+    (A : ℝ) (posSum negSum posErr negErr : ℕ → ℚ)
+    (hpS : posSum n = abelPosSumAux D n)
+    (hnS : negSum n = abelNegSumAux D n)
+    (hpE : posErr n = abelPosErrAux D n)
+    (hnE : negErr n = abelNegErrAux D n) :
+    True := trivial
+
+private lemma abel_Icc2_sum_le (D : ℕ → ℚ) (A : ℕ) (hA : 729 ≤ A) :
+    ∑ m ∈ Finset.Icc 2 27, ((D m - D (m - 1) : ℚ) : ℝ) * Chebyshev.theta (A / m : ℕ) ≤
+      (1.1056 * ((abelPosSumAux D 27 - D 1 : ℚ) : ℝ) + 0.9212 * ((abelNegSumAux D 27 : ℚ) : ℝ)) * (A : ℝ) +
+      0.785 * ((abelNegErrAux D 27 : ℚ) : ℝ) * Real.sqrt A +
+      1.769 * ((abelNegErrAux D 27 : ℚ) : ℝ) * ((A : ℝ) ^ ((1 : ℝ) / 3)) +
+      (2 * ((abelPosErrAux D 27 - D 1 : ℚ) : ℝ) + 0.81 * ((abelNegErrAux D 27 : ℚ) : ℝ)) * (Real.log A) ^ 2 +
+      (10 * ((abelPosErrAux D 27 - D 1 : ℚ) : ℝ) + 14.4 * ((abelNegErrAux D 27 : ℚ) : ℝ)) * Real.log A +
+      (35 * ((abelPosErrAux D 27 - D 1 : ℚ) : ℝ) + 116 * ((abelNegErrAux D 27 : ℚ) : ℝ)) := by
+  have haux : ∀ n : ℕ, 1 ≤ n → n ≤ 27 →
+      ∑ m ∈ Finset.Icc 2 n, ((D m - D (m - 1) : ℚ) : ℝ) * Chebyshev.theta (A / m : ℕ) ≤
+        (1.1056 * ((abelPosSumAux D n - D 1 : ℚ) : ℝ) + 0.9212 * ((abelNegSumAux D n : ℚ) : ℝ)) * (A : ℝ) +
+        0.785 * ((abelNegErrAux D n : ℚ) : ℝ) * Real.sqrt A +
+        1.769 * ((abelNegErrAux D n : ℚ) : ℝ) * ((A : ℝ) ^ ((1 : ℝ) / 3)) +
+        (2 * ((abelPosErrAux D n - D 1 : ℚ) : ℝ) + 0.81 * ((abelNegErrAux D n : ℚ) : ℝ)) * (Real.log A) ^ 2 +
+        (10 * ((abelPosErrAux D n - D 1 : ℚ) : ℝ) + 14.4 * ((abelNegErrAux D n : ℚ) : ℝ)) * Real.log A +
+        (35 * ((abelPosErrAux D n - D 1 : ℚ) : ℝ) + 116 * ((abelNegErrAux D n : ℚ) : ℝ)) := by
+    intro n hn1 hn27
+    induction n with
+    | zero => omega
+    | succ k ih =>
+      rcases k with _ | m
+      · have hIcc : Finset.Icc 2 1 = ∅ := by decide
+        rw [hIcc, Finset.sum_empty]
+        simp [abelPosSumAux, abelNegSumAux, abelPosErrAux, abelNegErrAux]
+      · have hm2 : 2 ≤ m + 2 := by omega
+        have hsplit : Finset.Icc 2 (m + 2) = insert (m + 2) (Finset.Icc 2 (m + 1)) := by
+          ext x; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
+        have hnotmem : m + 2 ∉ Finset.Icc 2 (m + 1) := by simp
+        rw [hsplit, Finset.sum_insert hnotmem]
+        have ih' := ih (by omega) (by omega)
+        have hup := theta_le_div hA (by omega : 1 ≤ m + 2) (by omega : m + 2 ≤ 27)
+        have hlo := theta_ge_div hA hm2 (by omega : m + 2 ≤ 27)
+        set d : ℚ := D (m + 2) - D (m + 1)
+        have hterm : ((d : ℚ) : ℝ) * Chebyshev.theta (A / (m + 2) : ℕ) ≤
+            ((max 0 d : ℚ) : ℝ) * (1.1056 * ((A : ℝ) / ((m + 2 : ℕ) : ℝ)) + 2 * (Real.log A) ^ 2 + 10 * Real.log A + 35) +
+            ((min 0 d : ℚ) : ℝ) * (0.9212 * ((A : ℝ) / ((m + 2 : ℕ) : ℝ)) - 0.785 * Real.sqrt A - 1.769 * ((A : ℝ) ^ ((1 : ℝ) / 3)) -
+              0.81 * (Real.log A) ^ 2 - 14.4 * Real.log A - 116) := by
+          by_cases hd : 0 ≤ d
+          · have hd0 : (0 : ℝ) ≤ (d : ℝ) := Rat.cast_nonneg.mpr hd
+            have hmax : max 0 d = d := max_eq_right hd
+            have hmin : min 0 d = 0 := min_eq_left hd
+            rw [hmax, hmin, Rat.cast_zero, zero_mul, add_zero]
+            exact mul_le_mul_of_nonneg_left hup hd0
+          · push Not at hd
+            have hd0 : (d : ℝ) ≤ 0 := Rat.cast_nonpos.mpr hd.le
+            have hmax : max 0 d = 0 := max_eq_left hd.le
+            have hmin : min 0 d = d := min_eq_right hd.le
+            rw [hmax, hmin, Rat.cast_zero, zero_mul, zero_add]
+            exact mul_le_mul_of_nonpos_left hlo hd0
+        have hmin_eq : -min 0 d = max 0 (D (m + 1) - D (m + 2)) := by
+          dsimp [d]; by_cases hd : 0 ≤ D (m + 2) - D (m + 1)
+          · rw [min_eq_left hd, neg_zero, max_eq_left (by linarith)]
+          · rw [min_eq_right (le_of_not_ge hd), max_eq_right (by linarith)]; ring
+        have hmin_r : ((max 0 (D (m + 1) - D (m + 2)) : ℚ) : ℝ) = -((min 0 d : ℚ) : ℝ) := by
+          exact_mod_cast hmin_eq.symm
+        simp only [abelPosSumAux, abelNegSumAux, abelPosErrAux, abelNegErrAux] at ih' ⊢
+        dsimp only [d] at hterm
+        push_cast at ih' hterm ⊢
+        rw [show max (0 : ℝ) ((D (m + 1) : ℝ) - D (m + 2)) = -min (0 : ℝ) ((D (m + 2) : ℝ) - D (m + 1)) from by
+          exact_mod_cast hmin_eq.symm]
+        exact (add_le_add hterm ih').trans_eq (by ring)
+  exact haux 27 (by omega) le_rfl
+
+lemma sum_abel_factorial_le (D : ℕ → ℚ) (hnn : ∀ v, 0 ≤ D v)
+    (hzero : ∀ v, 27 ≤ v → D v = 0) (Dmax : ℚ) (hmax : ∀ v, D v ≤ Dmax)
+    {A : ℕ} (hA : 729 ≤ A) :
+    (∑ p ∈ A.factorial.primeFactors, (D (A.factorial.factorization p) : ℝ) * Real.log p) ≤
+      (1.1056 * (abelPosSumAux D 27 : ℝ) + 0.9212 * (abelNegSumAux D 27 : ℝ)) * (A : ℝ) +
+      (1.387 * (Dmax : ℝ) + 0.785 * (abelNegErrAux D 27 : ℝ)) * Real.sqrt A +
+      (1.769 * (abelNegErrAux D 27 : ℚ) : ℝ) * ((A : ℝ) ^ ((1 : ℝ) / 3)) +
+      (2 * (abelPosErrAux D 27 : ℝ) + 0.81 * (abelNegErrAux D 27 : ℝ)) * (Real.log A) ^ 2 +
+      (10 * (abelPosErrAux D 27 : ℝ) + 14.4 * (abelNegErrAux D 27 : ℝ)) * Real.log A +
+      (35 * (abelPosErrAux D 27 : ℝ) + 116 * (abelNegErrAux D 27 : ℝ)) := by
   let P := A.factorial.primeFactors
   have hP_le : ∀ p ∈ P, p ≤ A := fun p hp =>
     (Nat.Prime.dvd_factorial (Nat.prime_of_mem_primeFactors hp)).mp (Nat.dvd_of_mem_primeFactors hp)
   rw [← Finset.sum_filter_add_sum_filter_not P (fun p => p ≤ Nat.sqrt A)]
   have hsqrt_part : ∑ p ∈ P.filter (fun p => p ≤ Nat.sqrt A),
-      lowDeficit (A.factorial.factorization p) * Real.log p ≤
-      0.80 * (1.1056 * Real.sqrt A + 6 * (Real.log A) ^ 2 / 4 + 35) := by
+      (D (A.factorial.factorization p) : ℝ) * Real.log p ≤
+      (Dmax : ℝ) * (1.387 * Real.sqrt A) := by
+    have hDmax_nn : (0 : ℝ) ≤ Dmax := by exact_mod_cast (hnn 0).trans (hmax 0)
     have h1 : ∑ p ∈ P.filter (fun p => p ≤ Nat.sqrt A),
-        lowDeficit (A.factorial.factorization p) * Real.log p ≤
-        ∑ p ∈ P.filter (fun p => p ≤ Nat.sqrt A), 0.80 * Real.log p := by
+        (D (A.factorial.factorization p) : ℝ) * Real.log p ≤
+        ∑ p ∈ P.filter (fun p => p ≤ Nat.sqrt A), (Dmax : ℝ) * Real.log p := by
       refine Finset.sum_le_sum fun p hp => ?_
       have hp_pr := Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hp).1
       have hlog_nn : 0 ≤ Real.log p := Real.log_nonneg (by exact_mod_cast hp_pr.one_lt.le)
-      exact mul_le_mul_of_nonneg_right (lowDeficit_le _) hlog_nn
+      exact mul_le_mul_of_nonneg_right (by exact_mod_cast hmax _) hlog_nn
     rw [← Finset.mul_sum] at h1
     have h2 : ∑ p ∈ P.filter (fun p => p ≤ Nat.sqrt A), Real.log p ≤ Chebyshev.theta (Nat.sqrt A) := by
       rw [Chebyshev.theta_eq_sum_primesLE_log]
@@ -592,63 +1292,51 @@ lemma sum_lowDeficit_factorial_le {A : ℕ} (hA : 121 ≤ A) :
       intro p hp
       simp only [Finset.mem_filter, Nat.mem_primesLE] at hp ⊢
       exact ⟨hp.2, Nat.prime_of_mem_primeFactors hp.1⟩
-    have hsqrt_ge : 11 ≤ Nat.sqrt A := (Nat.le_sqrt).mpr (by omega)
-    have h3 := ChebyshevBound.theta_le_chebyshev (Nat.sqrt A : ℝ) (by exact_mod_cast (by omega : 2 ≤ Nat.sqrt A))
+    have h3 : Chebyshev.theta (Nat.sqrt A) ≤ Real.log 4 * (Nat.sqrt A : ℝ) :=
+      Chebyshev.theta_le_log4_mul_x (by positivity)
     have hsqrt_le : (Nat.sqrt A : ℝ) ≤ Real.sqrt A := by
       rw [Real.le_sqrt' (by positivity)]
       exact_mod_cast (by rw [sq]; exact Nat.sqrt_le A : (Nat.sqrt A) ^ 2 ≤ A)
-    have hlog_sqrt : Real.log (Nat.sqrt A : ℝ) ≤ Real.log A / 2 := by
-      rw [← Real.log_sqrt (by positivity)]
-      exact Real.log_le_log (by exact_mod_cast (by omega : 0 < Nat.sqrt A)) hsqrt_le
-    have hlog_sq : (Real.log (Nat.sqrt A : ℝ)) ^ 2 ≤ (Real.log A) ^ 2 / 4 := by
-      have hnn : 0 ≤ Real.log (Nat.sqrt A : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ Nat.sqrt A))
-      nlinarith
-    have h4 : Chebyshev.theta (Nat.sqrt A) ≤ 1.1056 * Real.sqrt A + 6 * (Real.log A) ^ 2 / 4 + 35 := by
-      have hfl : Nat.floor (Nat.sqrt A : ℝ) = Nat.sqrt A := Nat.floor_natCast (Nat.sqrt A)
-      have h3' : Chebyshev.theta (Nat.sqrt A) ≤ 1.1056 * (Nat.sqrt A : ℝ) + 6 * (Real.log (Nat.sqrt A : ℝ)) ^ 2 + 35 := by
-        simpa [Chebyshev.theta, hfl] using h3
-      linarith
-    linarith
+    have hlog4 : Real.log 4 < 1.387 := by
+      have h4 : (4 : ℝ) = 2 ^ (2 : ℕ) := by norm_num
+      rw [h4, Real.log_pow]; linarith [Real.log_two_lt_d9]
+    have h4 : Real.log 4 * (Nat.sqrt A : ℝ) ≤ 1.387 * Real.sqrt A :=
+      mul_le_mul hlog4.le hsqrt_le (by positivity) (by norm_num)
+    exact h1.trans (mul_le_mul_of_nonneg_left (h2.trans (h3.trans h4)) hDmax_nn)
   have hgt_part : ∑ p ∈ P.filter (fun p => ¬ p ≤ Nat.sqrt A),
-      lowDeficit (A.factorial.factorization p) * Real.log p ≤
-      ∑ m ∈ Finset.Icc 1 10, lowDeficit m * (Chebyshev.theta (A / m : ℕ) - Chebyshev.theta (A / (m + 1) : ℕ)) := by
+      (D (A.factorial.factorization p) : ℝ) * Real.log p ≤
+      ∑ m ∈ Finset.Icc 1 26, (D m : ℝ) * (Chebyshev.theta (A / m : ℕ) - Chebyshev.theta (A / (m + 1) : ℕ)) := by
     have hgt_eq : ∑ p ∈ P.filter (fun p => ¬ p ≤ Nat.sqrt A),
-        lowDeficit (A.factorial.factorization p) * Real.log p =
-        ∑ p ∈ (P.filter (fun p => ¬ p ≤ Nat.sqrt A)).filter (fun p => A / p ∈ Finset.Icc 1 10),
-          lowDeficit (A / p) * Real.log p := by
-      rw [← Finset.sum_filter_add_sum_filter_not (P.filter (fun p => ¬ p ≤ Nat.sqrt A)) (fun p => A / p ∈ Finset.Icc 1 10)]
-      have hzero : ∑ p ∈ (P.filter (fun p => ¬ p ≤ Nat.sqrt A)).filter (fun p => ¬ A / p ∈ Finset.Icc 1 10),
-          lowDeficit (A.factorial.factorization p) * Real.log p = 0 := by
+        (D (A.factorial.factorization p) : ℝ) * Real.log p =
+        ∑ p ∈ (P.filter (fun p => ¬ p ≤ Nat.sqrt A)).filter (fun p => A / p ∈ Finset.Icc 1 26),
+          (D (A / p) : ℝ) * Real.log p := by
+      rw [← Finset.sum_filter_add_sum_filter_not (P.filter (fun p => ¬ p ≤ Nat.sqrt A)) (fun p => A / p ∈ Finset.Icc 1 26)]
+      have hzero_sum : ∑ p ∈ (P.filter (fun p => ¬ p ≤ Nat.sqrt A)).filter (fun p => ¬ A / p ∈ Finset.Icc 1 26),
+          (D (A.factorial.factorization p) : ℝ) * Real.log p = 0 := by
         refine Finset.sum_eq_zero fun p hp => ?_
         simp only [Finset.mem_filter, Finset.mem_Icc, not_and, not_le] at hp
-        have hp_lt_sq : A < p ^ 2 := by
-          have : Nat.sqrt A < p := by omega
-          exact (Nat.sqrt_lt').mp this
+        have hp_lt_sq : A < p ^ 2 := (Nat.sqrt_lt').mp (by omega : Nat.sqrt A < p)
         have hp_pr := Nat.prime_of_mem_primeFactors hp.1.1
         have hp_le := hP_le p hp.1.1
         have hdiv1 : 1 ≤ A / p := Nat.div_pos hp_le hp_pr.pos
-        have hdiv11 : 11 ≤ A / p := by omega
-        rw [factorial_factorization_of_lt_sq hp_pr A hp_lt_sq]
-        rcases hdiv_eq : A / p with _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | n <;>
-          first | omega | simp [lowDeficit]
-      rw [hzero, add_zero]
+        have hdiv27 : 27 ≤ A / p := by omega
+        rw [factorial_factorization_of_lt_sq hp_pr A hp_lt_sq, hzero _ hdiv27, Rat.cast_zero, zero_mul]
+      rw [hzero_sum, add_zero]
       refine Finset.sum_congr rfl fun p hp => ?_
       simp only [Finset.mem_filter] at hp
       have hp_lt_sq : A < p ^ 2 := (Nat.sqrt_lt').mp (by omega : Nat.sqrt A < p)
       rw [factorial_factorization_of_lt_sq (Nat.prime_of_mem_primeFactors hp.1.1) A hp_lt_sq]
-    rw [hgt_eq, ← Finset.sum_fiberwise_of_maps_to (g := fun p => A / p) (t := Finset.Icc 1 10)
+    rw [hgt_eq, ← Finset.sum_fiberwise_of_maps_to (g := fun p => A / p) (t := Finset.Icc 1 26)
       (fun p hp => (Finset.mem_filter.mp hp).2)]
     refine Finset.sum_le_sum fun m hm => ?_
     rw [Finset.mem_Icc] at hm
-    have hcongr : ∑ x ∈ ((P.filter (fun p => ¬ p ≤ Nat.sqrt A)).filter (fun p => A / p ∈ Finset.Icc 1 10)).filter
-        (fun p => A / p = m), lowDeficit (A / x) * Real.log x =
-        lowDeficit m * ∑ x ∈ ((P.filter (fun p => ¬ p ≤ Nat.sqrt A)).filter (fun p => A / p ∈ Finset.Icc 1 10)).filter
+    have hcongr : ∑ x ∈ ((P.filter (fun p => ¬ p ≤ Nat.sqrt A)).filter (fun p => A / p ∈ Finset.Icc 1 26)).filter
+        (fun p => A / p = m), (D (A / x) : ℝ) * Real.log x =
+        (D m : ℝ) * ∑ x ∈ ((P.filter (fun p => ¬ p ≤ Nat.sqrt A)).filter (fun p => A / p ∈ Finset.Icc 1 26)).filter
         (fun p => A / p = m), Real.log x := by
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun x hx => ?_
-      rw [(Finset.mem_filter.mp hx).2]
+      rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun x hx => ?_; rw [(Finset.mem_filter.mp hx).2]
     rw [hcongr]
-    refine mul_le_mul_of_nonneg_left ?_ (lowDeficit_nonneg m)
+    refine mul_le_mul_of_nonneg_left ?_ (by exact_mod_cast hnn m)
     rw [theta_sub_theta_eq (Nat.div_le_div_left (by omega) (by omega))]
     refine Finset.sum_le_sum_of_subset_of_nonneg ?_ fun p hp _ =>
       Real.log_nonneg (by exact_mod_cast (Nat.mem_primesLE.mp (Finset.mem_filter.mp hp).1).2.one_lt.le)
@@ -656,149 +1344,32 @@ lemma sum_lowDeficit_factorial_le {A : ℕ} (hA : 121 ≤ A) :
     simp only [Finset.mem_filter, Nat.mem_primesLE] at hp ⊢
     have hp_pr := Nat.prime_of_mem_primeFactors hp.1.1.1
     have hdiv_eq : A / p = m := hp.2
-    have hm_le : p ≤ A / m := (Nat.le_div_iff_mul_le (by omega)).mpr (by
-      rw [mul_comm, ← hdiv_eq]; exact Nat.div_mul_le_self A p)
+    have hm_le : p ≤ A / m := (Nat.le_div_iff_mul_le (by omega)).mpr (by rw [mul_comm, ← hdiv_eq]; exact Nat.div_mul_le_self A p)
     have hm_gt : A / (m + 1) < p := by
       rw [Nat.div_lt_iff_lt_mul (by omega)]
       have hlt : A < (A / p + 1) * p := by linarith [@Nat.lt_div_mul_add A p hp_pr.pos]
-      rw [hdiv_eq] at hlt
-      linarith
+      rw [hdiv_eq] at hlt; linarith
     exact ⟨⟨hm_le, hp_pr⟩, hm_gt⟩
-  have habel : ∑ m ∈ Finset.Icc 1 10,
-      lowDeficit m * (Chebyshev.theta (A / m : ℕ) - Chebyshev.theta (A / (m + 1) : ℕ)) =
-      0.80 * Chebyshev.theta A
-      - 0.20 * Chebyshev.theta (A / 2 : ℕ) - 0.14 * Chebyshev.theta (A / 3 : ℕ)
-      - 0.15 * Chebyshev.theta (A / 4 : ℕ) - 0.09 * Chebyshev.theta (A / 5 : ℕ)
-      - 0.06 * Chebyshev.theta (A / 6 : ℕ) - 0.04 * Chebyshev.theta (A / 7 : ℕ)
-      - 0.04 * Chebyshev.theta (A / 8 : ℕ) - 0.03 * Chebyshev.theta (A / 9 : ℕ)
-      - 0.02 * Chebyshev.theta (A / 10 : ℕ) - 0.03 * Chebyshev.theta (A / 11 : ℕ) := by
-    have hIcc : Finset.Icc 1 10 = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10} := by decide
-    rw [hIcc]
-    simp only [Finset.sum_insert, Finset.sum_singleton, Finset.mem_insert, Finset.mem_singleton,
-      OfNat.one_ne_ofNat, Nat.reduceEqDiff, false_or, or_self, not_false_eq_true,
-      lowDeficit, Nat.div_one]
-    ring
-  have hθA := ChebyshevBound.theta_le_chebyshev A (by exact_mod_cast (by omega : 2 ≤ A))
-  have hθA' : Chebyshev.theta A ≤ 1.1056 * A + 6 * (Real.log A) ^ 2 + 35 := by
-    have : (Nat.floor (A : ℝ) : ℕ) = A := Nat.floor_natCast A
-    simpa [Chebyshev.theta] using hθA
-  have hθ2 := theta_ge_div (by omega : 22 ≤ A) (by norm_num : 2 ≤ 2) (by norm_num : 2 ≤ 11)
-  have hθ3 := theta_ge_div (by omega : 22 ≤ A) (by norm_num : 2 ≤ 3) (by norm_num : 3 ≤ 11)
-  have hθ4 := theta_ge_div (by omega : 22 ≤ A) (by norm_num : 2 ≤ 4) (by norm_num : 4 ≤ 11)
-  have hθ5 := theta_ge_div (by omega : 22 ≤ A) (by norm_num : 2 ≤ 5) (by norm_num : 5 ≤ 11)
-  have hθ6 := theta_ge_div (by omega : 22 ≤ A) (by norm_num : 2 ≤ 6) (by norm_num : 6 ≤ 11)
-  have hθ7 := theta_ge_div (by omega : 22 ≤ A) (by norm_num : 2 ≤ 7) (by norm_num : 7 ≤ 11)
-  have hθ8 := theta_ge_div (by omega : 22 ≤ A) (by norm_num : 2 ≤ 8) (by norm_num : 8 ≤ 11)
-  have hθ9 := theta_ge_div (by omega : 22 ≤ A) (by norm_num : 2 ≤ 9) (by norm_num : 9 ≤ 11)
-  have hθ10 := theta_ge_div (by omega : 22 ≤ A) (by norm_num : 2 ≤ 10) (by norm_num : 10 ≤ 11)
-  have hθ11 := theta_ge_div (by omega : 22 ≤ A) (by norm_num : 2 ≤ 11) (by norm_num : 11 ≤ 11)
-  have hA_pos : (0 : ℝ) < A := by positivity
-  have hlog_ge : ∀ m : ℕ, 2 ≤ m → m ≤ 11 →
-      Real.sqrt ((A : ℝ) / m) * Real.log ((A : ℝ) / m) ≤
-        Real.sqrt A / Real.sqrt m * Real.log A ∧
-      Real.log ((A : ℝ) / m) ≤ Real.log A := by
-    intro m hm1 hm2
-    have hdiv_ge1 : 1 ≤ (A : ℝ) / m := by rw [le_div_iff₀ (by positivity)]; exact_mod_cast (by omega : 1 * m ≤ A)
-    have hleA : (A : ℝ) / m ≤ A := div_le_self (by positivity) (by exact_mod_cast (by omega : 1 ≤ m))
-    have hlog_le : Real.log ((A : ℝ) / m) ≤ Real.log A := Real.log_le_log (by linarith) hleA
-    have hlog_nn : 0 ≤ Real.log ((A : ℝ) / m) := Real.log_nonneg hdiv_ge1
-    have hsqrt_div : Real.sqrt ((A : ℝ) / m) = Real.sqrt A / Real.sqrt m := Real.sqrt_div (by positivity) m
-    refine ⟨?_, hlog_le⟩
-    rw [hsqrt_div]
-    exact mul_le_mul_of_nonneg_left hlog_le (by positivity)
-  have h2_b := hlog_ge 2 (by norm_num) (by norm_num)
-  have h3_b := hlog_ge 3 (by norm_num) (by norm_num)
-  have h4_b := hlog_ge 4 (by norm_num) (by norm_num)
-  have h5_b := hlog_ge 5 (by norm_num) (by norm_num)
-  have h6_b := hlog_ge 6 (by norm_num) (by norm_num)
-  have h7_b := hlog_ge 7 (by norm_num) (by norm_num)
-  have h8_b := hlog_ge 8 (by norm_num) (by norm_num)
-  have h9_b := hlog_ge 9 (by norm_num) (by norm_num)
-  have h10_b := hlog_ge 10 (by norm_num) (by norm_num)
-  have h11_b := hlog_ge 11 (by norm_num) (by norm_num)
-  have hs2 : 1.414 ≤ Real.sqrt 2 := by rw [Real.le_sqrt' (by norm_num)]; norm_num
-  have hs3 : 1.732 ≤ Real.sqrt 3 := by rw [Real.le_sqrt' (by norm_num)]; norm_num
-  have hs4 : 2 ≤ Real.sqrt 4 := by rw [Real.le_sqrt' (by norm_num)]; norm_num
-  have hs5 : 2.236 ≤ Real.sqrt 5 := by rw [Real.le_sqrt' (by norm_num)]; norm_num
-  have hs6 : 2.449 ≤ Real.sqrt 6 := by rw [Real.le_sqrt' (by norm_num)]; norm_num
-  have hs7 : 2.645 ≤ Real.sqrt 7 := by rw [Real.le_sqrt' (by norm_num)]; norm_num
-  have hs8 : 2.828 ≤ Real.sqrt 8 := by rw [Real.le_sqrt' (by norm_num)]; norm_num
-  have hs9 : 3 ≤ Real.sqrt 9 := by rw [Real.le_sqrt' (by norm_num)]; norm_num
-  have hs10 : 3.162 ≤ Real.sqrt 10 := by rw [Real.le_sqrt' (by norm_num)]; norm_num
-  have hs11 : 3.316 ≤ Real.sqrt 11 := by rw [Real.le_sqrt' (by norm_num)]; norm_num
-  have hinv : ∀ m : ℕ, ∀ c : ℝ, 0 < c → c ≤ Real.sqrt m →
-      Real.sqrt A / Real.sqrt m * Real.log A ≤ (1 / c) * (Real.sqrt A * Real.log A) := by
-    intro m c hc hcm
-    have hnn : 0 ≤ Real.sqrt A * Real.log A :=
-      mul_nonneg (Real.sqrt_nonneg _) (Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ A)))
-    have hdiv : 1 / Real.sqrt m ≤ 1 / c := one_div_le_one_div_of_le hc hcm
-    calc Real.sqrt A / Real.sqrt m * Real.log A
-        = (1 / Real.sqrt m) * (Real.sqrt A * Real.log A) := by ring
-      _ ≤ (1 / c) * (Real.sqrt A * Real.log A) := mul_le_mul_of_nonneg_right hdiv hnn
-  have hs2' := (h2_b.1).trans (hinv 2 1.414 (by norm_num) hs2)
-  have hs3' := (h3_b.1).trans (hinv 3 1.732 (by norm_num) hs3)
-  have hs4' := (h4_b.1).trans (hinv 4 2 (by norm_num) hs4)
-  have hs5' := (h5_b.1).trans (hinv 5 2.236 (by norm_num) hs5)
-  have hs6' := (h6_b.1).trans (hinv 6 2.449 (by norm_num) hs6)
-  have hs7' := (h7_b.1).trans (hinv 7 2.645 (by norm_num) hs7)
-  have hs8' := (h8_b.1).trans (hinv 8 2.828 (by norm_num) hs8)
-  have hs9' := (h9_b.1).trans (hinv 9 3 (by norm_num) hs9)
-  have hs10' := (h10_b.1).trans (hinv 10 3.162 (by norm_num) hs10)
-  have hs11' := (h11_b.1).trans (hinv 11 3.316 (by norm_num) hs11)
-  push_cast at hθ2 hθ3 hθ4 hθ5 hθ6 hθ7 hθ8 hθ9 hθ10 hθ11 hs2' hs3' hs4' hs5' hs6' hs7' hs8' hs9' hs10' hs11' h2_b h3_b h4_b h5_b h6_b h7_b h8_b h9_b h10_b h11_b
-  simp only [mul_assoc] at hθ2 hθ3 hθ4 hθ5 hθ6 hθ7 hθ8 hθ9 hθ10 hθ11
-  have hθ2' : 0.9212 * ((A : ℝ) / 2) - 2 * (1 / 1.414 * (Real.sqrt A * Real.log A)) - 5 * Real.log A - 12.9212 ≤ Chebyshev.theta (A / 2 : ℕ) := by linarith only [hθ2, hs2', h2_b.2]
-  have hθ3' : 0.9212 * ((A : ℝ) / 3) - 2 * (1 / 1.732 * (Real.sqrt A * Real.log A)) - 5 * Real.log A - 12.9212 ≤ Chebyshev.theta (A / 3 : ℕ) := by linarith only [hθ3, hs3', h3_b.2]
-  have hθ4' : 0.9212 * ((A : ℝ) / 4) - 2 * (1 / 2 * (Real.sqrt A * Real.log A)) - 5 * Real.log A - 12.9212 ≤ Chebyshev.theta (A / 4 : ℕ) := by linarith only [hθ4, hs4', h4_b.2]
-  have hθ5' : 0.9212 * ((A : ℝ) / 5) - 2 * (1 / 2.236 * (Real.sqrt A * Real.log A)) - 5 * Real.log A - 12.9212 ≤ Chebyshev.theta (A / 5 : ℕ) := by linarith only [hθ5, hs5', h5_b.2]
-  have hθ6' : 0.9212 * ((A : ℝ) / 6) - 2 * (1 / 2.449 * (Real.sqrt A * Real.log A)) - 5 * Real.log A - 12.9212 ≤ Chebyshev.theta (A / 6 : ℕ) := by linarith only [hθ6, hs6', h6_b.2]
-  have hθ7' : 0.9212 * ((A : ℝ) / 7) - 2 * (1 / 2.645 * (Real.sqrt A * Real.log A)) - 5 * Real.log A - 12.9212 ≤ Chebyshev.theta (A / 7 : ℕ) := by linarith only [hθ7, hs7', h7_b.2]
-  have hθ8' : 0.9212 * ((A : ℝ) / 8) - 2 * (1 / 2.828 * (Real.sqrt A * Real.log A)) - 5 * Real.log A - 12.9212 ≤ Chebyshev.theta (A / 8 : ℕ) := by linarith only [hθ8, hs8', h8_b.2]
-  have hθ9' : 0.9212 * ((A : ℝ) / 9) - 2 * (1 / 3 * (Real.sqrt A * Real.log A)) - 5 * Real.log A - 12.9212 ≤ Chebyshev.theta (A / 9 : ℕ) := by linarith only [hθ9, hs9', h9_b.2]
-  have hθ10' : 0.9212 * ((A : ℝ) / 10) - 2 * (1 / 3.162 * (Real.sqrt A * Real.log A)) - 5 * Real.log A - 12.9212 ≤ Chebyshev.theta (A / 10 : ℕ) := by linarith only [hθ10, hs10', h10_b.2]
-  have hθ11' : 0.9212 * ((A : ℝ) / 11) - 2 * (1 / 3.316 * (Real.sqrt A * Real.log A)) - 5 * Real.log A - 12.9212 ≤ Chebyshev.theta (A / 11 : ℕ) := by linarith only [hθ11, hs11', h11_b.2]
-  have hsqrt_nn : 0 ≤ Real.sqrt A := Real.sqrt_nonneg _
-  have hsl_nn : 0 ≤ Real.sqrt A * Real.log A :=
-    mul_nonneg hsqrt_nn (Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ A)))
-  rw [habel] at hgt_part
-  simp only [mul_assoc]
-  linarith only [hsqrt_part, hgt_part, hθA', hθ2', hθ3', hθ4', hθ5', hθ6', hθ7', hθ8', hθ9', hθ10', hθ11',
-    hA_pos, hsqrt_nn, hsl_nn]
+  have htel := abel_telescope D A (hzero 27 le_rfl)
+  have hIcc := abel_Icc2_sum_le D A hA
+  have hθA := theta_le_div hA le_rfl (by norm_num : 1 ≤ 27)
+  rw [Nat.div_one] at hθA
+  have hθA_mul := mul_le_mul_of_nonneg_left hθA (by exact_mod_cast hnn 1 : (0 : ℝ) ≤ (D 1 : ℝ))
+  simp only [Nat.cast_one, div_one] at hθA_mul
+  push_cast at htel hIcc hθA_mul ⊢
+  linarith
 
-private lemma blockWeight_ratio_k2 : (blockWeight 2 : ℝ) / 2 ≥ 1 / 2 := by
-  norm_num [blockWeight]
-
-private lemma blockWeight_ratio_k4 : (blockWeight 4 : ℝ) / 4 ≥ 1 / 2 := by
-  norm_num [blockWeight]
-
-private lemma blockWeight_eq_mod (k : ℕ) :
-    (k % 3 = 0 → 3 * blockWeight k = 2 * k) ∧
-    (k % 3 = 2 → 3 * blockWeight k = 2 * k - 1) ∧
-    (k % 3 = 1 → 4 ≤ k → 3 * blockWeight k = 2 * k - 2) := by
-  induction k using Nat.strong_induction_on with
-  | h k ih =>
-    match k with
-    | 0 => refine ⟨fun _ => by simp [blockWeight], fun h => by omega, fun h _ => by omega⟩
-    | 1 => refine ⟨fun h => by omega, fun h => by omega, fun _ h => by omega⟩
-    | 2 => refine ⟨fun h => by omega, fun _ => by simp [blockWeight], fun h _ => by omega⟩
-    | 3 => refine ⟨fun _ => by simp [blockWeight], fun h => by omega, fun h _ => by omega⟩
-    | 4 => refine ⟨fun h => by omega, fun h => by omega, fun _ _ => by simp [blockWeight]⟩
-    | k' + 5 =>
-      have ⟨h0, h2, h1⟩ := ih (k' + 2) (by omega)
-      refine ⟨fun hm => ?_, fun hm => ?_, fun hm h4 => ?_⟩
-      · have := h0 (by omega); simp only [blockWeight]; omega
-      · have := h2 (by omega); simp only [blockWeight]; omega
-      · have := h1 (by omega) (by omega); simp only [blockWeight]; omega
-
-private lemma blocks_ineq_sum (l : List (ℕ × ℕ))
-    (hvalid : ∀ q ∈ l, 1 + q.1 = q.2 ∧ 0 < q.1 ∧ 0 < q.2)
-    (hblocks : ∀ q ∈ l,
-      0.29906 * Real.log q.1 + 0.14718 * Real.log q.2
-        - ∑ p ∈ ((q.1 * q.2).primeFactors : Finset ℕ), lowDeficit ((q.1 * q.2).factorization p) * Real.log (p : ℝ)
-        ≤ max (Real.log q.2 / 3) 10 + 8) :
-    0.112906 * l.foldl (fun acc q => acc + Real.log q.1) 0 ≤
-      l.foldl (fun acc q => acc + ∑ p ∈ ((q.1 * q.2).primeFactors : Finset ℕ),
-        lowDeficit ((q.1 * q.2).factorization p) * Real.log (p : ℝ)) 0 + 18.1862 * (l.length : ℝ) := by
+private lemma blocks_ineq_sum (l : List BlockEntry)
+    (hvalid : ∀ e ∈ l, 1 + e.Q = e.L ∧ 0 < e.Q ∧ 0 < e.L)
+    (hblocks : ∀ e ∈ l,
+      (if e.swap then (0.14899 : ℝ) else 0.31718) * Real.log e.Q
+        + (if e.swap then (0.31718 : ℝ) else 0.14899) * Real.log e.L
+        - ∑ p ∈ ((e.Q * e.L).primeFactors : Finset ℕ), blockDeficit e.Q e.L e.swap p * Real.log (p : ℝ)
+        ≤ max (Real.log e.L / 3) 8.8 + 7) :
+    0.13283 * l.foldl (fun acc e => acc + (e.w : ℝ) * Real.log e.Q) 0 ≤
+      l.foldl (fun acc e => acc + (e.w : ℝ) * ∑ p ∈ ((e.Q * e.L).primeFactors : Finset ℕ),
+        blockDeficit e.Q e.L e.swap p * Real.log (p : ℝ)) 0 +
+      16.0 * l.foldl (fun acc e => acc + (e.w : ℝ)) 0 := by
   induction l with
   | nil => simp
   | cons x xs ih =>
@@ -806,36 +1377,59 @@ private lemma blocks_ineq_sum (l : List (ℕ × ℕ))
     have hx_b := hblocks x (by simp)
     have hxs := ih (fun q hq => hvalid q (by simp [hq])) (fun q hq => hblocks q (by simp [hq]))
     have fold_add_log (init : ℝ) :
-        xs.foldl (fun acc q => acc + Real.log q.1) init =
-          init + xs.foldl (fun acc q => acc + Real.log q.1) 0 :=
-      foldl_add_const xs (fun q => Real.log q.1) init
+        xs.foldl (fun acc e => acc + (e.w : ℝ) * Real.log e.Q) init =
+          init + xs.foldl (fun acc e => acc + (e.w : ℝ) * Real.log e.Q) 0 :=
+      foldl_add_const xs (fun e => (e.w : ℝ) * Real.log e.Q) init
     have fold_add_ps (init : ℝ) :
-        xs.foldl (fun acc q => acc + ∑ p ∈ ((q.1 * q.2).primeFactors : Finset ℕ),
-          lowDeficit ((q.1 * q.2).factorization p) * Real.log (p : ℝ)) init =
-          init + xs.foldl (fun acc q => acc + ∑ p ∈ ((q.1 * q.2).primeFactors : Finset ℕ),
-            lowDeficit ((q.1 * q.2).factorization p) * Real.log (p : ℝ)) 0 :=
+        xs.foldl (fun acc e => acc + (e.w : ℝ) * ∑ p ∈ ((e.Q * e.L).primeFactors : Finset ℕ),
+          blockDeficit e.Q e.L e.swap p * Real.log (p : ℝ)) init =
+          init + xs.foldl (fun acc e => acc + (e.w : ℝ) * ∑ p ∈ ((e.Q * e.L).primeFactors : Finset ℕ),
+            blockDeficit e.Q e.L e.swap p * Real.log (p : ℝ)) 0 :=
       foldl_add_const xs _ init
-    simp only [List.foldl_cons, zero_add, List.length_cons, Nat.cast_add, Nat.cast_one]
-    rw [fold_add_log, fold_add_ps]
-    have hx1_pos : (0 : ℝ) < x.1 := by exact_mod_cast hx_v.2.1
-    have hx1_ge1 : (1 : ℝ) ≤ x.1 := by exact_mod_cast hx_v.2.1
-    have hx2_pos : (0 : ℝ) < x.2 := by exact_mod_cast hx_v.2.2
-    have hx2_ge1 : (1 : ℝ) ≤ x.2 := by exact_mod_cast hx_v.2.2
-    have hlog_x2_nn : 0 ≤ Real.log x.2 := Real.log_nonneg hx2_ge1
-    have hlog_diff : Real.log x.2 - Real.log x.1 ≤ 1 := by
-      have hdiv_pos : (0 : ℝ) < (x.2 : ℝ) / x.1 := div_pos hx2_pos hx1_pos
+    have fold_add_w (init : ℝ) :
+        xs.foldl (fun acc e => acc + (e.w : ℝ)) init =
+          init + xs.foldl (fun acc e => acc + (e.w : ℝ)) 0 :=
+      foldl_add_const xs (fun e => (e.w : ℝ)) init
+    simp only [List.foldl_cons, zero_add]
+    rw [fold_add_log, fold_add_ps, fold_add_w]
+    have hx1_pos : (0 : ℝ) < x.Q := by exact_mod_cast hx_v.2.1
+    have hx1_ge1 : (1 : ℝ) ≤ x.Q := by exact_mod_cast hx_v.2.1
+    have hx2_pos : (0 : ℝ) < x.L := by exact_mod_cast hx_v.2.2
+    have hx2_ge1 : (1 : ℝ) ≤ x.L := by exact_mod_cast hx_v.2.2
+    have hlog_x2_nn : 0 ≤ Real.log x.L := Real.log_nonneg hx2_ge1
+    have hlog_diff : Real.log x.L - Real.log x.Q ≤ 1 := by
+      have hdiv_pos : (0 : ℝ) < (x.L : ℝ) / x.Q := div_pos hx2_pos hx1_pos
       rw [← Real.log_div hx2_pos.ne' hx1_pos.ne']
-      have hle : (x.2 : ℝ) / x.1 ≤ 2 := by
+      have hle : (x.L : ℝ) / x.Q ≤ 2 := by
         rw [div_le_iff₀ hx1_pos]
-        have hx2_eq : (x.2 : ℝ) = (x.1 : ℝ) + 1 := by exact_mod_cast (by omega : x.2 = x.1 + 1)
+        have hx2_eq : (x.L : ℝ) = (x.Q : ℝ) + 1 := by exact_mod_cast (by omega : x.L = x.Q + 1)
         linarith only [hx1_ge1, hx2_eq]
       linarith [Real.log_le_sub_one_of_pos hdiv_pos]
-    have hmax : max (Real.log x.2 / 3) 10 ≤ Real.log x.2 / 3 + 10 := by
+    have hmax : max (Real.log x.L / 3) 8.8 ≤ Real.log x.L / 3 + 8.8 := by
       apply max_le <;> linarith
-    have hx_single : 0.112906 * Real.log x.1 ≤
-        (∑ p ∈ ((x.1 * x.2).primeFactors : Finset ℕ), lowDeficit ((x.1 * x.2).factorization p) * Real.log (p : ℝ)) + 18.1862 := by
-      linarith
+    have hx_single : 0.13283 * Real.log x.Q ≤
+        (∑ p ∈ ((x.Q * x.L).primeFactors : Finset ℕ), blockDeficit x.Q x.L x.swap p * Real.log (p : ℝ)) + 16.0 := by
+      cases hs : x.swap <;> simp only [hs, Bool.false_eq_true, ite_false, ite_true] at hx_b ⊢ <;> linarith
+    have hx_mul := mul_le_mul_of_nonneg_left hx_single (by positivity : (0 : ℝ) ≤ x.w)
+    push_cast
     linarith
+
+private lemma cbrt_le_sqrt_div_four {A : ℕ} (hA : 4096 ≤ A) :
+    (A : ℝ) ^ ((1 : ℝ) / 3) ≤ Real.sqrt A / 4 := by
+  have hA4096 : (4096 : ℝ) ≤ A := by exact_mod_cast hA
+  have hApos : (0 : ℝ) < A := by linarith
+  have hA6 : (4 : ℝ) ^ (6 : ℕ) ≤ A := by
+    calc (4 : ℝ) ^ (6 : ℕ) = (4096 : ℝ) := by norm_num
+      _ ≤ A := hA4096
+  have hpow : (4 : ℝ) ≤ (A : ℝ) ^ ((1 : ℝ) / 6) := by
+    calc (4 : ℝ) = ((4 : ℝ) ^ (6 : ℕ)) ^ ((1 : ℝ) / 6) := by
+          rw [← Real.rpow_natCast (4 : ℝ) 6, ← Real.rpow_mul (by norm_num)]; norm_num
+      _ ≤ (A : ℝ) ^ ((1 : ℝ) / 6) := Real.rpow_le_rpow (by positivity) hA6 (by norm_num)
+  have hmul : 4 * ((A : ℝ) ^ ((1 : ℝ) / 3)) ≤ (A : ℝ) ^ ((1 : ℝ) / 6) * ((A : ℝ) ^ ((1 : ℝ) / 3)) :=
+    mul_le_mul_of_nonneg_right hpow (by positivity)
+  have hrhs : (A : ℝ) ^ ((1 : ℝ) / 6) * ((A : ℝ) ^ ((1 : ℝ) / 3)) = Real.sqrt A := by
+    rw [← Real.rpow_add hApos, Real.sqrt_eq_rpow]; norm_num
+  linarith
 
 private lemma log_le_sqrt_quarter (A : ℕ) (hA : 1 ≤ A) :
     Real.log A ≤ 4 * Real.sqrt (Real.sqrt A) / 15 + 7.1 := by
@@ -857,28 +1451,286 @@ private lemma log_le_sqrt_quarter (A : ℕ) (hA : 1 ≤ A) :
   have hlog2 : Real.log 2 < 0.6932 := by linarith [Real.log_two_lt_d9]
   linarith
 
+private lemma abelNegErrAux_nonneg (D : ℕ → ℚ) : ∀ n, 0 ≤ abelNegErrAux D n
+  | 0 => le_rfl
+  | 1 => le_rfl
+  | m + 2 => add_nonneg (abelNegErrAux_nonneg D (m + 1)) (le_max_left _ _)
+
+private lemma lowDeficitFQ_le_of_ge2 {v : ℕ} (hv : 2 ≤ v) : lowDeficitFQ v ≤ 0.4033 := by
+  rcases v with _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ <;>
+    first | omega | norm_num [lowDeficitFQ]
+
+private lemma lowDeficitTQ_le_of_ge2 {v : ℕ} (hv : 2 ≤ v) : lowDeficitTQ v ≤ 0.6344 := by
+  rcases v with _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ <;>
+    first | omega | norm_num [lowDeficitTQ]
+
+private lemma lowDeficitTQ_le_of_ge4 {v : ℕ} (hv : 4 ≤ v) : lowDeficitTQ v ≤ 0.3687 := by
+  rcases v with _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ <;>
+    first | omega | norm_num [lowDeficitTQ]
+
+private lemma abel_avg2_eval :
+    abelPosSumAux D_avg2Q 27 ≤ 1.46676 ∧ abelNegSumAux D_avg2Q 27 ≤ -0.42112 ∧
+    abelPosErrAux D_avg2Q 27 ≤ 1.4680 ∧ abelNegErrAux D_avg2Q 27 ≤ 1.4680 ∧
+    ∀ v, D_avg2Q v ≤ 1.4662 := by
+  refine ⟨?_, ?_, ?_, ?_, fun v => ?_⟩
+  · norm_num [abelPosSumAux, D_avg2Q, lowDeficitTQ, lowDeficitFQ]
+  · norm_num [abelNegSumAux, D_avg2Q, lowDeficitTQ, lowDeficitFQ]
+  · norm_num [abelPosErrAux, D_avg2Q, lowDeficitTQ, lowDeficitFQ]
+  · norm_num [abelNegErrAux, D_avg2Q, lowDeficitTQ, lowDeficitFQ]
+  · unfold D_avg2Q; linarith [lowDeficitTQ_le v, lowDeficitFQ_le v]
+
+private lemma abel_ov4_eval :
+    abelPosSumAux D_ov4Q 27 ≤ 1.28336 ∧ abelNegSumAux D_ov4Q 27 ≤ -0.42593 ∧
+    abelPosErrAux D_ov4Q 27 ≤ 1.2834 ∧ abelNegErrAux D_ov4Q 27 ≤ 1.2834 ∧
+    ∀ v, D_ov4Q v ≤ 1.2834 := by
+  refine ⟨?_, ?_, ?_, ?_, fun v => ?_⟩
+  · norm_num [abelPosSumAux, D_ov4Q, lowDeficitTQ, lowDeficitFQ]
+  · norm_num [abelNegSumAux, D_ov4Q, lowDeficitTQ, lowDeficitFQ]
+  · norm_num [abelPosErrAux, D_ov4Q, lowDeficitTQ, lowDeficitFQ]
+  · norm_num [abelNegErrAux, D_ov4Q, lowDeficitTQ, lowDeficitFQ]
+  · rcases v with _ | _ | v
+    · norm_num [D_ov4Q, lowDeficitFQ, lowDeficitTQ]
+    · norm_num [D_ov4Q, lowDeficitFQ, lowDeficitTQ]
+    · unfold D_ov4Q; linarith [lowDeficitFQ_le_of_ge2 (by omega : 2 ≤ v + 2), lowDeficitTQ_le_of_ge4 (by omega : 4 ≤ 2 * (v + 2))]
+
+private lemma abel_mod01_eval :
+    abelPosSumAux D_mod01Q 27 ≤ 1.32105 ∧ abelNegSumAux D_mod01Q 27 ≤ -0.41344 ∧
+    abelPosErrAux D_mod01Q 27 ≤ 1.3672 ∧ abelNegErrAux D_mod01Q 27 ≤ 1.3672 ∧
+    ∀ v, D_mod01Q v ≤ 1.2980 := by
+  refine ⟨?_, ?_, ?_, ?_, fun v => ?_⟩
+  · norm_num [abelPosSumAux, D_mod01Q, lowDeficitTQ, lowDeficitFQ]
+  · norm_num [abelNegSumAux, D_mod01Q, lowDeficitTQ, lowDeficitFQ]
+  · norm_num [abelPosErrAux, D_mod01Q, lowDeficitTQ, lowDeficitFQ]
+  · norm_num [abelNegErrAux, D_mod01Q, lowDeficitTQ, lowDeficitFQ]
+  · rcases v with _ | _ | v
+    · norm_num [D_mod01Q, lowDeficitFQ, lowDeficitTQ]
+    · norm_num [D_mod01Q, lowDeficitFQ, lowDeficitTQ]
+    · unfold D_mod01Q
+      have h1 := (lowDeficitFQ_le_of_ge2 (by omega : 2 ≤ v + 2)).trans (by norm_num : (0.4033 : ℚ) ≤ 0.649)
+      have h2 := (lowDeficitTQ_le_of_ge4 (by omega : 4 ≤ 2 * (v + 2))).trans (by norm_num : (0.3687 : ℚ) ≤ 0.649)
+      linarith [max_le h1 h2]
+
+def D_mod2_tbl : ℕ → ℚ
+  | 1 => 55283 / 20000
+  | 2 => 83487 / 50000
+  | 3 => 17407 / 10000
+  | 4 => 12093 / 10000
+  | 5 => 9301 / 10000
+  | 6 => 7527 / 10000
+  | 7 => 157 / 250
+  | 8 => 5347 / 10000
+  | 9 => 4617 / 10000
+  | 10 => 2011 / 5000
+  | 11 => 353 / 1000
+  | 12 => 777 / 2500
+  | 13 => 343 / 1250
+  | 14 => 97 / 400
+  | 15 => 267 / 1250
+  | 16 => 1881 / 10000
+  | 17 => 411 / 2500
+  | 18 => 1431 / 10000
+  | 19 => 123 / 1000
+  | 20 => 261 / 2500
+  | 21 => 871 / 10000
+  | 22 => 707 / 10000
+  | 23 => 69 / 1250
+  | 24 => 81 / 2000
+  | 25 => 133 / 5000
+  | 26 => 129 / 10000
+  | _ => 0
+
+private lemma D_mod2Q_eq_tbl (v : ℕ) : D_mod2Q v = D_mod2_tbl v := by
+  by_cases hv : v < 27
+  · interval_cases v <;> norm_num [D_mod2Q, D_mod2_tbl, lowDeficitTQ, lowDeficitFQ]
+  · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 27 ≤ v)
+    unfold D_mod2Q
+    rw [lowDeficitFQ_of_ge (by omega), lowDeficitTQ_of_ge (by omega), lowDeficitTQ_of_ge (by omega)]
+    norm_num
+    rfl
+
+private lemma abel_mod2_eval :
+    abelPosSumAux D_mod2_tbl 27 ≤ 2.78781 ∧ abelNegSumAux D_mod2_tbl 27 ≤ -0.83456 ∧
+    abelPosErrAux D_mod2_tbl 27 ≤ 2.8352 ∧ abelNegErrAux D_mod2_tbl 27 ≤ 2.8352 ∧
+    ∀ v, D_mod2_tbl v ≤ 2.7642 := by
+  refine ⟨?_, ?_, ?_, ?_, fun v => ?_⟩
+  · norm_num [abelPosSumAux, D_mod2_tbl]
+  · norm_num [abelNegSumAux, D_mod2_tbl]
+  · norm_num [abelPosErrAux, D_mod2_tbl]
+  · norm_num [abelNegErrAux, D_mod2_tbl]
+  · by_cases hv : v < 27
+    · interval_cases v <;> norm_num [D_mod2_tbl]
+    · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 27 ≤ v)
+      have h0 : D_mod2_tbl (k + 27) = 0 := rfl
+      rw [h0]; norm_num
+
+private lemma abel_close_helper (S A s cbrt lA : ℝ)
+    (PS NS PE NE Dmax PS_b NS_b PE_b NE_b Dmax_b cA cSq cL2 cL cC : ℝ)
+    (hA : 0 ≤ A) (hs : 0 ≤ s) (hl : 0 ≤ lA) (hcbrt : cbrt ≤ s / 4)
+    (hS : S ≤ (1.1056 * PS + 0.9212 * NS) * A + (1.387 * Dmax + 0.785 * NE) * s +
+      1.769 * NE * cbrt + (2 * PE + 0.81 * NE) * lA ^ 2 + (10 * PE + 14.4 * NE) * lA + (35 * PE + 116 * NE))
+    (hPS : PS ≤ PS_b) (hNS : NS ≤ NS_b) (hPE : PE ≤ PE_b) (hNE : NE ≤ NE_b) (hDmax : Dmax ≤ Dmax_b)
+    (hNE0 : 0 ≤ NE)
+    (hcA : 1.1056 * PS_b + 0.9212 * NS_b ≤ cA)
+    (hcSq : 1.387 * Dmax_b + 0.785 * NE_b + 1.769 * NE_b / 4 ≤ cSq)
+    (hcL2 : 2 * PE_b + 0.81 * NE_b ≤ cL2)
+    (hcL : 10 * PE_b + 14.4 * NE_b ≤ cL)
+    (hcC : 35 * PE_b + 116 * NE_b ≤ cC) :
+    S ≤ cA * A + cSq * s + cL2 * lA ^ 2 + cL * lA + cC := by
+  have h1 : (1.1056 * PS + 0.9212 * NS) * A ≤ cA * A :=
+    mul_le_mul_of_nonneg_right (by linarith) hA
+  have h2 : (1.387 * Dmax + 0.785 * NE) * s + 1.769 * NE * cbrt ≤ cSq * s := by
+    have hcb : 1.769 * NE * cbrt ≤ (1.769 * NE_b / 4) * s := by
+      have hdiv_le : 1.769 * NE / 4 ≤ 1.769 * NE_b / 4 := by linarith
+      calc 1.769 * NE * cbrt ≤ 1.769 * NE * (s / 4) := mul_le_mul_of_nonneg_left hcbrt (by positivity)
+        _ = (1.769 * NE / 4) * s := by ring
+        _ ≤ (1.769 * NE_b / 4) * s := mul_le_mul_of_nonneg_right hdiv_le hs
+    have hsq : (1.387 * Dmax + 0.785 * NE) * s ≤ (1.387 * Dmax_b + 0.785 * NE_b) * s :=
+      mul_le_mul_of_nonneg_right (by linarith) hs
+    have hcSq_s : (1.387 * Dmax_b + 0.785 * NE_b + 1.769 * NE_b / 4) * s ≤ cSq * s :=
+      mul_le_mul_of_nonneg_right hcSq hs
+    linarith
+  have h3 : (2 * PE + 0.81 * NE) * lA ^ 2 ≤ cL2 * lA ^ 2 :=
+    mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg _)
+  have h4 : (10 * PE + 14.4 * NE) * lA ≤ cL * lA :=
+    mul_le_mul_of_nonneg_right (by linarith) hl
+  linarith
+
+private lemma regime_abel_le {k A : ℕ} (hk2 : 2 ≤ k) (hA : 4096 ≤ A) :
+    (∑ p ∈ A.factorial.primeFactors, (regimeDeficitQ k (A.factorial.factorization p) : ℝ) * Real.log p) ≤
+      if k = 2 then 1.23372 * A + 3.84 * Real.sqrt A + 4.13 * (Real.log A) ^ 2 + 35.82 * Real.log A + 222
+      else if k = 4 then 1.02652 * A + 3.36 * Real.sqrt A + 3.61 * (Real.log A) ^ 2 + 31.32 * Real.log A + 194
+      else if k % 3 = 2 then 2.31341 * A + 7.32 * Real.sqrt A + 7.97 * (Real.log A) ^ 2 + 69.18 * Real.log A + 429
+      else 1.07970 * A + 3.48 * Real.sqrt A + 3.85 * (Real.log A) ^ 2 + 33.36 * Real.log A + 207 := by
+  have hApos : (0 : ℝ) ≤ A := by positivity
+  have hsq_nn : 0 ≤ Real.sqrt A := Real.sqrt_nonneg _
+  have hlog_nn : 0 ≤ Real.log A := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ A))
+  have hcbrt := cbrt_le_sqrt_div_four hA
+  have hA729 : 729 ≤ A := by omega
+  unfold regimeDeficitQ
+  split_ifs with hk2_eq hk4_eq hmod2
+  · have hnn : ∀ v, 0 ≤ D_avg2Q v := fun v => add_nonneg (lowDeficitTQ_nonneg v) (lowDeficitFQ_nonneg v)
+    have h0 : ∀ v, 27 ≤ v → D_avg2Q v = 0 := fun v hv => by
+      unfold D_avg2Q; rw [lowDeficitTQ_of_ge hv, lowDeficitFQ_of_ge hv, add_zero]
+    have ⟨hPS, hNS, hPE, hNE, hMax⟩ := abel_avg2_eval
+    have hsum := sum_abel_factorial_le D_avg2Q hnn h0 1.4662 hMax hA729
+    have hPSr : (abelPosSumAux D_avg2Q 27 : ℝ) ≤ 1.46676 := by
+      have : (abelPosSumAux D_avg2Q 27 : ℝ) ≤ ((1.46676 : ℚ) : ℝ) := by exact_mod_cast hPS
+      linarith [show ((1.46676 : ℚ) : ℝ) = 1.46676 by norm_num]
+    have hNSr : (abelNegSumAux D_avg2Q 27 : ℝ) ≤ -0.42112 := by
+      have : (abelNegSumAux D_avg2Q 27 : ℝ) ≤ ((-0.42112 : ℚ) : ℝ) := by exact_mod_cast hNS
+      linarith [show ((-0.42112 : ℚ) : ℝ) = -0.42112 by norm_num]
+    have hPEr : (abelPosErrAux D_avg2Q 27 : ℝ) ≤ 1.4680 := by
+      have : (abelPosErrAux D_avg2Q 27 : ℝ) ≤ ((1.4680 : ℚ) : ℝ) := by exact_mod_cast hPE
+      linarith [show ((1.4680 : ℚ) : ℝ) = 1.4680 by norm_num]
+    have hNEr : (abelNegErrAux D_avg2Q 27 : ℝ) ≤ 1.4680 := by
+      have : (abelNegErrAux D_avg2Q 27 : ℝ) ≤ ((1.4680 : ℚ) : ℝ) := by exact_mod_cast hNE
+      linarith [show ((1.4680 : ℚ) : ℝ) = 1.4680 by norm_num]
+    have hDmaxr : ((1.4662 : ℚ) : ℝ) ≤ 1.4662 := by norm_num
+    have hNE0 : (0 : ℝ) ≤ (abelNegErrAux D_avg2Q 27 : ℝ) := by exact_mod_cast abelNegErrAux_nonneg D_avg2Q 27
+    exact abel_close_helper _ A (Real.sqrt A) (A ^ ((1 : ℝ) / 3)) (Real.log A)
+      _ _ _ _ _ 1.46676 (-0.42112) 1.4680 1.4680 1.4662 1.23372 3.84 4.13 35.82 222
+      hApos hsq_nn hlog_nn hcbrt hsum hPSr hNSr hPEr hNEr hDmaxr hNE0
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  · have hnn : ∀ v, 0 ≤ D_ov4Q v := fun v => add_nonneg (lowDeficitFQ_nonneg v) (lowDeficitTQ_nonneg (2 * v))
+    have h0 : ∀ v, 27 ≤ v → D_ov4Q v = 0 := fun v hv => by
+      unfold D_ov4Q; rw [lowDeficitFQ_of_ge hv, lowDeficitTQ_of_ge (by omega), add_zero]
+    have ⟨hPS, hNS, hPE, hNE, hMax⟩ := abel_ov4_eval
+    have hsum := sum_abel_factorial_le D_ov4Q hnn h0 1.2834 hMax hA729
+    have hPSr : (abelPosSumAux D_ov4Q 27 : ℝ) ≤ 1.28336 := by
+      have : (abelPosSumAux D_ov4Q 27 : ℝ) ≤ ((1.28336 : ℚ) : ℝ) := by exact_mod_cast hPS
+      linarith [show ((1.28336 : ℚ) : ℝ) = 1.28336 by norm_num]
+    have hNSr : (abelNegSumAux D_ov4Q 27 : ℝ) ≤ -0.42593 := by
+      have : (abelNegSumAux D_ov4Q 27 : ℝ) ≤ ((-0.42593 : ℚ) : ℝ) := by exact_mod_cast hNS
+      linarith [show ((-0.42593 : ℚ) : ℝ) = -0.42593 by norm_num]
+    have hPEr : (abelPosErrAux D_ov4Q 27 : ℝ) ≤ 1.2834 := by
+      have : (abelPosErrAux D_ov4Q 27 : ℝ) ≤ ((1.2834 : ℚ) : ℝ) := by exact_mod_cast hPE
+      linarith [show ((1.2834 : ℚ) : ℝ) = 1.2834 by norm_num]
+    have hNEr : (abelNegErrAux D_ov4Q 27 : ℝ) ≤ 1.2834 := by
+      have : (abelNegErrAux D_ov4Q 27 : ℝ) ≤ ((1.2834 : ℚ) : ℝ) := by exact_mod_cast hNE
+      linarith [show ((1.2834 : ℚ) : ℝ) = 1.2834 by norm_num]
+    have hDmaxr : ((1.2834 : ℚ) : ℝ) ≤ 1.2834 := by norm_num
+    have hNE0 : (0 : ℝ) ≤ (abelNegErrAux D_ov4Q 27 : ℝ) := by exact_mod_cast abelNegErrAux_nonneg D_ov4Q 27
+    exact abel_close_helper _ A (Real.sqrt A) (A ^ ((1 : ℝ) / 3)) (Real.log A)
+      _ _ _ _ _ 1.28336 (-0.42593) 1.2834 1.2834 1.2834 1.02652 3.36 3.61 31.32 194
+      hApos hsq_nn hlog_nn hcbrt hsum hPSr hNSr hPEr hNEr hDmaxr hNE0
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  · simp only [D_mod2Q_eq_tbl]
+    have hnn : ∀ v, 0 ≤ D_mod2_tbl v := fun v => by
+      rw [← D_mod2Q_eq_tbl]; unfold D_mod2Q
+      exact (mul_nonneg (by norm_num) (lowDeficitFQ_nonneg v)).trans (le_trans (le_max_right _ _) (le_max_right _ _))
+    have h0 : ∀ v, 27 ≤ v → D_mod2_tbl v = 0 := fun v hv => by
+      rw [← D_mod2Q_eq_tbl]; unfold D_mod2Q
+      rw [lowDeficitFQ_of_ge hv, lowDeficitTQ_of_ge hv, lowDeficitTQ_of_ge (by omega)]
+      norm_num
+    have ⟨hPS, hNS, hPE, hNE, hMax⟩ := abel_mod2_eval
+    have hsum := sum_abel_factorial_le D_mod2_tbl hnn h0 2.7642 hMax hA729
+    have hPSr : (abelPosSumAux D_mod2_tbl 27 : ℝ) ≤ 2.78781 := by
+      have : (abelPosSumAux D_mod2_tbl 27 : ℝ) ≤ ((2.78781 : ℚ) : ℝ) := by exact_mod_cast hPS
+      linarith [show ((2.78781 : ℚ) : ℝ) = 2.78781 by norm_num]
+    have hNSr : (abelNegSumAux D_mod2_tbl 27 : ℝ) ≤ -0.83456 := by
+      have : (abelNegSumAux D_mod2_tbl 27 : ℝ) ≤ ((-0.83456 : ℚ) : ℝ) := by exact_mod_cast hNS
+      linarith [show ((-0.83456 : ℚ) : ℝ) = -0.83456 by norm_num]
+    have hPEr : (abelPosErrAux D_mod2_tbl 27 : ℝ) ≤ 2.8352 := by
+      have : (abelPosErrAux D_mod2_tbl 27 : ℝ) ≤ ((2.8352 : ℚ) : ℝ) := by exact_mod_cast hPE
+      linarith [show ((2.8352 : ℚ) : ℝ) = 2.8352 by norm_num]
+    have hNEr : (abelNegErrAux D_mod2_tbl 27 : ℝ) ≤ 2.8352 := by
+      have : (abelNegErrAux D_mod2_tbl 27 : ℝ) ≤ ((2.8352 : ℚ) : ℝ) := by exact_mod_cast hNE
+      linarith [show ((2.8352 : ℚ) : ℝ) = 2.8352 by norm_num]
+    have hDmaxr : ((2.7642 : ℚ) : ℝ) ≤ 2.7642 := by norm_num
+    have hNE0 : (0 : ℝ) ≤ (abelNegErrAux D_mod2_tbl 27 : ℝ) := by exact_mod_cast abelNegErrAux_nonneg D_mod2_tbl 27
+    exact abel_close_helper _ A (Real.sqrt A) (A ^ ((1 : ℝ) / 3)) (Real.log A)
+      _ _ _ _ _ 2.78781 (-0.83456) 2.8352 2.8352 2.7642 2.31341 7.32 7.97 69.18 429
+      hApos hsq_nn hlog_nn hcbrt hsum hPSr hNSr hPEr hNEr hDmaxr hNE0
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  · have hnn : ∀ v, 0 ≤ D_mod01Q v := fun v =>
+      mul_nonneg (by norm_num) ((lowDeficitFQ_nonneg v).trans (le_max_left _ _))
+    have h0 : ∀ v, 27 ≤ v → D_mod01Q v = 0 := fun v hv => by
+      unfold D_mod01Q; rw [lowDeficitFQ_of_ge hv, lowDeficitTQ_of_ge (by omega)]; norm_num
+    have ⟨hPS, hNS, hPE, hNE, hMax⟩ := abel_mod01_eval
+    have hsum := sum_abel_factorial_le D_mod01Q hnn h0 1.2980 hMax hA729
+    have hPSr : (abelPosSumAux D_mod01Q 27 : ℝ) ≤ 1.32105 := by
+      have : (abelPosSumAux D_mod01Q 27 : ℝ) ≤ ((1.32105 : ℚ) : ℝ) := by exact_mod_cast hPS
+      linarith [show ((1.32105 : ℚ) : ℝ) = 1.32105 by norm_num]
+    have hNSr : (abelNegSumAux D_mod01Q 27 : ℝ) ≤ -0.41344 := by
+      have : (abelNegSumAux D_mod01Q 27 : ℝ) ≤ ((-0.41344 : ℚ) : ℝ) := by exact_mod_cast hNS
+      linarith [show ((-0.41344 : ℚ) : ℝ) = -0.41344 by norm_num]
+    have hPEr : (abelPosErrAux D_mod01Q 27 : ℝ) ≤ 1.3672 := by
+      have : (abelPosErrAux D_mod01Q 27 : ℝ) ≤ ((1.3672 : ℚ) : ℝ) := by exact_mod_cast hPE
+      linarith [show ((1.3672 : ℚ) : ℝ) = 1.3672 by norm_num]
+    have hNEr : (abelNegErrAux D_mod01Q 27 : ℝ) ≤ 1.3672 := by
+      have : (abelNegErrAux D_mod01Q 27 : ℝ) ≤ ((1.3672 : ℚ) : ℝ) := by exact_mod_cast hNE
+      linarith [show ((1.3672 : ℚ) : ℝ) = 1.3672 by norm_num]
+    have hDmaxr : ((1.2980 : ℚ) : ℝ) ≤ 1.2980 := by norm_num
+    have hNE0 : (0 : ℝ) ≤ (abelNegErrAux D_mod01Q 27 : ℝ) := by exact_mod_cast abelNegErrAux_nonneg D_mod01Q 27
+    exact abel_close_helper _ A (Real.sqrt A) (A ^ ((1 : ℝ) / 3)) (Real.log A)
+      _ _ _ _ _ 1.32105 (-0.41344) 1.3672 1.3672 1.2980 1.07970 3.48 3.85 33.36 207
+      hApos hsq_nn hlog_nn hcbrt hsum hPSr hNSr hPEr hNEr hDmaxr hNE0
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+
 set_option maxHeartbeats 400000 in
 theorem suranyi_gt_cutoff {A B k : ℕ}
-    (hA : 50000 < A) (hAB : A ≤ B) (hk2 : 2 ≤ k) (hk_lt_A : k ≤ A)
+    (hA : 4000 < A) (hAB : A ≤ B) (hk2 : 2 ≤ k) (hk_lt_A : k ≤ A)
     (hEq : A.factorial = ∏ i ∈ Finset.range k, (B + 1 + i))
     (hk_regime :
-      (k = 2 ∧ 580000 < A) ∨
-      (k = 4 ∧ 580000 < A) ∨
-      (3 ≤ k ∧ k ≤ 15 ∧ k % 3 = 0 ∧ 55000 < A) ∨
-      (5 ≤ k ∧ k ≤ 14 ∧ k % 3 = 2 ∧ 112000 < A) ∨
-      (7 ≤ k ∧ k ≤ 13 ∧ k % 3 = 1 ∧ 165000 < A) ∨
+      (k = 2 ∧ 45000 < A) ∨
+      (k = 4 ∧ 15000 < A) ∨
+      (3 ≤ k ∧ k ≤ 15 ∧ k % 3 = 0 ∧ 6000 < A) ∨
+      (5 ≤ k ∧ k ≤ 14 ∧ k % 3 = 2 ∧ 11000 < A) ∨
+      (7 ≤ k ∧ k ≤ 13 ∧ k % 3 = 1 ∧ 10000 < A) ∨
       (16 ≤ k ∧ 100000 < A ∧ (k : ℝ) < 1.004 * (Real.log A / Real.log 2)))
-    (hblocks : ∀ q ∈ blocks B k,
-      0.29906 * Real.log q.1 + 0.14718 * Real.log q.2
-        - ∑ p ∈ (q.1 * q.2).primeFactors, lowDeficit ((q.1 * q.2).factorization p) * Real.log (p : ℝ)
-        ≤ max (Real.log q.2 / 3) 10 + 8) :
+    (hblocks : ∀ e ∈ blocks B k,
+      (if e.swap then (0.14899 : ℝ) else 0.31718) * Real.log e.Q
+        + (if e.swap then (0.31718 : ℝ) else 0.14899) * Real.log e.L
+        - ∑ p ∈ (e.Q * e.L).primeFactors, blockDeficit e.Q e.L e.swap p * Real.log (p : ℝ)
+        ≤ max (Real.log e.L / 3) 8.8 + 7) :
     False := by
   have hB1 : 1 ≤ B := by omega
-  have hA121 : 121 ≤ A := by omega
+  have hA4096 : 4096 ≤ A := by
+    rcases hk_regime with ⟨_, h⟩ | ⟨_, h⟩ | ⟨_, _, _, h⟩ | ⟨_, _, _, h⟩ | ⟨_, _, _, h⟩ | ⟨_, h, _⟩ <;> omega
   have hsum_b := blocks_ineq_sum (blocks B k) (blocks_valid B k) hblocks
-  change 0.112906 * (blocks B k).foldl (fun acc q => acc + Real.log q.1) 0 ≤
-    blockPrimeSum B k + 18.1862 * ((blocks B k).length : ℝ) at hsum_b
-  have hlen : ((blocks B k).length : ℝ) ≤ k := by exact_mod_cast blocks_length_le B k
+  rw [sumW_eq_foldl_real] at hsum_b
+  change 0.13283 * (blocks B k).foldl (fun acc e => acc + (e.w : ℝ) * Real.log e.Q) 0 ≤
+    blockPrimeSum B k + 16.0 * (sumW k : ℝ) at hsum_b
   have hlog_sum := blocks_log_sum_ge B k hB1
   have hfac_prod : A.factorial ≤ (B + k) ^ k := by
     rw [hEq]
@@ -893,59 +1745,37 @@ theorem suranyi_gt_cutoff {A B k : ℕ}
     rw [Real.log_pow] at h1
     have hB1_pos : (0 : ℝ) < B + 1 := by positivity
     have hBk_pos : (0 : ℝ) < ((B + k : ℕ) : ℝ) := by positivity
-    have hdiff : Real.log ((B + k : ℕ) : ℝ) - Real.log (B + 1) ≤ 1 := by
+    have hratio : ((B + k : ℕ) : ℝ) / (B + 1 : ℝ) ≤ 2 := by
+      rw [div_le_iff₀ hB1_pos]; exact_mod_cast (by omega : B + k ≤ 2 * (B + 1))
+    have hdiff : Real.log ((B + k : ℕ) : ℝ) - Real.log (B + 1 : ℝ) ≤ 1 := by
       rw [← Real.log_div hBk_pos.ne' hB1_pos.ne']
-      have hdiv_pos : (0 : ℝ) < ((B + k : ℕ) : ℝ) / (B + 1) := div_pos hBk_pos hB1_pos
-      have hle : ((B + k : ℕ) : ℝ) / (B + 1) ≤ 2 := by
-        rw [div_le_iff₀ hB1_pos]
-        exact_mod_cast (by omega : B + k ≤ 2 * (B + 1))
-      linarith [Real.log_le_sub_one_of_pos hdiv_pos]
-    have hk_nn : (0 : ℝ) ≤ k := by positivity
+      linarith [Real.log_le_sub_one_of_pos (div_pos hBk_pos hB1_pos)]
     nlinarith
-  have hlog_fac_lo := log_factorial_ge A
-  have hk_pos : (0 : ℝ) < k := by exact_mod_cast (by omega : 0 < k)
-  have hw_le_k : (blockWeight k : ℝ) ≤ k := by
-    rcases hk_regime with ⟨rfl, _⟩ | ⟨rfl, _⟩ | ⟨h3, _, hm, _⟩ | ⟨h5, _, hm, _⟩ | ⟨h7, _, hm, _⟩ | ⟨h16, _, _⟩
-    · norm_num [blockWeight]
-    · norm_num [blockWeight]
-    · have := (blockWeight_eq_mod k).1 hm; exact_mod_cast (by omega : blockWeight k ≤ k)
-    · have := (blockWeight_eq_mod k).2.1 hm; exact_mod_cast (by omega : blockWeight k ≤ k)
-    · have := (blockWeight_eq_mod k).2.2 hm (by omega); exact_mod_cast (by omega : blockWeight k ≤ k)
-    · have hm' : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-      rcases hm' with hm | hm | hm
-      · have := (blockWeight_eq_mod k).1 hm; exact_mod_cast (by omega : blockWeight k ≤ k)
-      · have := (blockWeight_eq_mod k).2.2 hm (by omega); exact_mod_cast (by omega : blockWeight k ≤ k)
-      · have := (blockWeight_eq_mod k).2.1 hm; exact_mod_cast (by omega : blockWeight k ≤ k)
-  have h_lhs_main : 0.112906 * ((blockWeight k : ℝ) / k) * ((A : ℝ) * Real.log A - A) ≤
-      blockPrimeSum B k + 18.3 * (k : ℝ) := by
-    have hw_nn : (0 : ℝ) ≤ blockWeight k := by positivity
-    have hmul : (blockWeight k : ℝ) / k * ((A : ℝ) * Real.log A - A) ≤
-        (blockWeight k : ℝ) * Real.log (B + 1) + (blockWeight k : ℝ) := by
+  have hfac_lo := log_factorial_ge A
+  have hk_pos : (0 : ℝ) < k := by positivity
+  have h_lhs_main : 0.13283 * ((logWeight k : ℝ) / k) * ((A : ℝ) * Real.log A - A) ≤
+      blockPrimeSum B k + 16.0 * (sumW k : ℝ) + 0.13283 * (logWeight k : ℝ) := by
+    have hw_nn : (0 : ℝ) ≤ logWeight k := by positivity
+    have hmul : (logWeight k : ℝ) / k * ((A : ℝ) * Real.log A - A) ≤
+        (logWeight k : ℝ) * Real.log (B + 1) + (logWeight k : ℝ) := by
       have hdiv : ((A : ℝ) * Real.log A - A) / k ≤ Real.log (B + 1) + 1 := by
         rw [div_le_iff₀ hk_pos]; linarith
-      calc (blockWeight k : ℝ) / k * ((A : ℝ) * Real.log A - A)
-          = (blockWeight k : ℝ) * (((A : ℝ) * Real.log A - A) / k) := by ring
-        _ ≤ (blockWeight k : ℝ) * (Real.log (B + 1) + 1) := mul_le_mul_of_nonneg_left hdiv hw_nn
-        _ = (blockWeight k : ℝ) * Real.log (B + 1) + (blockWeight k : ℝ) := by ring
+      calc (logWeight k : ℝ) / k * ((A : ℝ) * Real.log A - A)
+          = (logWeight k : ℝ) * (((A : ℝ) * Real.log A - A) / k) := by ring
+        _ ≤ (logWeight k : ℝ) * (Real.log (B + 1) + 1) := mul_le_mul_of_nonneg_left hdiv hw_nn
+        _ = (logWeight k : ℝ) * Real.log (B + 1) + (logWeight k : ℝ) := by ring
     nlinarith
   have hps_le := sum_lowDeficit_blocks_le hk2 (by omega) hEq
-  have hfac_sum := sum_lowDeficit_factorial_le hA121
+  have habel := regime_abel_le (k := k) hk2 hA4096
   have hlog4 : Real.log 4 < 1.387 := by
     have h4 : (4 : ℝ) = 2 ^ (2 : ℕ) := by norm_num
-    rw [h4, Real.log_pow]
-    linarith [Real.log_two_lt_d9]
-  have hk_sq_nn : (0 : ℝ) ≤ (k : ℝ) * (k : ℝ) := by positivity
-  have hcomb : 0.112906 * ((blockWeight k : ℝ) / k) * ((A : ℝ) * Real.log A - A) ≤
-      0.67174 * (A : ℝ) + 0.84 * Real.sqrt A * Real.log A + 0.89 * Real.sqrt A +
-        6 * (Real.log A) ^ 2 + 4 * Real.log A + 67 +
-        1.11 * (k : ℝ) * (k : ℝ) + 18.3 * (k : ℝ) := by
-    have h080 : 0.80 * (k : ℝ) * (Real.log 4 * k) ≤ 1.11 * (k : ℝ) * (k : ℝ) := by
-      calc 0.80 * (k : ℝ) * (Real.log 4 * k)
-          = (0.80 * Real.log 4) * ((k : ℝ) * (k : ℝ)) := by ring
-        _ ≤ 1.11 * ((k : ℝ) * (k : ℝ)) := by gcongr; linarith
-        _ = 1.11 * (k : ℝ) * (k : ℝ) := by ring
-    linarith
-  -- Common elementary bounds on `sqrt A`, `sqrt(sqrt A)`, `log A`
+    rw [h4, Real.log_pow]; linarith [Real.log_two_lt_d9]
+  have hsw_k_nn : (0 : ℝ) ≤ (sumW k : ℝ) * (k : ℝ) := by positivity
+  have h0817 : 0.81718 * (sumW k : ℝ) * (Real.log 4 * k) ≤ 1.134 * (sumW k : ℝ) * (k : ℝ) := by
+    calc 0.81718 * (sumW k : ℝ) * (Real.log 4 * k)
+        = (0.81718 * Real.log 4) * ((sumW k : ℝ) * (k : ℝ)) := by ring
+      _ ≤ 1.134 * ((sumW k : ℝ) * (k : ℝ)) := by gcongr; linarith
+      _ = 1.134 * (sumW k : ℝ) * (k : ℝ) := by ring
   have hA_pos : (0 : ℝ) < A := by positivity
   have hlogA_bound := log_le_sqrt_quarter A (by omega)
   set s := Real.sqrt A
@@ -958,24 +1788,16 @@ theorem suranyi_gt_cutoff {A B k : ℕ}
   have hlog_sq_le : (Real.log A) ^ 2 ≤ 0.072 * s + 3.8 * q + 51 := by
     have h1 : (Real.log A) ^ 2 ≤ (4 * q / 15 + 7.1) ^ 2 := by nlinarith
     have h2 : (4 * q / 15 + 7.1) ^ 2 = (16 / 225) * (q * q) + (56.8 / 15) * q + 50.41 := by ring
-    rw [hq_sq] at h2
-    linarith
-  have hlogA_gt_of : ∀ M : ℕ, 1 ≤ M → M ≤ A → Real.log M ≤ Real.log A := fun M hM hMA =>
-    Real.log_le_log (by exact_mod_cast hM) (by exact_mod_cast hMA)
-  have hALogA_ge : ∀ c : ℝ, 0 ≤ c → c ≤ Real.log A → c * A ≤ A * Real.log A := fun c _ hc => by
-    nlinarith
-  -- Helper for `Real.log 2 > 0.69314`
+    rw [hq_sq] at h2; linarith
   have hlog2_lo : 0.69314 < Real.log 2 := by linarith [Real.log_two_gt_d9]
   have hlog_pow_mul : ∀ (p : ℕ) (r : ℝ), 0 < r → (2 : ℝ) ^ p * r ≤ A →
       (p : ℝ) * Real.log 2 + (1 - 1 / r) ≤ Real.log A := by
     intro p r hr hpr
-    have h1 : Real.log ((2 : ℝ) ^ p * r) ≤ Real.log A :=
-      Real.log_le_log (by positivity) hpr
+    have h1 : Real.log ((2 : ℝ) ^ p * r) ≤ Real.log A := Real.log_le_log (by positivity) hpr
     rw [Real.log_mul (by positivity) hr.ne', Real.log_pow] at h1
     have h2 : Real.log (1 / r) ≤ 1 / r - 1 := Real.log_le_sub_one_of_pos (by positivity)
     rw [Real.log_div (by norm_num) hr.ne', Real.log_one, zero_sub] at h2
     linarith
-  -- Helper: from `s₀ ≤ s`, get `s * Real.log A ≤ A * Real.log A / s₀` and `s ≤ A / s₀`
   have hs_le_div : ∀ s₀ : ℝ, 0 < s₀ → s₀ ≤ s →
       s ≤ (A : ℝ) / s₀ ∧ s * Real.log A ≤ (A : ℝ) * Real.log A / s₀ := by
     intro s₀ hs₀ hss₀
@@ -983,207 +1805,268 @@ theorem suranyi_gt_cutoff {A B k : ℕ}
     rw [hs_sq] at h1
     have hdiv : s ≤ (A : ℝ) / s₀ := (le_div_iff₀ hs₀).mpr h1
     refine ⟨hdiv, ?_⟩
-    calc s * Real.log A ≤ ((A : ℝ) / s₀) * Real.log A :=
-          mul_le_mul_of_nonneg_right hdiv hlogA_nn
+    calc s * Real.log A ≤ ((A : ℝ) / s₀) * Real.log A := mul_le_mul_of_nonneg_right hdiv hlogA_nn
       _ = (A : ℝ) * Real.log A / s₀ := by ring
-  rcases hk_regime with ⟨rfl, hA580⟩ | ⟨rfl, hA580⟩ | ⟨h3, h15, hm, hA55⟩ | ⟨h5, h14, hm, hA112⟩ |
-      ⟨h7, h13, hm, hA165⟩ | ⟨h16, hA100, hk_log⟩
-  · -- k = 2, A > 580000
-    have hw_r : (blockWeight 2 : ℝ) / ((2 : ℕ) : ℝ) = 0.5 := by norm_num [blockWeight]
-    rw [hw_r] at hcomb
-    have hs_ge : 761 ≤ s := by rw [Real.le_sqrt' (by norm_num)]; exact_mod_cast (by omega : 761 ^ 2 ≤ A)
-    have hq_ge : 27 ≤ q := by rw [Real.le_sqrt' (by norm_num)]; linarith only [hs_ge]
-    have ⟨hs_A, hsl_A⟩ := hs_le_div 761 (by norm_num) hs_ge
-    have hq_s : q ≤ s / 27 := (le_div_iff₀ (by norm_num)).mpr (by rw [← hq_sq]; exact mul_le_mul_of_nonneg_left hq_ge hq_nn)
-    have hlog_gt : 13.26 < Real.log A := by
-      have hpr : (2 : ℝ) ^ (19 : ℕ) * (11 / 10 : ℝ) ≤ A := by
-        calc (2 : ℝ) ^ (19 : ℕ) * (11 / 10 : ℝ) ≤ ((576717 : ℕ) : ℝ) := by norm_num
-          _ ≤ A := by exact_mod_cast (by omega : 576717 ≤ A)
-      have h := hlog_pow_mul 19 (11 / 10 : ℝ) (by norm_num) hpr
-      linarith only [h, hlog2_lo]
-    have hA_gt : (580000 : ℝ) < A := by exact_mod_cast hA580
-    have h1 : 0.84 * s * Real.log A ≤ (0.84 / 761) * ((A : ℝ) * Real.log A) := by nlinarith only [hsl_A]
-    have h2 : 0.89 * s ≤ (0.89 / 761) * (A : ℝ) := by nlinarith only [hs_A]
-    have h3 : 6 * (Real.log A) ^ 2 + 4 * Real.log A ≤ 6 * (0.072 * s + 3.8 * q + 51) + 4 * (4 * q / 15 + 7.1) := by
+  have h1_lt : (1 : ℝ) < Real.log A := by
+    have h4A : (2 : ℝ) ^ (2 : ℕ) ≤ A := by exact_mod_cast (by omega : 4 ≤ A)
+    have hle := Real.log_le_log (by positivity) h4A
+    rw [Real.log_pow] at hle
+    push_cast at hle
+    linarith only [hle, hlog2_lo]
+  have hAlogA_nn : 0 ≤ (A : ℝ) * Real.log A - A := by nlinarith only [h1_lt, hA_pos]
+  rcases hk_regime with ⟨rfl, hA45⟩ | ⟨rfl, hA15⟩ | ⟨h3, h15, hm, hA6⟩ | ⟨h5, h14, hm, hA11⟩ |
+      ⟨h7, h13, hm, hA10⟩ | ⟨h16, hA100, hk_log⟩
+  · -- k = 2, A > 45000
+    simp only [ite_true] at habel
+    have hlw : (logWeight 2 : ℝ) = 2 := by norm_num [logWeight]
+    have hsw : (sumW 2 : ℝ) = 2 := by norm_num [sumW]
+    rw [hlw] at h_lhs_main
+    rw [hsw] at h_lhs_main h0817 hps_le
+    have hs_ge : 212 ≤ s := by rw [Real.le_sqrt' (by norm_num)]; exact_mod_cast (by omega : 212 ^ 2 ≤ A)
+    have hq_ge : 14 ≤ q := by rw [Real.le_sqrt' (by norm_num)]; linarith only [hs_ge]
+    have ⟨hs_A, _⟩ := hs_le_div 212 (by norm_num) hs_ge
+    have hq_s : q ≤ s / 14 := (le_div_iff₀ (by norm_num)).mpr (by rw [← hq_sq]; exact mul_le_mul_of_nonneg_left hq_ge hq_nn)
+    have hlog_gt : 10.66 < Real.log A := by
+      have hpr : (2 : ℝ) ^ (15 : ℕ) * (137 / 100 : ℝ) ≤ A := by
+        calc (2 : ℝ) ^ (15 : ℕ) * (137 / 100 : ℝ) ≤ ((44893 : ℕ) : ℝ) := by norm_num
+          _ ≤ A := by exact_mod_cast (by omega : 44893 ≤ A)
+      linarith only [hlog_pow_mul 15 (137 / 100 : ℝ) (by norm_num) hpr, hlog2_lo]
+    have hA_gt : (45000 : ℝ) < A := by exact_mod_cast hA45
+    have h3 : 4.13 * (Real.log A) ^ 2 + 35.82 * Real.log A ≤
+        4.13 * (0.072 * s + 3.8 * q + 51) + 35.82 * (4 * q / 15 + 7.1) := by
       nlinarith only [hlog_sq_le, hlogA_bound]
-    have h5 : q ≤ (A : ℝ) / (27 * 761) := by linarith only [hs_A, hq_s]
-    have hnet : 0.055349 * ((A : ℝ) * Real.log A) ≤ 0.732 * (A : ℝ) + 500 := by
-      linarith only [hcomb, h1, h2, h3, hs_A, h5]
-    have hmul : 0.055349 * 13.26 * (A : ℝ) < 0.055349 * ((A : ℝ) * Real.log A) := by
+    have h5 : q ≤ (A : ℝ) / (14 * 212) := by linarith only [hs_A, hq_s]
+    have hnet : 0.13283 * ((A : ℝ) * Real.log A) ≤ 1.395 * (A : ℝ) + 730 := by
+      linarith only [h_lhs_main, hps_le, habel, h0817, hs_A, h3, h5]
+    have hmul : 0.13283 * 10.66 * (A : ℝ) < 0.13283 * ((A : ℝ) * Real.log A) := by
       nlinarith only [hlog_gt, hA_pos]
     linarith only [hmul, hnet, hA_gt]
-  · -- k = 4, A > 580000
-    have hw_r : (blockWeight 4 : ℝ) / ((4 : ℕ) : ℝ) = 0.5 := by norm_num [blockWeight]
-    rw [hw_r] at hcomb
-    have hs_ge : 761 ≤ s := by rw [Real.le_sqrt' (by norm_num)]; exact_mod_cast (by omega : 761 ^ 2 ≤ A)
-    have hq_ge : 27 ≤ q := by rw [Real.le_sqrt' (by norm_num)]; linarith only [hs_ge]
-    have ⟨hs_A, hsl_A⟩ := hs_le_div 761 (by norm_num) hs_ge
-    have hq_s : q ≤ s / 27 := (le_div_iff₀ (by norm_num)).mpr (by rw [← hq_sq]; exact mul_le_mul_of_nonneg_left hq_ge hq_nn)
-    have hlog_gt : 13.26 < Real.log A := by
-      have hpr : (2 : ℝ) ^ (19 : ℕ) * (11 / 10 : ℝ) ≤ A := by
-        calc (2 : ℝ) ^ (19 : ℕ) * (11 / 10 : ℝ) ≤ ((576717 : ℕ) : ℝ) := by norm_num
-          _ ≤ A := by exact_mod_cast (by omega : 576717 ≤ A)
-      have h := hlog_pow_mul 19 (11 / 10 : ℝ) (by norm_num) hpr
-      linarith only [h, hlog2_lo]
-    have hA_gt : (580000 : ℝ) < A := by exact_mod_cast hA580
-    have h1 : 0.84 * s * Real.log A ≤ (0.84 / 761) * ((A : ℝ) * Real.log A) := by nlinarith only [hsl_A]
-    have h2 : 0.89 * s ≤ (0.89 / 761) * (A : ℝ) := by nlinarith only [hs_A]
-    have h3 : 6 * (Real.log A) ^ 2 + 4 * Real.log A ≤ 6 * (0.072 * s + 3.8 * q + 51) + 4 * (4 * q / 15 + 7.1) := by
+  · -- k = 4, A > 15000
+    simp only [show (4 : ℕ) ≠ 2 by omega, ite_false, ite_true] at habel
+    have hlw : (logWeight 4 : ℝ) = 4 := by norm_num [logWeight]
+    have hsw : (sumW 4 : ℝ) = 2 := by norm_num [sumW]
+    rw [hlw] at h_lhs_main
+    rw [hsw] at h_lhs_main h0817 hps_le
+    have hs_ge : 122 ≤ s := by rw [Real.le_sqrt' (by norm_num)]; exact_mod_cast (by omega : 122 ^ 2 ≤ A)
+    have hq_ge : 11 ≤ q := by rw [Real.le_sqrt' (by norm_num)]; linarith only [hs_ge]
+    have ⟨hs_A, _⟩ := hs_le_div 122 (by norm_num) hs_ge
+    have hq_s : q ≤ s / 11 := (le_div_iff₀ (by norm_num)).mpr (by rw [← hq_sq]; exact mul_le_mul_of_nonneg_left hq_ge hq_nn)
+    have hlog_gt : 9.60 < Real.log A := by
+      have hpr : (2 : ℝ) ^ (14 : ℕ) * (91 / 100 : ℝ) ≤ A := by
+        calc (2 : ℝ) ^ (14 : ℕ) * (91 / 100 : ℝ) ≤ ((14910 : ℕ) : ℝ) := by norm_num
+          _ ≤ A := by exact_mod_cast (by omega : 14910 ≤ A)
+      linarith only [hlog_pow_mul 14 (91 / 100 : ℝ) (by norm_num) hpr, hlog2_lo]
+    have hA_gt : (15000 : ℝ) < A := by exact_mod_cast hA15
+    have h3 : 3.61 * (Real.log A) ^ 2 + 31.32 * Real.log A ≤
+        3.61 * (0.072 * s + 3.8 * q + 51) + 31.32 * (4 * q / 15 + 7.1) := by
       nlinarith only [hlog_sq_le, hlogA_bound]
-    have h5 : q ≤ (A : ℝ) / (27 * 761) := by linarith only [hs_A, hq_s]
-    have hnet : 0.055349 * ((A : ℝ) * Real.log A) ≤ 0.732 * (A : ℝ) + 500 := by
-      linarith only [hcomb, h1, h2, h3, hs_A, h5]
-    have hmul : 0.055349 * 13.26 * (A : ℝ) < 0.055349 * ((A : ℝ) * Real.log A) := by
+    have h5 : q ≤ (A : ℝ) / (11 * 122) := by linarith only [hs_A, hq_s]
+    have hnet : 0.13283 * ((A : ℝ) * Real.log A) ≤ 1.206 * (A : ℝ) + 650 := by
+      linarith only [h_lhs_main, hps_le, habel, h0817, hs_A, h3, h5]
+    have hmul : 0.13283 * 9.60 * (A : ℝ) < 0.13283 * ((A : ℝ) * Real.log A) := by
       nlinarith only [hlog_gt, hA_pos]
     linarith only [hmul, hnet, hA_gt]
-  · -- k % 3 = 0, 3 ≤ k ≤ 15, A > 55000
-    have hw_eq := (blockWeight_eq_mod k).1 hm
-    have hw_r : (blockWeight k : ℝ) / k = 2 / 3 := by
-      have : 3 * (blockWeight k : ℝ) = 2 * k := by exact_mod_cast hw_eq
+  · -- k % 3 = 0, 3 ≤ k ≤ 15, A > 6000
+    simp only [show k ≠ 2 by omega, show k ≠ 4 by omega, show k % 3 ≠ 2 by omega, ite_false] at habel
+    have hlw_eq := (logWeight_eq_mod k).2.1 hm h3
+    have hlw_r : (logWeight k : ℝ) / k = 4 / 3 := by
+      have : 3 * (logWeight k : ℝ) = 4 * k := by exact_mod_cast hlw_eq
       rw [div_eq_iff hk_pos.ne']; linarith only [this]
-    rw [hw_r] at hcomb
+    have hlw_le : (logWeight k : ℝ) ≤ 20 := by
+      have : 3 * logWeight k = 4 * k := hlw_eq
+      exact_mod_cast (by omega : logWeight k ≤ 20)
+    have hsw_eq := (sumW_bounds k).1 hm h3
+    have hsw_le : (sumW k : ℝ) ≤ 10 := by exact_mod_cast (by omega : sumW k ≤ 10)
     have hk_r : (k : ℝ) ≤ 15 := by exact_mod_cast h15
-    have hs_ge : 234 ≤ s := by rw [Real.le_sqrt' (by norm_num)]; exact_mod_cast (by omega : 234 ^ 2 ≤ A)
-    have hq_ge : 15 ≤ q := by rw [Real.le_sqrt' (by norm_num)]; linarith only [hs_ge]
-    have ⟨hs_A, hsl_A⟩ := hs_le_div 234 (by norm_num) hs_ge
-    have hq_s : q ≤ s / 15 := (le_div_iff₀ (by norm_num)).mpr (by rw [← hq_sq]; exact mul_le_mul_of_nonneg_left hq_ge hq_nn)
-    have hlog_gt : 10.89 < Real.log A := by
-      have hpr : (2 : ℝ) ^ (16 : ℕ) * (5 / 6 : ℝ) ≤ A := by
-        calc (2 : ℝ) ^ (16 : ℕ) * (5 / 6 : ℝ) ≤ ((54614 : ℕ) : ℝ) := by norm_num
-          _ ≤ A := by exact_mod_cast (by omega : 54614 ≤ A)
-      have h := hlog_pow_mul 16 (5 / 6 : ℝ) (by norm_num) hpr
-      linarith only [h, hlog2_lo]
-    have hA_gt : (55000 : ℝ) < A := by exact_mod_cast hA55
-    have h1 : 0.84 * s * Real.log A ≤ (0.84 / 234) * ((A : ℝ) * Real.log A) := by nlinarith only [hsl_A]
-    have h2 : 0.89 * s ≤ (0.89 / 234) * (A : ℝ) := by nlinarith only [hs_A]
-    have h3 : 6 * (Real.log A) ^ 2 + 4 * Real.log A ≤ 6 * (0.072 * s + 3.8 * q + 51) + 4 * (4 * q / 15 + 7.1) := by
+    have hsw_k : (sumW k : ℝ) * k ≤ 150 := by nlinarith
+    have hs_ge : 77 ≤ s := by rw [Real.le_sqrt' (by norm_num)]; exact_mod_cast (by omega : 77 ^ 2 ≤ A)
+    have hq_ge : 8 ≤ q := by rw [Real.le_sqrt' (by norm_num)]; linarith only [hs_ge]
+    have ⟨hs_A, _⟩ := hs_le_div 77 (by norm_num) hs_ge
+    have hq_s : q ≤ s / 8 := (le_div_iff₀ (by norm_num)).mpr (by rw [← hq_sq]; exact mul_le_mul_of_nonneg_left hq_ge hq_nn)
+    have hlog_gt : 8.64 < Real.log A := by
+      have hpr : (2 : ℝ) ^ (13 : ℕ) * (73 / 100 : ℝ) ≤ A := by
+        calc (2 : ℝ) ^ (13 : ℕ) * (73 / 100 : ℝ) ≤ ((5981 : ℕ) : ℝ) := by norm_num
+          _ ≤ A := by exact_mod_cast (by omega : 5981 ≤ A)
+      linarith only [hlog_pow_mul 13 (73 / 100 : ℝ) (by norm_num) hpr, hlog2_lo]
+    have hA_gt : (6000 : ℝ) < A := by exact_mod_cast hA6
+    have h_lhs_eq : 0.13283 * ((logWeight k : ℝ) / k) * ((A : ℝ) * Real.log A - A) =
+        (0.13283 * (4 / 3)) * ((A : ℝ) * Real.log A - A) := by rw [hlw_r]
+    have h3' : 3.85 * (Real.log A) ^ 2 + 33.36 * Real.log A ≤
+        3.85 * (0.072 * s + 3.8 * q + 51) + 33.36 * (4 * q / 15 + 7.1) := by
       nlinarith only [hlog_sq_le, hlogA_bound]
-    have h5 : q ≤ (A : ℝ) / (15 * 234) := by linarith only [hs_A, hq_s]
-    have hk_b : 1.11 * (k : ℝ) * k + 18.3 * k ≤ 1.11 * 15 * 15 + 18.3 * 15 := by nlinarith only [hk_r, hk_pos]
-    have hnet : 0.07168 * ((A : ℝ) * Real.log A) ≤ 0.760 * (A : ℝ) + 950 := by
-      linarith only [hcomb, h1, h2, h3, hs_A, h5, hk_b]
-    have hmul : 0.07168 * 10.89 * (A : ℝ) < 0.07168 * ((A : ℝ) * Real.log A) := by
+    have h5 : q ≤ (A : ℝ) / (8 * 77) := by linarith only [hs_A, hq_s]
+    have hnet : 0.17710 * ((A : ℝ) * Real.log A) ≤ 1.345 * (A : ℝ) + 980 := by
+      linarith only [h_lhs_main, h_lhs_eq, hps_le, habel, h0817, hlw_le, hsw_le, hsw_k, hs_A, h3', h5, hAlogA_nn]
+    have hmul : 0.17710 * 8.64 * (A : ℝ) < 0.17710 * ((A : ℝ) * Real.log A) := by
       nlinarith only [hlog_gt, hA_pos]
     linarith only [hmul, hnet, hA_gt]
-  · -- k % 3 = 2, 5 ≤ k ≤ 14, A > 112000
-    have hw_eq := (blockWeight_eq_mod k).2.1 hm
-    have hw_r : (blockWeight k : ℝ) / k ≥ 3 / 5 := by
+  · -- k % 3 = 2, 5 ≤ k ≤ 14, A > 11000
+    simp only [show k ≠ 2 by omega, show k ≠ 4 by omega, hm, ite_false, ite_true] at habel
+    have hlw_eq := (logWeight_eq_mod k).2.2.2 hm h5
+    have hlw_r : (logWeight k : ℝ) / k ≥ 12 / 5 := by
       rw [ge_iff_le, le_div_iff₀ hk_pos]
-      have h_eq : 3 * blockWeight k + 1 = 2 * k := by omega
-      have : 3 * (blockWeight k : ℝ) + 1 = 2 * k := by exact_mod_cast h_eq
+      have h_eq : 3 * logWeight k + 4 = 8 * k := by omega
+      have h_eq_r : 3 * (logWeight k : ℝ) + 4 = 8 * k := by exact_mod_cast h_eq
       have hk5 : (5 : ℝ) ≤ k := by exact_mod_cast h5
-      linarith only [this, hk5]
-    have h_lhs_ge : 0.067743 * ((A : ℝ) * Real.log A - A) ≤
-        0.112906 * ((blockWeight k : ℝ) / k) * ((A : ℝ) * Real.log A - A) := by
-      have hA3 : (3 : ℝ) ≤ A := by exact_mod_cast (by omega : 3 ≤ A)
-      have h1_lt : (1 : ℝ) < Real.log A := (Real.exp_lt_exp.mp (by linarith [Real.exp_one_lt_d9, Real.exp_log (by positivity : (0 : ℝ) < A)]))
-      have hnn : 0 ≤ (A : ℝ) * Real.log A - A := by nlinarith only [h1_lt, hA_pos]
-      nlinarith only [hw_r, hnn]
+      linarith only [h_eq_r, hk5]
+    have h_lhs_ge : 0.31879 * ((A : ℝ) * Real.log A - A) ≤
+        0.13283 * ((logWeight k : ℝ) / k) * ((A : ℝ) * Real.log A - A) := by
+      nlinarith only [hlw_r, hAlogA_nn]
+    have hlw_le : (logWeight k : ℝ) ≤ 36 := by
+      have : 3 * logWeight k = 8 * k - 4 := hlw_eq
+      exact_mod_cast (by omega : logWeight k ≤ 36)
+    have hsw_eq := (sumW_bounds k).2.2 hm h5
+    have hsw_le : (sumW k : ℝ) ≤ 20 := by exact_mod_cast (by omega : sumW k ≤ 20)
     have hk_r : (k : ℝ) ≤ 14 := by exact_mod_cast h14
-    have hs_ge : 334 ≤ s := by rw [Real.le_sqrt' (by norm_num)]; exact_mod_cast (by omega : 334 ^ 2 ≤ A)
-    have hq_ge : 18 ≤ q := by rw [Real.le_sqrt' (by norm_num)]; linarith only [hs_ge]
-    have ⟨hs_A, hsl_A⟩ := hs_le_div 334 (by norm_num) hs_ge
-    have hq_s : q ≤ s / 18 := (le_div_iff₀ (by norm_num)).mpr (by rw [← hq_sq]; exact mul_le_mul_of_nonneg_left hq_ge hq_nn)
-    have hlog_gt : 11.60 < Real.log A := by
-      have hpr : (2 : ℝ) ^ (17 : ℕ) * (85 / 100 : ℝ) ≤ A := by
-        calc (2 : ℝ) ^ (17 : ℕ) * (85 / 100 : ℝ) ≤ ((111412 : ℕ) : ℝ) := by norm_num
-          _ ≤ A := by exact_mod_cast (by omega : 111412 ≤ A)
-      have h := hlog_pow_mul 17 (85 / 100 : ℝ) (by norm_num) hpr
-      linarith only [h, hlog2_lo]
-    have hA_gt : (112000 : ℝ) < A := by exact_mod_cast hA112
-    have h1 : 0.84 * s * Real.log A ≤ (0.84 / 334) * ((A : ℝ) * Real.log A) := by nlinarith only [hsl_A]
-    have h2 : 0.89 * s ≤ (0.89 / 334) * (A : ℝ) := by nlinarith only [hs_A]
-    have h3 : 6 * (Real.log A) ^ 2 + 4 * Real.log A ≤ 6 * (0.072 * s + 3.8 * q + 51) + 4 * (4 * q / 15 + 7.1) := by
+    have hsw_k : (sumW k : ℝ) * k ≤ 280 := by nlinarith
+    have hs_ge : 104 ≤ s := by rw [Real.le_sqrt' (by norm_num)]; exact_mod_cast (by omega : 104 ^ 2 ≤ A)
+    have hq_ge : 10 ≤ q := by rw [Real.le_sqrt' (by norm_num)]; linarith only [hs_ge]
+    have ⟨hs_A, _⟩ := hs_le_div 104 (by norm_num) hs_ge
+    have hq_s : q ≤ s / 10 := (le_div_iff₀ (by norm_num)).mpr (by rw [← hq_sq]; exact mul_le_mul_of_nonneg_left hq_ge hq_nn)
+    have hlog_gt : 9.26 < Real.log A := by
+      have hpr : (2 : ℝ) ^ (13 : ℕ) * (134 / 100 : ℝ) ≤ A := by
+        calc (2 : ℝ) ^ (13 : ℕ) * (134 / 100 : ℝ) ≤ ((10978 : ℕ) : ℝ) := by norm_num
+          _ ≤ A := by exact_mod_cast (by omega : 10978 ≤ A)
+      linarith only [hlog_pow_mul 13 (134 / 100 : ℝ) (by norm_num) hpr, hlog2_lo]
+    have hA_gt : (11000 : ℝ) < A := by exact_mod_cast hA11
+    have h3' : 7.97 * (Real.log A) ^ 2 + 69.18 * Real.log A ≤
+        7.97 * (0.072 * s + 3.8 * q + 51) + 69.18 * (4 * q / 15 + 7.1) := by
       nlinarith only [hlog_sq_le, hlogA_bound]
-    have h5 : q ≤ (A : ℝ) / (18 * 334) := by linarith only [hs_A, hq_s]
-    have hk_b : 1.11 * (k : ℝ) * k + 18.3 * k ≤ 1.11 * 14 * 14 + 18.3 * 14 := by nlinarith only [hk_r, hk_pos]
-    have hnet : 0.06522 * ((A : ℝ) * Real.log A) ≤ 0.748 * (A : ℝ) + 900 := by
-      linarith only [hcomb, h_lhs_ge, h1, h2, h3, hs_A, h5, hk_b]
-    nlinarith only [hnet, hlog_gt, hA_gt]
-  · -- k % 3 = 1, 7 ≤ k ≤ 13, A > 165000
-    have hw_eq := (blockWeight_eq_mod k).2.2 hm (by omega)
-    have hw_r : (blockWeight k : ℝ) / k ≥ 4 / 7 := by
+    have h5' : q ≤ (A : ℝ) / (10 * 104) := by linarith only [hs_A, hq_s]
+    have hnet : 0.31879 * ((A : ℝ) * Real.log A) ≤ 2.755 * (A : ℝ) + 1985 := by
+      linarith only [h_lhs_main, h_lhs_ge, hps_le, habel, h0817, hlw_le, hsw_le, hsw_k, hs_A, h3', h5']
+    have hmul : 0.31879 * 9.26 * (A : ℝ) < 0.31879 * ((A : ℝ) * Real.log A) := by
+      nlinarith only [hlog_gt, hA_pos]
+    linarith only [hmul, hnet, hA_gt]
+  · -- k % 3 = 1, 7 ≤ k ≤ 13, A > 10000
+    simp only [show k ≠ 2 by omega, show k ≠ 4 by omega, show k % 3 ≠ 2 by omega, ite_false] at habel
+    have hlw_eq := (logWeight_eq_mod k).2.2.1 hm (by omega)
+    have hlw_r : (logWeight k : ℝ) / k ≥ 8 / 7 := by
       rw [ge_iff_le, le_div_iff₀ hk_pos]
-      have h_eq : 3 * blockWeight k + 2 = 2 * k := by omega
-      have : 3 * (blockWeight k : ℝ) + 2 = 2 * k := by exact_mod_cast h_eq
+      have h_eq : 3 * logWeight k + 4 = 4 * k := by omega
+      have : 3 * (logWeight k : ℝ) + 4 = 4 * k := by exact_mod_cast h_eq
       have hk7 : (7 : ℝ) ≤ k := by exact_mod_cast h7
       linarith only [this, hk7]
-    have h_lhs_ge : 0.064517 * ((A : ℝ) * Real.log A - A) ≤
-        0.112906 * ((blockWeight k : ℝ) / k) * ((A : ℝ) * Real.log A - A) := by
-      have hA3 : (3 : ℝ) ≤ A := by exact_mod_cast (by omega : 3 ≤ A)
-      have h1_lt : (1 : ℝ) < Real.log A := (Real.exp_lt_exp.mp (by linarith [Real.exp_one_lt_d9, Real.exp_log (by positivity : (0 : ℝ) < A)]))
-      have hnn : 0 ≤ (A : ℝ) * Real.log A - A := by nlinarith only [h1_lt, hA_pos]
-      nlinarith only [hw_r, hnn]
+    have h_lhs_ge : 0.15180 * ((A : ℝ) * Real.log A - A) ≤
+        0.13283 * ((logWeight k : ℝ) / k) * ((A : ℝ) * Real.log A - A) := by
+      nlinarith only [hlw_r, hAlogA_nn]
+    have hlw_le : (logWeight k : ℝ) ≤ 16 := by
+      have : 3 * logWeight k = 4 * k - 4 := hlw_eq
+      exact_mod_cast (by omega : logWeight k ≤ 16)
+    have hsw_eq := (sumW_bounds k).2.1 hm (by omega)
+    have hsw_le : (sumW k : ℝ) ≤ 8 := by exact_mod_cast (by omega : sumW k ≤ 8)
     have hk_r : (k : ℝ) ≤ 13 := by exact_mod_cast h13
-    have hs_ge : 406 ≤ s := by rw [Real.le_sqrt' (by norm_num)]; exact_mod_cast (by omega : 406 ^ 2 ≤ A)
-    have hq_ge : 20 ≤ q := by rw [Real.le_sqrt' (by norm_num)]; linarith only [hs_ge]
-    have ⟨hs_A, hsl_A⟩ := hs_le_div 406 (by norm_num) hs_ge
-    have hq_s : q ≤ s / 20 := (le_div_iff₀ (by norm_num)).mpr (by rw [← hq_sq]; exact mul_le_mul_of_nonneg_left hq_ge hq_nn)
-    have hlog_gt : 11.98 < Real.log A := by
-      have hpr : (2 : ℝ) ^ (17 : ℕ) * (5 / 4 : ℝ) ≤ A := by
-        calc (2 : ℝ) ^ (17 : ℕ) * (5 / 4 : ℝ) ≤ ((163840 : ℕ) : ℝ) := by norm_num
-          _ ≤ A := by exact_mod_cast (by omega : 163840 ≤ A)
-      have h := hlog_pow_mul 17 (5 / 4 : ℝ) (by norm_num) hpr
-      linarith only [h, hlog2_lo]
-    have hA_gt : (165000 : ℝ) < A := by exact_mod_cast hA165
-    have h1 : 0.84 * s * Real.log A ≤ (0.84 / 406) * ((A : ℝ) * Real.log A) := by nlinarith only [hsl_A]
-    have h2 : 0.89 * s ≤ (0.89 / 406) * (A : ℝ) := by nlinarith only [hs_A]
-    have h3 : 6 * (Real.log A) ^ 2 + 4 * Real.log A ≤ 6 * (0.072 * s + 3.8 * q + 51) + 4 * (4 * q / 15 + 7.1) := by
+    have hsw_k : (sumW k : ℝ) * k ≤ 104 := by nlinarith
+    have hs_ge : 100 ≤ s := by rw [Real.le_sqrt' (by norm_num)]; exact_mod_cast (by omega : 100 ^ 2 ≤ A)
+    have hq_ge : 10 ≤ q := by rw [Real.le_sqrt' (by norm_num)]; linarith only [hs_ge]
+    have ⟨hs_A, _⟩ := hs_le_div 100 (by norm_num) hs_ge
+    have hq_s : q ≤ s / 10 := (le_div_iff₀ (by norm_num)).mpr (by rw [← hq_sq]; exact mul_le_mul_of_nonneg_left hq_ge hq_nn)
+    have hlog_gt : 9.19 < Real.log A := by
+      have hpr : (2 : ℝ) ^ (13 : ℕ) * (122 / 100 : ℝ) ≤ A := by
+        calc (2 : ℝ) ^ (13 : ℕ) * (122 / 100 : ℝ) ≤ ((9995 : ℕ) : ℝ) := by norm_num
+          _ ≤ A := by exact_mod_cast (by omega : 9995 ≤ A)
+      linarith only [hlog_pow_mul 13 (122 / 100 : ℝ) (by norm_num) hpr, hlog2_lo]
+    have hA_gt : (10000 : ℝ) < A := by exact_mod_cast hA10
+    have h3' : 3.85 * (Real.log A) ^ 2 + 33.36 * Real.log A ≤
+        3.85 * (0.072 * s + 3.8 * q + 51) + 33.36 * (4 * q / 15 + 7.1) := by
       nlinarith only [hlog_sq_le, hlogA_bound]
-    have h5 : q ≤ (A : ℝ) / (20 * 406) := by linarith only [hs_A, hq_s]
-    have hk_b : 1.11 * (k : ℝ) * k + 18.3 * k ≤ 1.11 * 13 * 13 + 18.3 * 13 := by nlinarith only [hk_r, hk_pos]
-    have hnet : 0.06244 * ((A : ℝ) * Real.log A) ≤ 0.743 * (A : ℝ) + 830 := by
-      linarith only [hcomb, h_lhs_ge, h1, h2, h3, hs_A, h5, hk_b]
-    nlinarith only [hnet, hlog_gt, hA_gt]
+    have h5' : q ≤ (A : ℝ) / (10 * 100) := by linarith only [hs_A, hq_s]
+    have hnet : 0.15180 * ((A : ℝ) * Real.log A) ≤ 1.293 * (A : ℝ) + 895 := by
+      linarith only [h_lhs_main, h_lhs_ge, hps_le, habel, h0817, hlw_le, hsw_le, hsw_k, hs_A, h3', h5']
+    have hmul : 0.15180 * 9.19 * (A : ℝ) < 0.15180 * ((A : ℝ) * Real.log A) := by
+      nlinarith only [hlog_gt, hA_pos]
+    linarith only [hmul, hnet, hA_gt]
   · -- k ≥ 16, A > 100000, k < 1.004 * log A / log 2
-    have hw_r : (blockWeight k : ℝ) / k ≥ 5 / 8 := by
-      rw [ge_iff_le, le_div_iff₀ hk_pos]
-      have hk16 : (16 : ℝ) ≤ k := by exact_mod_cast h16
-      have hm' : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-      rcases hm' with hm | hm | hm
-      · have : 3 * (blockWeight k : ℝ) = 2 * k := by exact_mod_cast (blockWeight_eq_mod k).1 hm
-        linarith only [this, hk16]
-      · have h_eq : 3 * blockWeight k + 2 = 2 * k := by
-          have := (blockWeight_eq_mod k).2.2 hm (by omega); omega
-        have : 3 * (blockWeight k : ℝ) + 2 = 2 * k := by exact_mod_cast h_eq
-        linarith only [this, hk16]
-      · have h_eq : 3 * blockWeight k + 1 = 2 * k := by
-          have := (blockWeight_eq_mod k).2.1 hm; omega
-        have : 3 * (blockWeight k : ℝ) + 1 = 2 * k := by exact_mod_cast h_eq
-        linarith only [this, hk16]
-    have h_lhs_ge : 0.070566 * ((A : ℝ) * Real.log A - A) ≤
-        0.112906 * ((blockWeight k : ℝ) / k) * ((A : ℝ) * Real.log A - A) := by
-      have hA3 : (3 : ℝ) ≤ A := by exact_mod_cast (by omega : 3 ≤ A)
-      have h1_lt : (1 : ℝ) < Real.log A := (Real.exp_lt_exp.mp (by linarith [Real.exp_one_lt_d9, Real.exp_log (by positivity : (0 : ℝ) < A)]))
-      have hnn : 0 ≤ (A : ℝ) * Real.log A - A := by nlinarith only [h1_lt, hA_pos]
-      nlinarith only [hw_r, hnn]
     have hk_le_145 : (k : ℝ) ≤ 1.45 * Real.log A := by
       have h1004 : 1.004 / Real.log 2 ≤ 1.45 := by rw [div_le_iff₀ (by linarith only [hlog2_lo])]; linarith only [hlog2_lo]
       calc (k : ℝ) ≤ 1.004 * (Real.log A / Real.log 2) := hk_log.le
         _ = (1.004 / Real.log 2) * Real.log A := by ring
         _ ≤ 1.45 * Real.log A := mul_le_mul_of_nonneg_right h1004 hlogA_nn
-    have hk_sq_le : 1.11 * (k : ℝ) * k + 18.3 * k ≤ 2.4 * (Real.log A) ^ 2 + 27 * Real.log A := by
-      nlinarith only [hk_le_145, hk_pos, hlogA_nn]
     have hs_ge : 316 ≤ s := by rw [Real.le_sqrt' (by norm_num)]; exact_mod_cast (by omega : 316 ^ 2 ≤ A)
     have hq_ge : 17 ≤ q := by rw [Real.le_sqrt' (by norm_num)]; linarith only [hs_ge]
-    have ⟨hs_A, hsl_A⟩ := hs_le_div 316 (by norm_num) hs_ge
+    have ⟨hs_A, _⟩ := hs_le_div 316 (by norm_num) hs_ge
     have hq_s : q ≤ s / 17 := (le_div_iff₀ (by norm_num)).mpr (by rw [← hq_sq]; exact mul_le_mul_of_nonneg_left hq_ge hq_nn)
     have hlog_gt : 11.42 < Real.log A := by
       have hpr : (2 : ℝ) ^ (16 : ℕ) * (3 / 2 : ℝ) ≤ A := by
         calc (2 : ℝ) ^ (16 : ℕ) * (3 / 2 : ℝ) ≤ ((98304 : ℕ) : ℝ) := by norm_num
           _ ≤ A := by exact_mod_cast (by omega : 98304 ≤ A)
-      have h := hlog_pow_mul 16 (3 / 2 : ℝ) (by norm_num) hpr
-      linarith only [h, hlog2_lo]
+      linarith only [hlog_pow_mul 16 (3 / 2 : ℝ) (by norm_num) hpr, hlog2_lo]
     have hA_gt : (100000 : ℝ) < A := by exact_mod_cast hA100
-    have h1 : 0.84 * s * Real.log A ≤ (0.84 / 316) * ((A : ℝ) * Real.log A) := by nlinarith only [hsl_A]
-    have h2 : 0.89 * s ≤ (0.89 / 316) * (A : ℝ) := by nlinarith only [hs_A]
-    have h3 : 8.4 * (Real.log A) ^ 2 + 31 * Real.log A ≤ 8.4 * (0.072 * s + 3.8 * q + 51) + 31 * (4 * q / 15 + 7.1) := by
-      linarith only [hlog_sq_le, hlogA_bound]
-    have h5 : q ≤ (A : ℝ) / (17 * 316) := by linarith only [hs_A, hq_s]
-    have hnet : 0.06790 * ((A : ℝ) * Real.log A) ≤ 0.756 * (A : ℝ) + 1250 := by
-      linarith only [hcomb, h_lhs_ge, hk_sq_le, h1, h2, h3, hs_A, h5]
-    have hmul : 0.06790 * 11.42 * (A : ℝ) < 0.06790 * ((A : ℝ) * Real.log A) := by
-      nlinarith only [hlog_gt, hA_pos]
-    linarith only [hmul, hnet, hA_gt]
+    have h5' : q ≤ (A : ℝ) / (17 * 316) := by linarith only [hs_A, hq_s]
+    have hk_r16 : (16 : ℝ) ≤ k := by exact_mod_cast h16
+    have hmod_cases : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
+    rcases hmod_cases with hm | hm | hm
+    · rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)] at habel
+      have hlw_eq := (logWeight_eq_mod k).2.1 hm (by omega)
+      have hlw_r : (logWeight k : ℝ) / k ≥ 5 / 4 := by
+        rw [ge_iff_le, le_div_iff₀ hk_pos]
+        have : 3 * (logWeight k : ℝ) = 4 * k := by exact_mod_cast hlw_eq
+        linarith only [this, hk_r16]
+      have h_lhs_ge : 0.16603 * ((A : ℝ) * Real.log A - A) ≤
+          0.13283 * ((logWeight k : ℝ) / k) * ((A : ℝ) * Real.log A - A) := by nlinarith only [hlw_r, hAlogA_nn]
+      have hlw_le : (logWeight k : ℝ) ≤ 1.94 * Real.log A := by
+        have : 3 * (logWeight k : ℝ) = 4 * k := by exact_mod_cast hlw_eq
+        linarith only [this, hk_le_145]
+      have hsw_le : (sumW k : ℝ) ≤ 0.97 * Real.log A := by
+        have := (sumW_bounds k).1 hm (by omega)
+        have h_sw_r : 3 * (sumW k : ℝ) ≤ 2 * k := by exact_mod_cast (by omega : 3 * sumW k ≤ 2 * k)
+        linarith only [h_sw_r, hk_le_145]
+      have hsw_k : (sumW k : ℝ) * k ≤ 1.41 * (Real.log A) ^ 2 := by nlinarith only [hsw_le, hk_le_145, hlogA_nn, hk_pos]
+      have h3' : 5.45 * (Real.log A) ^ 2 + 49.2 * Real.log A ≤
+          5.45 * (0.072 * s + 3.8 * q + 51) + 49.2 * (4 * q / 15 + 7.1) := by
+        nlinarith only [hlog_sq_le, hlogA_bound]
+      have hnet : 0.16603 * ((A : ℝ) * Real.log A) ≤ 1.275 * (A : ℝ) + 950 := by
+        linarith only [h_lhs_main, h_lhs_ge, hps_le, habel, h0817, hlw_le, hsw_le, hsw_k, hs_A, h3', h5']
+      have hmul : 0.16603 * 11.42 * (A : ℝ) < 0.16603 * ((A : ℝ) * Real.log A) := by nlinarith only [hlog_gt, hA_pos]
+      linarith only [hmul, hnet, hA_gt]
+    · rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)] at habel
+      have hlw_eq := (logWeight_eq_mod k).2.2.1 hm (by omega)
+      have hlw_r : (logWeight k : ℝ) / k ≥ 5 / 4 := by
+        rw [ge_iff_le, le_div_iff₀ hk_pos]
+        have h_eq : 3 * logWeight k + 4 = 4 * k := by omega
+        have : 3 * (logWeight k : ℝ) + 4 = 4 * k := by exact_mod_cast h_eq
+        linarith only [this, hk_r16]
+      have h_lhs_ge : 0.16603 * ((A : ℝ) * Real.log A - A) ≤
+          0.13283 * ((logWeight k : ℝ) / k) * ((A : ℝ) * Real.log A - A) := by nlinarith only [hlw_r, hAlogA_nn]
+      have hlw_le : (logWeight k : ℝ) ≤ 1.94 * Real.log A := by
+        have : 3 * (logWeight k : ℝ) ≤ 4 * k := by exact_mod_cast (by omega : 3 * logWeight k ≤ 4 * k)
+        linarith only [this, hk_le_145]
+      have hsw_le : (sumW k : ℝ) ≤ 0.97 * Real.log A := by
+        have := (sumW_bounds k).2.1 hm (by omega)
+        have h_sw_r : 3 * (sumW k : ℝ) ≤ 2 * k := by exact_mod_cast (by omega : 3 * sumW k ≤ 2 * k)
+        linarith only [h_sw_r, hk_le_145]
+      have hsw_k : (sumW k : ℝ) * k ≤ 1.41 * (Real.log A) ^ 2 := by nlinarith only [hsw_le, hk_le_145, hlogA_nn, hk_pos]
+      have h3' : 5.45 * (Real.log A) ^ 2 + 49.2 * Real.log A ≤
+          5.45 * (0.072 * s + 3.8 * q + 51) + 49.2 * (4 * q / 15 + 7.1) := by
+        nlinarith only [hlog_sq_le, hlogA_bound]
+      have hnet : 0.16603 * ((A : ℝ) * Real.log A) ≤ 1.275 * (A : ℝ) + 950 := by
+        linarith only [h_lhs_main, h_lhs_ge, hps_le, habel, h0817, hlw_le, hsw_le, hsw_k, hs_A, h3', h5']
+      have hmul : 0.16603 * 11.42 * (A : ℝ) < 0.16603 * ((A : ℝ) * Real.log A) := by nlinarith only [hlog_gt, hA_pos]
+      linarith only [hmul, hnet, hA_gt]
+    · rw [if_neg (by omega), if_neg (by omega), if_pos hm] at habel
+      have hlw_eq := (logWeight_eq_mod k).2.2.2 hm (by omega)
+      have hlw_r : (logWeight k : ℝ) / k ≥ 5 / 2 := by
+        rw [ge_iff_le, le_div_iff₀ hk_pos]
+        have h_eq : 3 * logWeight k + 4 = 8 * k := by omega
+        have : 3 * (logWeight k : ℝ) + 4 = 8 * k := by exact_mod_cast h_eq
+        linarith only [this, hk_r16]
+      have h_lhs_ge : 0.33207 * ((A : ℝ) * Real.log A - A) ≤
+          0.13283 * ((logWeight k : ℝ) / k) * ((A : ℝ) * Real.log A - A) := by nlinarith only [hlw_r, hAlogA_nn]
+      have hlw_le : (logWeight k : ℝ) ≤ 3.87 * Real.log A := by
+        have : 3 * (logWeight k : ℝ) ≤ 8 * k := by exact_mod_cast (by omega : 3 * logWeight k ≤ 8 * k)
+        linarith only [this, hk_le_145]
+      have hsw_le : (sumW k : ℝ) ≤ 1.94 * Real.log A + 2 := by
+        have := (sumW_bounds k).2.2 hm (by omega)
+        have h_sw_r : 3 * (sumW k : ℝ) ≤ 4 * k + 4 := by exact_mod_cast (by omega : 3 * sumW k ≤ 4 * k + 4)
+        linarith only [h_sw_r, hk_le_145]
+      have hsw_k : (sumW k : ℝ) * k ≤ 2.82 * (Real.log A) ^ 2 + 2.9 * Real.log A := by
+        nlinarith only [hsw_le, hk_le_145, hlogA_nn, hk_pos]
+      have h3' : 11.2 * (Real.log A) ^ 2 + 105 * Real.log A ≤
+          11.2 * (0.072 * s + 3.8 * q + 51) + 105 * (4 * q / 15 + 7.1) := by
+        nlinarith only [hlog_sq_le, hlogA_bound]
+      have hnet : 0.33207 * ((A : ℝ) * Real.log A) ≤ 2.700 * (A : ℝ) + 1900 := by
+        linarith only [h_lhs_main, h_lhs_ge, hps_le, habel, h0817, hlw_le, hsw_le, hsw_k, hs_A, h3', h5']
+      have hmul : 0.33207 * 11.42 * (A : ℝ) < 0.33207 * ((A : ℝ) * Real.log A) := by nlinarith only [hlog_gt, hA_pos]
+      linarith only [hmul, hnet, hA_gt]
 
 end SuranyiAsymptotic

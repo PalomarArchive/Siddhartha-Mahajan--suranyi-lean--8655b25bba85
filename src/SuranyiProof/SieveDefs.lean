@@ -37,15 +37,50 @@ def eulerPassState (c M : Nat) (ps : List Nat) : Nat → Nat → Nat → List Na
     let acc' := if checkPrimesTR c fac' ps then a :: acc else acc
     eulerPassState c M ps steps (a + 1) fac' acc'
 
+inductive Word32Tree where
+  | empty
+  | leaf (w : Nat)
+  | node (c0 c1 c2 c3 c4 c5 c6 c7 : Word32Tree)
+
+def Word32Tree.getWord : Nat → Word32Tree → Nat → Nat
+  | _, .empty, _ => 0
+  | 0, .leaf w, _ => w
+  | d + 1, .node c0 c1 c2 c3 c4 c5 c6 c7, i =>
+    let q := i / 8
+    match i % 8 with
+    | 0 => c0.getWord d q
+    | 1 => c1.getWord d q
+    | 2 => c2.getWord d q
+    | 3 => c3.getWord d q
+    | 4 => c4.getWord d q
+    | 5 => c5.getWord d q
+    | 6 => c6.getWord d q
+    | _ => c7.getWord d q
+  | _, _, _ => 0
+
+def pow2_32 : Nat → Nat
+  | 0 => 1 | 1 => 2 | 2 => 4 | 3 => 8
+  | 4 => 16 | 5 => 32 | 6 => 64 | 7 => 128
+  | 8 => 256 | 9 => 512 | 10 => 1024 | 11 => 2048
+  | 12 => 4096 | 13 => 8192 | 14 => 16384 | 15 => 32768
+  | 16 => 65536 | 17 => 131072 | 18 => 262144 | 19 => 524288
+  | 20 => 1048576 | 21 => 2097152 | 22 => 4194304 | 23 => 8388608
+  | 24 => 16777216 | 25 => 33554432 | 26 => 67108864 | 27 => 134217728
+  | 28 => 268435456 | 29 => 536870912 | 30 => 1073741824 | 31 => 2147483648
+  | _ => 1
+
+def Word32Tree.getBit (t : Word32Tree) (r : Nat) : Bool :=
+  ((t.getWord 3 (r / 32) / pow2_32 (r % 32)) % 2) == 1
+
 def prodMod (B k p : Nat) : Nat :=
   match k with
   | 0 => 1 % p
   | k' + 1 => (prodMod B k' p * ((B + 1 + k') % p)) % p
 
-def allCover (m k p : Nat) : Nat → Nat → Bool
+def allCover (t : Word32Tree) (k p : Nat) : Nat → Nat → Bool
   | 0, _ => true
   | n + 1, b =>
-    if m.testBit (prodMod b k p) then allCover m k p n (b + 1) else false
+    if t.getBit (prodMod b k p) then allCover t k p n (b + 1) else false
 
 def popcount7 (n : Nat) : Nat :=
   (n % 2) + ((n / 2) % 2) + ((n / 4) % 2) + ((n / 8) % 2) +
@@ -87,25 +122,53 @@ def smallALCheckRange (a_lo count maxL : Nat) (checkB : Bool) : Bool :=
               if B < A then true
               else fact != prodConsecTR B k 1
 
-def checkLeafList (fac : Nat) : List (Nat × Nat) → Bool
-  | [] => true
-  | (p, m) :: ps => if m.testBit (fac % p) then checkLeafList fac ps else false
+def filterSortedTR (c M : Nat) (ps : List Nat) :
+    Nat → Nat → Nat → List Nat → List Nat → List Nat
+  | 0, _, _, _, acc => acc.reverse
+  | _, _, _, [], acc => acc.reverse
+  | steps + 1, a, fac, t :: ts, acc =>
+    let fac' := (fac * a) % M
+    if a == t then
+      let acc' := if checkPrimesTR c fac' ps then a :: acc else acc
+      filterSortedTR c M ps steps (a + 1) fac' ts acc'
+    else
+      filterSortedTR c M ps steps (a + 1) fac' (t :: ts) acc
 
-def filterLeafPassMulti (M : Nat) (ps : List (Nat × Nat)) :
+def stagedEuler (c : Nat) : List (Nat × List Nat) → Nat → List Nat
+  | [], _ => []
+  | (M, ps) :: rest, steps =>
+    let s1 := eulerPassTR c M ps steps 2 1 []
+    rest.foldl (fun targets (Mi, psi) => filterSortedTR c Mi psi steps 2 1 targets []) s1
+
+def checkTreeList (fac : Nat) : List (Nat × Word32Tree) → Bool
+  | [] => true
+  | (p, t) :: ps => if t.getBit (fac % p) then checkTreeList fac ps else false
+
+def filterTreePassMulti (M : Nat) (ps : List (Nat × Word32Tree)) :
     Nat → Nat → Nat → List Nat → List Nat
   | 0, _, _, acc => acc.reverse
   | steps + 1, a, fac, acc =>
     let fac' := (fac * a) % M
-    let acc' := if checkLeafList fac' ps then a :: acc else acc
-    filterLeafPassMulti M ps steps (a + 1) fac' acc'
+    let acc' := if checkTreeList fac' ps then a :: acc else acc
+    filterTreePassMulti M ps steps (a + 1) fac' acc'
 
-def filterLeafPassMultiState (M : Nat) (ps : List (Nat × Nat)) :
-    Nat → Nat → Nat → List Nat → List Nat × Nat
-  | 0, _, fac, acc => (acc.reverse, fac)
-  | steps + 1, a, fac, acc =>
+def filterTreeSortedMulti (M : Nat) (ps : List (Nat × Word32Tree)) :
+    Nat → Nat → Nat → List Nat → List Nat → List Nat
+  | 0, _, _, _, acc => acc.reverse
+  | _, _, _, [], acc => acc.reverse
+  | steps + 1, a, fac, t :: ts, acc =>
     let fac' := (fac * a) % M
-    let acc' := if checkLeafList fac' ps then a :: acc else acc
-    filterLeafPassMultiState M ps steps (a + 1) fac' acc'
+    if a == t then
+      let acc' := if checkTreeList fac' ps then a :: acc else acc
+      filterTreeSortedMulti M ps steps (a + 1) fac' ts acc'
+    else
+      filterTreeSortedMulti M ps steps (a + 1) fac' (t :: ts) acc
+
+def stagedTreeSieve : List (Nat × List (Nat × Word32Tree)) → Nat → List Nat
+  | [], _ => []
+  | (M, ps) :: rest, steps =>
+    let s1 := filterTreePassMulti M ps steps 2 1 []
+    rest.foldl (fun targets (Mi, psi) => filterTreeSortedMulti Mi psi steps 2 1 targets []) s1
 
 def prodMid (k b p : Nat) : Nat :=
   match k with
@@ -154,16 +217,16 @@ def prodMid (k b p : Nat) : Nat :=
     (((((((((((((x * (s + p - 1)) % p) * (s + p - 4)) % p) * (s + p - 9)) % p) * (s + p - 16)) % p) * (s + p - 25)) % p) * (s + p - 36)) % p) * (s + p - 49)) % p
   | _ => prodMod b k p
 
-def allCoverEven (m k p : Nat) : Nat → Nat → Bool
+def allCoverEven (t : Word32Tree) (k p : Nat) : Nat → Nat → Bool
   | 0, _ => true
   | n + 1, b =>
-    if m.testBit (prodMid k b p) then allCoverEven m k p n (b + 1) else false
+    if t.getBit (prodMid k b p) then allCoverEven t k p n (b + 1) else false
 
-def allCoverOdd (m k p : Nat) : Nat → Nat → Bool
+def allCoverOdd (t : Word32Tree) (k p : Nat) : Nat → Nat → Bool
   | 0, _ => true
   | n + 1, b =>
     let r := prodMid k b p
-    if m.testBit r && m.testBit ((p - r) % p) then allCoverOdd m k p n (b + 1) else false
+    if t.getBit r && t.getBit ((p - r) % p) then allCoverOdd t k p n (b + 1) else false
 
 theorem smallALCheck_lo_ok : smallALCheckRange 2 30 7 true = true := by decide +kernel
 theorem smallALCheck_mid_ok : smallALCheckRange 32 48 13 false = true := by decide +kernel

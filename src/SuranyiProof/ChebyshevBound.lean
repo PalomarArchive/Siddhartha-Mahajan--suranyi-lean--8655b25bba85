@@ -1,6 +1,9 @@
 /-
-  Elementary, sorry-free Chebyshev bound `θ(x) ≤ ψ(x) ≤ 1.1056 * x + 35 * log x + 35`
-  using `[1, 2, 3, 5, 30]` and `ArithmeticFunction.vonMangoldt_sum`.
+  Elementary explicit Chebyshev bounds, from the weights `[1, 2, 3, 5, 30]` and
+  `ArithmeticFunction.vonMangoldt_sum`:
+  `θ(x) ≤ ψ(x) ≤ 1.1056 x + 2 (log x)² + 10 log x + 35` (`theta_le_chebyshev`) and
+  `θ(x) ≥ 0.9212 x - 1.1056 √x - 2.2112 x^(1/3) - 0.81 (log x)² - 14.4 log x - 115`
+  (`theta_ge_chebyshev`), for `x ≥ 2`.
 -/
 
 
@@ -262,7 +265,7 @@ private lemma T_div_hi (n : ℕ) (hn : 1 ≤ n) :
     linarith
 
 lemma psi_le_chebyshev : ∀ (n : ℕ), 1 ≤ n →
-    ψ n ≤ 1.1056 * (n : ℝ) + 6 * (Real.log n) ^ 2 + 35 := by
+    ψ n ≤ 1.1056 * (n : ℝ) + 2 * (Real.log n) ^ 2 + 10 * Real.log n + 35 := by
   intro n
   induction n using Nat.strong_induction_on with
   | h N ih_all =>
@@ -276,6 +279,7 @@ lemma psi_le_chebyshev : ∀ (n : ℕ), 1 ≤ n →
               exact_mod_cast (by decide : Nat.primeCounting 5 ≤ 5)
       have hlog5 : Real.log 5 ≤ 2 := by beal_num
       have hsq_nn : 0 ≤ (Real.log (N : ℝ)) ^ 2 := sq_nonneg _
+      have hlog_nn : 0 ≤ Real.log (N : ℝ) := Real.log_nonneg (by exact_mod_cast hN1)
       have hn_nn : (0 : ℝ) ≤ (N : ℝ) := by positivity
       linarith
     · push Not at hN5
@@ -315,18 +319,20 @@ lemma psi_le_chebyshev : ∀ (n : ℕ), 1 ≤ n →
       have hsq_le : (Real.log ((N / 6 : ℕ) : ℝ)) ^ 2 ≤ (Real.log N - Real.log 6) ^ 2 := by
         rw [← hlog_sub 6 (by norm_num)]
         exact pow_le_pow_left₀ hlog_div6_nn hlog_div6_le 2
+      have hlin_le : Real.log ((N / 6 : ℕ) : ℝ) ≤ Real.log N - Real.log 6 := by
+        rw [← hlog_sub 6 (by norm_num)]; exact hlog_div6_le
       have hlog6_lo : 1.79 ≤ Real.log 6 := by beal_num
       have hlog6_hi : Real.log 6 ≤ 1.80 := by beal_num
       have hlogN_ge : 1.79 ≤ Real.log N := by
         have : Real.log 6 ≤ Real.log N := Real.log_le_log (by norm_num) (by exact_mod_cast hN6)
         linarith
-      have hsq_expand : 6 * (Real.log N - Real.log 6) ^ 2 + 5 * Real.log N + 9 ≤
-          6 * (Real.log N) ^ 2 := by
+      have hsq_expand : 2 * (Real.log N - Real.log 6) ^ 2 + 10 * (Real.log N - Real.log 6) +
+          5 * Real.log N + 9 ≤ 2 * (Real.log N) ^ 2 + 10 * Real.log N := by
         nlinarith
       linarith
 
 theorem theta_le_chebyshev (x : ℝ) (hx : 2 ≤ x) :
-    θ x ≤ 1.1056 * x + 6 * (Real.log x) ^ 2 + 35 := by
+    θ x ≤ 1.1056 * x + 2 * (Real.log x) ^ 2 + 10 * Real.log x + 35 := by
   have hx0 : 0 ≤ x := by linarith
   have hfl1 : 1 ≤ ⌊x⌋₊ := Nat.floor_pos.mpr (by linarith)
   have hfl_le : (⌊x⌋₊ : ℝ) ≤ x := Nat.floor_le hx0
@@ -336,14 +342,43 @@ theorem theta_le_chebyshev (x : ℝ) (hx : 2 ≤ x) :
   have hsq : (Real.log (⌊x⌋₊ : ℝ)) ^ 2 ≤ (Real.log x) ^ 2 := pow_le_pow_left₀ hfl_nn hlog 2
   calc θ x = θ (⌊x⌋₊ : ℝ) := Chebyshev.theta_eq_theta_coe_floor x
     _ ≤ ψ (⌊x⌋₊ : ℝ) := Chebyshev.theta_le_psi _
-    _ ≤ 1.1056 * (⌊x⌋₊ : ℝ) + 6 * (Real.log (⌊x⌋₊ : ℝ)) ^ 2 + 35 := psi_le_chebyshev ⌊x⌋₊ hfl1
-    _ ≤ 1.1056 * x + 6 * (Real.log x) ^ 2 + 35 := by gcongr
+    _ ≤ 1.1056 * (⌊x⌋₊ : ℝ) + 2 * (Real.log (⌊x⌋₊ : ℝ)) ^ 2 + 10 * Real.log (⌊x⌋₊ : ℝ) + 35 :=
+        psi_le_chebyshev ⌊x⌋₊ hfl1
+    _ ≤ 1.1056 * x + 2 * (Real.log x) ^ 2 + 10 * Real.log x + 35 := by gcongr
+
+private lemma psi_rpow_le {x : ℝ} (hx : 2 ≤ x) {k : ℕ} (hk : 2 ≤ k) :
+    ψ (x ^ ((k : ℝ)⁻¹)) ≤
+      1.1056 * (x ^ ((k : ℝ)⁻¹)) + 2 * (Real.log x / k) ^ 2 + 10 * (Real.log x / k) + 35 := by
+  have hk_pos : (0 : ℝ) < k := by exact_mod_cast (by omega : 0 < k)
+  set y := x ^ ((k : ℝ)⁻¹)
+  by_cases hy2 : y < 2
+  · rw [Chebyshev.psi_eq_zero_of_lt_two hy2]
+    have h1 : 0 ≤ y := Real.rpow_nonneg (by linarith) _
+    have h2 : 0 ≤ Real.log x := Real.log_nonneg (by linarith)
+    positivity
+  · push Not at hy2
+    have hy0 : 0 ≤ y := by linarith
+    have hfl1 : 1 ≤ ⌊y⌋₊ := Nat.floor_pos.mpr (by linarith)
+    have hfl_le : (⌊y⌋₊ : ℝ) ≤ y := Nat.floor_le hy0
+    have hfl_pos : (0 : ℝ) < ⌊y⌋₊ := by exact_mod_cast hfl1
+    have hfl_nn : 0 ≤ Real.log (⌊y⌋₊ : ℝ) := Real.log_nonneg (by exact_mod_cast hfl1)
+    have hlog_y : Real.log y = Real.log x / k := by
+      rw [show y = x ^ ((k : ℝ)⁻¹) from rfl, Real.log_rpow (by linarith), inv_mul_eq_div]
+    have hlog_le : Real.log (⌊y⌋₊ : ℝ) ≤ Real.log x / k :=
+      (Real.log_le_log hfl_pos hfl_le).trans_eq hlog_y
+    have hsq : (Real.log (⌊y⌋₊ : ℝ)) ^ 2 ≤ (Real.log x / k) ^ 2 :=
+      pow_le_pow_left₀ hfl_nn hlog_le 2
+    calc ψ y = ψ (⌊y⌋₊ : ℝ) := Chebyshev.psi_eq_psi_coe_floor y
+      _ ≤ 1.1056 * (⌊y⌋₊ : ℝ) + 2 * (Real.log (⌊y⌋₊ : ℝ)) ^ 2 + 10 * Real.log (⌊y⌋₊ : ℝ) + 35 :=
+          psi_le_chebyshev ⌊y⌋₊ hfl1
+      _ ≤ 1.1056 * y + 2 * (Real.log x / k) ^ 2 + 10 * (Real.log x / k) + 35 := by gcongr
 
 private lemma cheb_coeff_le_one (x : ℕ) :
     (x : ℤ) - (x / 2 : ℕ) - (x / 3 : ℕ) - (x / 5 : ℕ) + (x / 30 : ℕ) ≤ 1 := by omega
 
 theorem theta_ge_chebyshev (x : ℝ) (hx : 2 ≤ x) :
-    0.9212 * x - 2 * √x * Real.log x - 5 * Real.log x - 12 ≤ θ x := by
+    0.9212 * x - 1.1056 * √x - 2.2112 * (x ^ ((1 : ℝ) / 3)) -
+      0.81 * (Real.log x) ^ 2 - 14.4 * Real.log x - 115 ≤ θ x := by
   have hx0 : 0 ≤ x := by linarith
   set N := ⌊x⌋₊
   have hN2 : 2 ≤ N := Nat.le_floor (by norm_num; linarith)
@@ -491,18 +526,22 @@ theorem theta_ge_chebyshev (x : ℝ) (hx : 2 ≤ x) :
   have hmul : 0.9212 * (N : ℝ) ≤ (1 / 2 * Real.log 2 + 1 / 3 * Real.log 3 + 1 / 5 * Real.log 5 -
       1 / 30 * Real.log 30) * (N : ℝ) := by gcongr
   have hpsi_ge : 0.9212 * (N : ℝ) - 4 * Real.log N - 9 ≤ ψ N := by linarith
-  have hdiff := Chebyshev.psi_sub_theta_le (show (1 : ℝ) ≤ N by exact_mod_cast hN1)
+  have hcp := Chebyshev.psi_sub_theta_le_psi_add_psi_add_psi x
+  have h2 := psi_rpow_le hx (k := 2) (by norm_num)
+  have h3 := psi_rpow_le hx (k := 3) (by norm_num)
+  have h5 := psi_rpow_le hx (k := 5) (by norm_num)
+  have h5_le_3 : x ^ ((5 : ℝ)⁻¹) ≤ x ^ ((3 : ℝ)⁻¹) :=
+    Real.rpow_le_rpow_of_exponent_le (by linarith) (by norm_num)
+  norm_num at hcp h2 h3 h5 h5_le_3
+  have h2_sqrt : x ^ (1 / 2 : ℝ) = √x := (Real.sqrt_eq_rpow x).symm
+  rw [h2_sqrt] at h2 hcp
   have hNx : (N : ℝ) ≤ x := Nat.floor_le hx0
   have hxN : x - 1 < (N : ℝ) := Nat.lt_floor_add_one x |> fun h => by linarith
   have hlogN : Real.log N ≤ Real.log x := Real.log_le_log hN_pos hNx
-  have hsqrtN : √(N : ℝ) ≤ √x := Real.sqrt_le_sqrt hNx
+  have hpsi_eq : ψ x = ψ (N : ℝ) := Chebyshev.psi_eq_psi_coe_floor x
   have htheta_eq : θ x = θ (N : ℝ) := Chebyshev.theta_eq_theta_coe_floor x
-  rw [htheta_eq]
-  have hsqrt_le : 2 * √(N : ℝ) * Real.log N ≤ 2 * √x * Real.log x := by
-    have h1 : 0 ≤ √(N : ℝ) := Real.sqrt_nonneg _
-    have h2 : 0 ≤ Real.log x := Real.log_nonneg (by linarith)
-    gcongr
   have hlogx_nn : 0 ≤ Real.log x := Real.log_nonneg (by linarith)
+  have hsq_nn : 0 ≤ (Real.log x) ^ 2 := sq_nonneg _
   linarith
 
 end ChebyshevBound

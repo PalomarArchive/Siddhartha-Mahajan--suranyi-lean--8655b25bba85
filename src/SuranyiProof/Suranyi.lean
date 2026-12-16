@@ -1,9 +1,7 @@
 /-
-  Complete, Self-Contained Lean 4 Proof Architecture for Surányi's Conjecture (Erdős #373, r = 2)
-  Target: ∀ A B C : ℕ, 2 ≤ A → A ≤ B → B + 2 ≤ C → A! * B! = C! → (A, B, C) = (6, 7, 10)
-
-  External dependency (Track B): ONLY `OAI.NumberTheory.Beal.SpectralBound.Inequality`
-  (zero Habsieger axiom, zero Berndt-Galway axiom, zero Eisele axiom).
+  Surányi's conjecture (the two-factorial case of Erdős #373), in the normalised form
+  `suranyi_complete`: ∀ A B C : ℕ, 2 ≤ A → A ≤ B → B + 2 ≤ C → A! * B! = C! → (A, B, C) = (6, 7, 10).
+  Imports results from `OAI.NumberTheory.Beal` (openai/math, vendored under `OAI/`).
 -/
 
 
@@ -33,7 +31,7 @@ namespace Suranyi
 
 open Real OAI.NumberTheory.Beal OAI.NumberTheory.Beal.Cyclic
 
-/-! ## 1. Elementary Legendre v₂-Compression (No Habsieger Needed) -/
+/-! ## 1. Legendre `v₂` bounds on `k = C - B` -/
 
 /-- AM-GM in `ℕ`: `2^n * n! ≤ (n + 1)^n` for all `n`. -/
 private lemma two_pow_mul_factorial_le (n : ℕ) : 2 ^ n * n.factorial ≤ (n + 1) ^ n := by
@@ -93,9 +91,7 @@ private lemma v2_suranyi_ineq {A B C : ℕ} (hA : 1 ≤ A) (hAB : A ≤ B) (hBC 
   have hsC_le : (Nat.digits 2 C).sum ≤ C := Nat.digit_sum_le 2 C
   omega
 
-/-- For any nontrivial solution `A! * B! = C!` with `2 ≤ A ≤ B ≤ C - 2`,
-    Legendre's `v₂(A!) = A - s₂(A)` forces `k = C - B ≤ 15` for `700 ≤ A ≤ 100000`
-    and `k < 1.004 * log₂ A` for `A > 100000`. -/
+/-- `(B + k)! = B! * (B + 1) * ⋯ * (B + k)`. -/
 private lemma factorial_add (B k : ℕ) :
     (B + k).factorial = B.factorial * ∏ i ∈ Finset.range k, (B + 1 + i) := by
   induction k with
@@ -120,9 +116,8 @@ private lemma succ_pow_le_factorial_of_mul {A B C : ℕ} (hBC : B ≤ C)
     _ ≤ ∏ i ∈ Finset.range (C - B), (B + 1 + i) := by
       refine Finset.prod_le_prod fun i _ => Nat.le_add_right _ _
 
-/-- For any nontrivial solution `A! * B! = C!` with `2 ≤ A ≤ B ≤ C - 2`,
-    Legendre's `v₂(A!) = A - s₂(A)` forces `k = C - B ≤ 15` for `700 ≤ A ≤ 100000`
-    and `k < 1.004 * log₂ A` for `A > 100000`. -/
+/-- For a solution `A! * B! = C!` with `2 ≤ A ≤ B ≤ C - 2` and `700 ≤ A ≤ 100000`,
+    `k = C - B ≤ 15`. (For `A > 100000`, `k_bound_of_v2_gt_100000` gives `k < 1.004 * log₂ A`.) -/
 lemma k_bound_of_v2_le_100000 {A B C : ℕ} (hA : 700 ≤ A) (hA_le : A ≤ 100000)
     (hAB : A ≤ B) (hBC : B + 2 ≤ C) (hEq : A.factorial * B.factorial = C.factorial) :
     C - B ≤ 15 := by
@@ -431,26 +426,7 @@ lemma k_bound_of_v2_gt_100000 {A B C : ℕ} (hA : 100000 < A)
   ring_nf at hmul_L hmain_L hdiff_L
   nlinarith [hL_lt, hL₀_gt, hL₀_sq]
 
-/-! ## 2. Piecewise-Deficit Degree-Six Cover-D Bound for `1 + B = C` -/
-
-/-- Worst-case per-prime deficit relative to `0.29906 * v_p(B) + 0.14718 * v_p(C)`
-    using `Shape.Local.light` (`v ∈ {1, 2}`) and `Shape.Local.active` (`3 ≤ v ≤ 10`). -/
-def lowDeficit (v : ℕ) : ℝ :=
-  match v with
-  | 1 => 0.80
-  | 2 => 0.60
-  | 3 => 0.46
-  | 4 => 0.31
-  | 5 => 0.22
-  | 6 => 0.16
-  | 7 => 0.12
-  | 8 => 0.08
-  | 9 => 0.05
-  | 10 => 0.03
-  | _ => 0
-
-private lemma lowDeficit_of_ge {v : ℕ} (hv : 11 ≤ v) : lowDeficit v = 0 := by
-  rcases v with _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ <;> first | omega | rfl
+/-! ## 2. Degree-six block bound for coprime `1 + B = C` (from `OAI.NumberTheory.Beal`) -/
 
 open Shape Real
 
@@ -463,30 +439,47 @@ private lemma v_two (p : Nat.Primes) : VExact p.val ((2 : ℕ) : PadicAlgCl p.va
 private lemma w_two_bounds (p : Nat.Primes) : 0 ≤ w_two p ∧ w_two p ≤ 1 := by
   unfold w_two; split <;> norm_num
 
-private lemma score_low_short (m : ℕ) (hm3 : 3 ≤ m) (hm10 : m ≤ 10) :
-    0.29906 * (m : ℝ) - lowDeficit m ≤
-      Shape.score 4 (Shape.hex.weightLog true) ((m : ℝ) / 2) ((m : ℝ) / 2 - 1) := by
-  interval_cases m <;> simp only [lowDeficit, Shape.score, Shape.weightLog] <;> norm_num <;> beal_num
+set_option maxHeartbeats 800000 in
+private lemma score_low_short (m : ℕ) (hm3 : 3 ≤ m) (hm26 : m ≤ 26) :
+    0.31718 * (m : ℝ) - SuranyiAsymptotic.lowDeficitT m ≤
+      Shape.score (361 / 100) (Shape.hex.weightLog true) ((m : ℝ) / 2) ((m : ℝ) / 2 - 1) := by
+  interval_cases m <;>
+    simp only [SuranyiAsymptotic.lowDeficitT, SuranyiAsymptotic.lowDeficitTQ,
+      Shape.score, Shape.weightLog] <;>
+    norm_num <;> beal_num
 
-private lemma score_low_long (m : ℕ) (hm3 : 3 ≤ m) (hm10 : m ≤ 10) :
-    0.14718 * (m : ℝ) - lowDeficit m ≤
-      Shape.score 4 (Shape.hex.weightLog false) ((m : ℝ) / 2) ((m : ℝ) / 2 - 1) := by
-  interval_cases m <;> simp only [lowDeficit, Shape.score, Shape.weightLog] <;> norm_num <;> beal_num
+set_option maxHeartbeats 800000 in
+private lemma score_low_long (m : ℕ) (hm3 : 3 ≤ m) (hm26 : m ≤ 26) :
+    0.14899 * (m : ℝ) - SuranyiAsymptotic.lowDeficitF m ≤
+      Shape.score (361 / 100) (Shape.hex.weightLog false) ((m : ℝ) / 2) ((m : ℝ) / 2 - 1) := by
+  interval_cases m <;>
+    simp only [SuranyiAsymptotic.lowDeficitF, SuranyiAsymptotic.lowDeficitFQ,
+      Shape.score, Shape.weightLog] <;>
+    norm_num <;> beal_num
 
-private lemma score_eleven_short :
-    2 * (0.29906 : ℝ) ≤ Shape.score 4 (Shape.hex.weightLog true) 1 (1 - 2 / 11) := by
+private lemma score_27_short :
+    2 * (0.31718 : ℝ) ≤ Shape.score (361 / 100) (Shape.hex.weightLog true) 1 (1 - 2 / 27) := by
   simp only [Shape.score, Shape.weightLog]; norm_num; beal_num
 
-private lemma score_eleven_long :
-    2 * (0.14718 : ℝ) ≤ Shape.score 4 (Shape.hex.weightLog false) 1 (1 - 2 / 11) := by
+private lemma score_27_long :
+    2 * (0.14899 : ℝ) ≤ Shape.score (361 / 100) (Shape.hex.weightLog false) 1 (1 - 2 / 27) := by
+  simp only [Shape.score, Shape.weightLog]; norm_num; beal_num
+
+private lemma score_p3_mid_short :
+    (0.614 : ℝ) ≤ Shape.score (361 / 100) (Shape.hex.weightLog true) 1 (9 / 11) := by
+  simp only [Shape.score, Shape.weightLog]; norm_num; beal_num
+
+private lemma score_p3_mid_long :
+    (0.283 : ℝ) ≤ Shape.score (361 / 100) (Shape.hex.weightLog false) 1 (9 / 11) := by
   simp only [Shape.score, Shape.weightLog]; norm_num; beal_num
 
 private lemma local_piecewise_active {p : Nat.Primes} {s : Bool} {m : ℕ} {r t : PadicAlgCl p.val}
     (hp3 : p.val ≠ 3) (hm : 1 ≤ m)
     (h : JBound (r / t - Shape.ε s) ((m : ℝ) / 2) ((m : ℝ) / 2 - 1))
     (hr : VExact p.val r 0) (ht : VExact p.val t 0) :
-    Shape.Local Shape.hex p 4 (r / t)
-      ((if s then (0.29906 : ℝ) else 0.14718) * m - lowDeficit m) ∧
+    Shape.Local Shape.hex p (361 / 100) (r / t)
+      ((if s then (0.31718 : ℝ) else 0.14899) * m -
+        (if s then SuranyiAsymptotic.lowDeficitT m else SuranyiAsymptotic.lowDeficitF m)) ∧
     Shape.hex.padMin r t ≤ cap_two p := by
   rw [Shape.padMin, hr.padVal, ht.padVal, min_self, mul_zero]
   refine ⟨?_, mul_nonneg (by norm_num) (w_two_bounds p).1⟩
@@ -500,9 +493,11 @@ private lemma local_piecewise_active {p : Nat.Primes} {s : Bool} {m : ℕ} {r t 
   by_cases hm2 : m ≤ 2
   · refine .light s h ha ?_
     rw [hvf, hdepth, mul_zero, zero_add]
-    interval_cases m <;> cases s <;> simp [lowDeficit] <;> norm_num
+    interval_cases m <;> cases s <;>
+      simp [SuranyiAsymptotic.lowDeficitT, SuranyiAsymptotic.lowDeficitTQ,
+        SuranyiAsymptotic.lowDeficitF, SuranyiAsymptotic.lowDeficitFQ] <;> norm_num
   · push Not at hm2
-    by_cases hm10 : m ≤ 10
+    by_cases hm26 : m ≤ 26
     · have hd1 : (m : ℝ) / 2 - 1 ≤ Shape.hex.depth p.val s ((m : ℝ) / 2) - 1 := by rw [hdepth]
       have hd0 : (0 : ℝ) ≤ (m : ℝ) / 2 - 1 := by
         have h3 : (3 : ℝ) ≤ m := by exact_mod_cast hm2
@@ -510,41 +505,43 @@ private lemma local_piecewise_active {p : Nat.Primes} {s : Bool} {m : ℕ} {r t 
       refine .active s ((m : ℝ) / 2) ((m : ℝ) / 2 - 1) h ha hdepth.symm.le hd1 hd0 (by linarith) ?_
       rw [hvf, mul_zero, zero_add]
       cases s
-      · simpa using score_low_long m (by omega) hm10
-      · simpa using score_low_short m (by omega) hm10
-    · push Not at hm10
-      have hm11 : 11 ≤ m := by omega
-      let d : ℝ := 1 - 2 / 11
+      · simpa using score_low_long m (by omega) hm26
+      · simpa using score_low_short m (by omega) hm26
+    · push Not at hm26
+      have hm27 : 27 ≤ m := by omega
+      let d : ℝ := 1 - 2 / 27
       have hd0 : 0 ≤ d := by norm_num [d]
       have hd1 : d ≤ 1 := by norm_num [d]
-      have hsc : 2 * (if s then (0.29906 : ℝ) else 0.14718) ≤
-          Shape.score 4 (Shape.hex.weightLog s) 1 d := by
+      have hsc : 2 * (if s then (0.31718 : ℝ) else 0.14899) ≤
+          Shape.score (361 / 100) (Shape.hex.weightLog s) 1 d := by
         cases s
-        · simpa [d] using score_eleven_long
-        · simpa [d] using score_eleven_short
-      have hsc' : (if s then (0.29906 : ℝ) else 0.14718) * m ≤
-          Shape.score 4 (Shape.hex.weightLog s) ((m : ℝ) / 2) (((m : ℝ) / 2) * d) := by
+        · simpa [d] using score_27_long
+        · simpa [d] using score_27_short
+      have hsc' : (if s then (0.31718 : ℝ) else 0.14899) * m ≤
+          Shape.score (361 / 100) (Shape.hex.weightLog s) ((m : ℝ) / 2) (((m : ℝ) / 2) * d) := by
         rw [Shape.score_scale_one _ _ _ (by positivity)]
-        calc (if s then (0.29906 : ℝ) else 0.14718) * m
-            = ((m : ℝ) / 2) * (2 * (if s then (0.29906 : ℝ) else 0.14718)) := by ring
-          _ ≤ ((m : ℝ) / 2) * Shape.score 4 (Shape.hex.weightLog s) 1 d := by
+        calc (if s then (0.31718 : ℝ) else 0.14899) * m
+            = ((m : ℝ) / 2) * (2 * (if s then (0.31718 : ℝ) else 0.14899)) := by ring
+          _ ≤ ((m : ℝ) / 2) * Shape.score (361 / 100) (Shape.hex.weightLog s) 1 d := by
             gcongr
-      have hld : lowDeficit m = 0 := by
-        rcases m with _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | m <;> simp [lowDeficit] at *
+      have hld : (if s then SuranyiAsymptotic.lowDeficitT m else SuranyiAsymptotic.lowDeficitF m) = 0 := by
+        cases s
+        · exact SuranyiAsymptotic.lowDeficitF_of_ge hm27
+        · exact SuranyiAsymptotic.lowDeficitT_of_ge hm27
       rw [hld, sub_zero]
       refine .active s ((m : ℝ) / 2) (((m : ℝ) / 2) * d) h ha hdepth.symm.le ?_
         (by positivity) (mul_le_of_le_one_right (by positivity) hd1) ?_
       · rw [hdepth]
-        have : (11 : ℝ) ≤ m := by exact_mod_cast hm11
+        have : (27 : ℝ) ≤ m := by exact_mod_cast hm27
         dsimp [d]; linarith
       · rw [hvf, mul_zero, zero_add]; exact hsc'
 
-private lemma local_piecewise_p3_large {p : Nat.Primes} {s : Bool} {m : ℕ} {r t : PadicAlgCl p.val}
-    (hp3 : p.val = 3) (hm : 11 ≤ m)
+private lemma local_piecewise_p3_mid {p : Nat.Primes} {s : Bool} {m : ℕ} {r t : PadicAlgCl p.val}
+    (hp3 : p.val = 3) (hm1 : 11 ≤ m) (hm2 : m ≤ 26)
     (h : JBound (r / t - Shape.ε s) ((m : ℝ) / 2) ((m : ℝ) / 2 - 1))
     (hr : VExact p.val r 0) (ht : VExact p.val t 0) :
-    Shape.Local Shape.hex p 4 (r / t)
-      ((if s then (0.29906 : ℝ) else 0.14718) * m - Shape.hex.vd p.val - 1.5) ∧
+    Shape.Local Shape.hex p (361 / 100) (r / t)
+      ((if s then (0.31718 : ℝ) else 0.14899) * m - Shape.hex.vd p.val - 1.5) ∧
     Shape.hex.padMin r t ≤ cap_two p := by
   rw [Shape.padMin, hr.padVal, ht.padVal, min_self, mul_zero]
   refine ⟨?_, mul_nonneg (by norm_num) (w_two_bounds p).1⟩
@@ -557,25 +554,64 @@ private lemma local_piecewise_p3_large {p : Nat.Primes} {s : Bool} {m : ℕ} {r 
     rw [Shape.depth, hwild, hvd]; dsimp [δ]; ring
   have ha : Shape.hex.vd p.val < (m : ℝ) / 2 - Shape.hex.wild p.val := by
     rw [hvd, hwild]
-    have : (11 : ℝ) ≤ m := by exact_mod_cast hm
+    have : (11 : ℝ) ≤ m := by exact_mod_cast hm1
     linarith
-  let d : ℝ := 1 - 2 / 11
-  let j : ℝ := 2 * (if s then (0.29906 : ℝ) else 0.14718)
+  let d : ℝ := 9 / 11
+  let j : ℝ := if s then 0.614 else 0.283
   let t' : ℝ := (m : ℝ) / 2 - δ / d
-  have hm11 : (11 : ℝ) ≤ m := by exact_mod_cast hm
-  have hd_eq : d = 9 / 11 := by norm_num [d]
-  have hδ0 : 0 ≤ δ := by dsimp [δ]; rw [hvf]; cases s <;> norm_num
-  have hδle : δ ≤ 3 / 2 := by dsimp [δ]; rw [hvf]; cases s <;> norm_num
-  have ht0 : 0 ≤ t' := by dsimp [t']; rw [hd_eq]; linarith
+  have hm11 : (11 : ℝ) ≤ m := by exact_mod_cast hm1
+  have hm26 : (m : ℝ) ≤ 26 := by exact_mod_cast hm2
+  have hd_eq : d = 9 / 11 := rfl
+  have ht0 : 0 ≤ t' := by dsimp [t', δ]; rw [hd_eq, hvf]; cases s <;> norm_num <;> linarith
   have hc : t' ≤ Shape.hex.depth p.val s ((m : ℝ) / 2) := by
-    rw [hdepth]; dsimp [t']; rw [hd_eq]; linarith
+    rw [hdepth]; dsimp [t', δ]; rw [hd_eq, hvf]; cases s <;> norm_num <;> linarith
   have hd : t' * d ≤ Shape.hex.depth p.val s ((m : ℝ) / 2) - 1 := by
     rw [hdepth]; dsimp [t']; rw [hd_eq]; linarith
-  have hj : j ≤ Shape.score 4 (Shape.hex.weightLog s) 1 d := by
+  have hj : j ≤ Shape.score (361 / 100) (Shape.hex.weightLog s) 1 d := by
     cases s
-    · simpa [j, d] using score_eleven_long
-    · simpa [j, d] using score_eleven_short
-  have hg : (if s then (0.29906 : ℝ) else 0.14718) * m - Shape.hex.vd p.val - 1.5 ≤
+    · simpa [j, d] using score_p3_mid_long
+    · simpa [j, d] using score_p3_mid_short
+  have hg : (if s then (0.31718 : ℝ) else 0.14899) * m - Shape.hex.vd p.val - 1.5 ≤
+      2 * Shape.hex.vf p.val s + t' * j := by
+    rw [hvd]; dsimp [t', δ, j]; rw [hvf, hd_eq]
+    cases s <;> simp only [ite_true, Bool.false_eq_true, ite_false] <;> norm_num <;> linarith
+  exact Shape.Local.scaled s t' d j h ha ht0 (by norm_num [d]) (by norm_num [d]) hc hd hj hg
+
+private lemma local_piecewise_p3_large {p : Nat.Primes} {s : Bool} {m : ℕ} {r t : PadicAlgCl p.val}
+    (hp3 : p.val = 3) (hm : 27 ≤ m)
+    (h : JBound (r / t - Shape.ε s) ((m : ℝ) / 2) ((m : ℝ) / 2 - 1))
+    (hr : VExact p.val r 0) (ht : VExact p.val t 0) :
+    Shape.Local Shape.hex p (361 / 100) (r / t)
+      ((if s then (0.31718 : ℝ) else 0.14899) * m - Shape.hex.vd p.val - 1.5) ∧
+    Shape.hex.padMin r t ≤ cap_two p := by
+  rw [Shape.padMin, hr.padVal, ht.padVal, min_self, mul_zero]
+  refine ⟨?_, mul_nonneg (by norm_num) (w_two_bounds p).1⟩
+  have hwild : Shape.hex.wild p.val = 1 := by simp [Shape.wild, Shape.n, hp3]
+  have hvd : Shape.hex.vd p.val = 1 / 2 := by simp [Shape.vd, hwild]
+  have hvf : Shape.hex.vf p.val s = if s then 1 / 2 else 0 := by
+    cases s <;> simp [Shape.vf, hvd]
+  let δ : ℝ := 1 / 2 + 2 * Shape.hex.vf p.val s
+  have hdepth : Shape.hex.depth p.val s ((m : ℝ) / 2) = (m : ℝ) / 2 - δ := by
+    rw [Shape.depth, hwild, hvd]; dsimp [δ]; ring
+  have ha : Shape.hex.vd p.val < (m : ℝ) / 2 - Shape.hex.wild p.val := by
+    rw [hvd, hwild]
+    have : (27 : ℝ) ≤ m := by exact_mod_cast hm
+    linarith
+  let d : ℝ := 1 - 2 / 27
+  let j : ℝ := 2 * (if s then (0.31718 : ℝ) else 0.14899)
+  let t' : ℝ := (m : ℝ) / 2 - δ / d
+  have hm27 : (27 : ℝ) ≤ m := by exact_mod_cast hm
+  have hd_eq : d = 25 / 27 := by norm_num [d]
+  have ht0 : 0 ≤ t' := by dsimp [t', δ]; rw [hd_eq, hvf]; cases s <;> norm_num <;> linarith
+  have hc : t' ≤ Shape.hex.depth p.val s ((m : ℝ) / 2) := by
+    rw [hdepth]; dsimp [t', δ]; rw [hd_eq, hvf]; cases s <;> norm_num <;> linarith
+  have hd : t' * d ≤ Shape.hex.depth p.val s ((m : ℝ) / 2) - 1 := by
+    rw [hdepth]; dsimp [t']; rw [hd_eq]; linarith
+  have hj : j ≤ Shape.score (361 / 100) (Shape.hex.weightLog s) 1 d := by
+    cases s
+    · simpa [j, d] using score_27_long
+    · simpa [j, d] using score_27_short
+  have hg : (if s then (0.31718 : ℝ) else 0.14899) * m - Shape.hex.vd p.val - 1.5 ≤
       2 * Shape.hex.vf p.val s + t' * j := by
     rw [hvd]; dsimp [t', δ, j]; rw [hvf, hd_eq]
     cases s <;> simp only [ite_true, Bool.false_eq_true, ite_false] <;> norm_num <;> linarith
@@ -667,29 +703,39 @@ private lemma deg6_arch {B C : ℕ} (hB : 0 < B) (hC : 0 < C) (hBC : 1 + B = C)
         ← hs, Real.log_pow, Nat.cast_ofNat]
       ring
 
-private lemma deg6_envelope {B C : ℕ} {x y : Qbar} (hx : x ^ 2 = (B : Qbar)) (hy : y ^ 2 = (C : Qbar))
+private lemma deg6_envelope (swap : Bool) {B C : ℕ} {x y : Qbar}
+    (hx : x ^ 2 = (B : Qbar)) (hy : y ^ 2 = (C : Qbar))
     (hB0 : (B : ℤ) ≠ 0) (hC0 : (C : ℤ) ≠ 0) (hd : (C : ℤ) ≠ B) (ω : Qbar) :
-    ∃ R : Finset Qbar, R.card = 2 ∧ (y + x) / (y - x) ∈ R ∧ inverseStable ω R ∧
+    ∃ R : Finset Qbar, R.card = 2 ∧
+      (if swap then -(y + x) else (y + x)) / (y - x) ∈ R ∧ inverseStable ω R ∧
       (∀ t ∈ R, t ≠ 0 ∧ t ≠ 1 ∧ t ≠ -1) := by
   classical
-  let t := (y + x) / (y - x)
+  let a : Qbar := if swap then -(y + x) else (y + x)
+  let t : Qbar := a / (y - x)
   have hne : t ≠ t⁻¹ := by
     have hx0 : x ≠ 0 := by rintro rfl; exact hB0 (by simpa using hx.symm)
     have hy0 : y ≠ 0 := by rintro rfl; exact hC0 (by simpa using hy.symm)
     have hr : (y + x) * (y - x) ≠ 0 := by
       rw [← sq_sub_sq, hy, hx, sub_ne_zero]
       exact_mod_cast hd
-    obtain ⟨ha, hb⟩ := mul_ne_zero_iff.mp hr
+    obtain ⟨ha0, hb0⟩ := mul_ne_zero_iff.mp hr
+    have ha : a ≠ 0 := by
+      cases swap
+      · exact ha0
+      · exact neg_ne_zero.mpr ha0
     unfold t
-    rw [Ne, inv_div, div_eq_div_iff hb ha]
+    rw [Ne, inv_div, div_eq_div_iff hb0 ha]
     intro he
-    exact mul_ne_zero hx0 hy0 (by linear_combination he / 4)
+    cases swap <;> simp only [a, Bool.false_eq_true, ↓reduceIte] at he
+    · exact mul_ne_zero hx0 hy0 (by linear_combination he / 4)
+    · exact mul_ne_zero hx0 hy0 (by linear_combination he / 4)
   refine ⟨{t, t⁻¹}, Finset.card_pair hne, Finset.mem_insert_self .., ?_, ?_⟩
   · intro z hz σ
     have fixed {u : Qbar} {U : ℤ} (h : u ^ 2 = U) : σ u = u ∨ σ u = -u := by
       rw [← sq_eq_sq_iff_eq_or_eq_neg, ← map_pow, h, map_intCast]
-    have ht : σ t = t ∨ σ t = t⁻¹ := by
-      unfold t
+    let t₀ := (y + x) / (y - x)
+    have ht₀ : σ t₀ = t₀ ∨ σ t₀ = t₀⁻¹ := by
+      unfold t₀
       rw [map_div₀, map_add, map_sub, inv_div]
       rcases fixed (U := (B : ℤ)) (by simpa using hx) with ex | ex <;>
         rcases fixed (U := (C : ℤ)) (by simpa using hy) with ey | ey <;> rw [ex, ey]
@@ -697,6 +743,14 @@ private lemma deg6_envelope {B C : ℕ} {x y : Qbar} (hx : x ^ 2 = (B : Qbar)) (
       · right; rw [show (-y + x) = -(y - x) by ring, show (-y - x) = -(y + x) by ring, neg_div_neg_eq]
       · right; rw [show (y + -x) = (y - x) by ring, show (y - -x) = (y + x) by ring]
       · left; rw [show (-y + -x) = -(y + x) by ring, show (-y - -x) = -(y - x) by ring, neg_div_neg_eq]
+    have ht : σ t = t ∨ σ t = t⁻¹ := by
+      cases swap
+      · exact ht₀
+      · have hteq : t = -t₀ := neg_div _ _
+        rw [hteq, map_neg, ← neg_inv]
+        rcases ht₀ with h | h
+        · exact Or.inl (by rw [h])
+        · exact Or.inr (by rw [h])
     simp only [Finset.mem_insert, Finset.mem_singleton] at hz ⊢
     rcases hz with rfl | rfl <;> rcases ht with ht | ht <;> simp [ht]
   · intro z hz
@@ -707,13 +761,14 @@ private lemma deg6_envelope {B C : ℕ} {x y : Qbar} (hx : x ^ 2 = (B : Qbar)) (
       · rwa [inv_inv]
     simpa [Ne, inv_eq_self₀, and_comm, and_left_comm, and_assoc] using this
 
-set_option maxHeartbeats 400000 in
-lemma degreeSix_piecewise
+set_option maxHeartbeats 500000 in
+lemma degreeSix_piecewise (swap : Bool)
     (hg : Global Shape.Local)
     {B C : ℕ} (hBC : 1 + B = C) (hB : 0 < B) :
-    0.29906 * Real.log B + 0.14718 * Real.log C
-      - ∑ p ∈ (B * C).primeFactors, lowDeficit ((B * C).factorization p) * Real.log p
-      ≤ max (Real.log C / 3) 10 + 8 := by
+    (if swap then (0.14899 : ℝ) else 0.31718) * Real.log B
+      + (if swap then (0.31718 : ℝ) else 0.14899) * Real.log C
+      - ∑ p ∈ (B * C).primeFactors, SuranyiAsymptotic.blockDeficit B C swap p * Real.log p
+      ≤ max (Real.log C / 3) 8.8 + 7 := by
   have hC : 0 < C := by omega
   have hcop : Nat.Coprime B C := by
     simpa [hBC.symm] using (Nat.coprime_add_self_right (n := B) (m := 1)).mpr (by simp)
@@ -721,50 +776,52 @@ lemma degreeSix_piecewise
   obtain ⟨y, hy⟩ := IsAlgClosed.exists_pow_nat_eq (C : Qbar) (show 0 < 2 by decide)
   obtain ⟨ω, hω⟩ := Shape.hex.exists_root Qbar
   obtain ⟨R, card, mem, stable, avoid⟩ :=
-    deg6_envelope hx hy (by omega) (by omega) (by omega) ω
+    deg6_envelope swap hx hy (by omega) (by omega) (by omega) ω
+  let cB : ℝ := if swap then 0.14899 else 0.31718
+  let cC : ℝ := if swap then 0.31718 else 0.14899
   let p3Corr : Nat.Primes → ℝ := fun p =>
     if p.val = 3 then
       if (B * C).factorization p.val ≤ 10 then
-        0.29906 * B.factorization p.val + 0.14718 * C.factorization p.val
-          - lowDeficit ((B * C).factorization p.val) + 1
+        cB * B.factorization p.val + cC * C.factorization p.val
+          - SuranyiAsymptotic.blockDeficit B C swap p.val + 1
       else 1.5
     else 0
   let g : Nat.Primes → ℝ := fun p =>
-    0.29906 * B.factorization p.val + 0.14718 * C.factorization p.val
-      - lowDeficit ((B * C).factorization p.val) - Shape.hex.vd p.val - p3Corr p
+    cB * B.factorization p.val + cC * C.factorization p.val
+      - SuranyiAsymptotic.blockDeficit B C swap p.val - Shape.hex.vd p.val - p3Corr p
   let p3 : Nat.Primes := ⟨3, Nat.prime_three⟩
   let S : Finset Nat.Primes := (B * C).primeFactors.attach.map
     ⟨fun ⟨p, hp⟩ => ⟨p, Nat.prime_of_mem_primeFactors hp⟩, fun a b h => Subtype.ext (by simpa using congrArg Subtype.val h)⟩
-  have hlow : HasPrimeSum (fun p : Nat.Primes => lowDeficit ((B * C).factorization p.val))
-      (∑ p ∈ (B * C).primeFactors, lowDeficit ((B * C).factorization p) * Real.log p) := by
-    have hfin : (fun p : Nat.Primes => lowDeficit ((B * C).factorization p.val)).HasFiniteSupport := by
+  have hdef_supp : ∀ p : Nat.Primes, SuranyiAsymptotic.blockDeficit B C swap p.val ≠ 0 →
+      p.val ∈ (B * C).primeFactors := by
+    intro p hp
+    by_contra hnot
+    have hbc0 : (B * C).factorization p.val = 0 :=
+      Nat.factorization_eq_zero_of_not_dvd fun h => hnot (Nat.mem_primeFactors.mpr ⟨p.property, h, by positivity⟩)
+    rw [Nat.factorization_mul hB.ne' hC.ne', Finsupp.coe_add, Pi.add_apply] at hbc0
+    exact hp (SuranyiAsymptotic.blockDeficit_zero swap (by omega) (by omega))
+  have hlow : HasPrimeSum (fun p : Nat.Primes => SuranyiAsymptotic.blockDeficit B C swap p.val)
+      (∑ p ∈ (B * C).primeFactors, SuranyiAsymptotic.blockDeficit B C swap p * Real.log p) := by
+    have hfin : (fun p : Nat.Primes => SuranyiAsymptotic.blockDeficit B C swap p.val).HasFiniteSupport := by
       refine S.finite_toSet.subset ?_
       intro p hp
       simp only [Function.mem_support, ne_eq] at hp
-      have h0 : (B * C).factorization p.val ≠ 0 := by
-        intro hzero; apply hp; simp [hzero, lowDeficit]
-      have hmem : p.val ∈ (B * C).primeFactors :=
-        Nat.mem_primeFactors.mpr ⟨p.property, Nat.dvd_of_factorization_pos h0, by positivity⟩
       simp only [Finset.mem_coe, Finset.mem_map, Finset.mem_attach,
         true_and, Subtype.exists, S]
-      exact ⟨p.val, hmem, Subtype.ext rfl⟩
+      exact ⟨p.val, hdef_supp p hp, Subtype.ext rfl⟩
     refine ⟨hfin, ?_⟩
     unfold primeSum
-    rw [finsum_eq_sum_of_support_subset (fun p : Nat.Primes => lowDeficit ((B * C).factorization p.val) * Real.log p.val)
-      (s := S)]
+    rw [finsum_eq_sum_of_support_subset
+      (fun p : Nat.Primes => SuranyiAsymptotic.blockDeficit B C swap p.val * Real.log p.val) (s := S)]
     · rw [Finset.sum_map]
       dsimp
       exact Finset.sum_attach (B * C).primeFactors
-        (fun p => lowDeficit ((B * C).factorization p) * Real.log p)
+        (fun p => SuranyiAsymptotic.blockDeficit B C swap p * Real.log p)
     · intro p hp
       simp only [Function.mem_support, ne_eq] at hp
-      have h0 : (B * C).factorization p.val ≠ 0 := by
-        intro hzero; apply hp; simp [hzero, lowDeficit]
-      have hmem : p.val ∈ (B * C).primeFactors :=
-        Nat.mem_primeFactors.mpr ⟨p.property, Nat.dvd_of_factorization_pos h0, by positivity⟩
       simp only [Finset.mem_coe, Finset.mem_map, Finset.mem_attach,
         true_and, Subtype.exists, S]
-      exact ⟨p.val, hmem, Subtype.ext rfl⟩
+      exact ⟨p.val, hdef_supp p (left_ne_zero_of_mul hp), Subtype.ext rfl⟩
   have hp3fin : p3Corr.HasFiniteSupport := by
     refine (Set.finite_singleton p3).subset ?_
     intro p hp
@@ -773,7 +830,7 @@ lemma degreeSix_piecewise
     · exact Set.mem_singleton_iff.mpr (Subtype.ext h)
     · exact Set.mem_singleton_iff.mpr (Subtype.ext h)
     · exact False.elim (hp rfl)
-  have hp3_bound : primeSum p3Corr ≤ 4.5 := by
+  have hp3_bound : primeSum p3Corr ≤ 4.65 := by
     unfold primeSum
     rw [finsum_eq_sum_of_support_subset _ (s := {p3})]
     · rw [Finset.sum_singleton]
@@ -782,15 +839,16 @@ lemma degreeSix_piecewise
       have hlog3_pos : 0 < Real.log 3 := Real.log_pos (by norm_num)
       have hlog3 : Real.log 3 < 1.11 := by beal_num
       split_ifs with h
-      · have hle : 0.29906 * (B.factorization 3 : ℝ) + 0.14718 * (C.factorization 3 : ℝ) ≤ 0.29906 * 10 := by
+      · have hle : cB * (B.factorization 3 : ℝ) + cC * (C.factorization 3 : ℝ) ≤ 0.31718 * 10 := by
           have hBC3 : B.factorization 3 + C.factorization 3 = (B * C).factorization 3 := by
             rw [Nat.factorization_mul (by omega) (by omega), Finsupp.coe_add, Pi.add_apply]
-          have : (B.factorization 3 : ℝ) + C.factorization 3 ≤ 10 := by exact_mod_cast (by omega : B.factorization 3 + C.factorization 3 ≤ 10)
-          have h1 : (0 : ℝ) ≤ C.factorization 3 := by positivity
-          nlinarith
-        have hld : 0 ≤ lowDeficit ((B * C).factorization 3) := by
-          rcases (B * C).factorization 3 with _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ <;>
-            simp [lowDeficit] <;> norm_num
+          have : (B.factorization 3 : ℝ) + C.factorization 3 ≤ 10 := by
+            exact_mod_cast (by omega : B.factorization 3 + C.factorization 3 ≤ 10)
+          have hb_nn : (0 : ℝ) ≤ B.factorization 3 := by positivity
+          have hc_nn : (0 : ℝ) ≤ C.factorization 3 := by positivity
+          cases swap <;> simp only [cB, cC, ite_true, Bool.false_eq_true, ite_false] <;> nlinarith
+        have hld : 0 ≤ SuranyiAsymptotic.blockDeficit B C swap 3 :=
+          SuranyiAsymptotic.blockDeficit_nonneg B C swap 3
         nlinarith
       · nlinarith
     · intro p hp
@@ -800,25 +858,32 @@ lemma degreeSix_piecewise
       have hp3 : p.val ≠ 3 := fun h => hne (Subtype.ext h)
       simp [p3Corr, hp3]
   have hs : HasPrimeSum g
-      (0.29906 * Real.log B + 0.14718 * Real.log C
-        - ∑ p ∈ (B * C).primeFactors, lowDeficit ((B * C).factorization p) * Real.log p
+      (cB * Real.log B + cC * Real.log C
+        - ∑ p ∈ (B * C).primeFactors, SuranyiAsymptotic.blockDeficit B C swap p * Real.log p
         - Real.log 3 / 2 - primeSum p3Corr) :=
-    (((((HasPrimeSum.factorization B).const_mul 0.29906).add
-      ((HasPrimeSum.factorization C).const_mul 0.14718)).sub hlow).sub
+    (((((HasPrimeSum.factorization B).const_mul cB).add
+      ((HasPrimeSum.factorization C).const_mul cC)).sub hlow).sub
       (HasPrimeSum.three.div_const 2)).sub ⟨hp3fin, rfl⟩
   have hc : HasPrimeSum cap_two (2 / 3 * Real.log 2) := HasPrimeSum.two.const_mul _
-  let L := max (Real.log C / 3) 10
+  let L := max (Real.log C / 3) 8.8
   have hb : primeSum g ≤
-      Real.log 2 + L + Shape.hex.delta + max 0 (Real.log ((Shape.hex.n : ℝ) * R.card / 2) + budget 4) := by
-    apply hg Shape.hex ω R (fun _ : Unit ↦ y + x) (fun _ ↦ y - x) 4 _ g cap_two hω stable avoid
-      (fun _ ↦ mem) (by norm_num) hs.fin hc.fin
+      Real.log 2 + L + Shape.hex.delta + max 0 (Real.log ((Shape.hex.n : ℝ) * R.card / 2) + budget (361 / 100)) := by
+    apply hg Shape.hex ω R (fun _ : Unit ↦ if swap then -(y + x) else (y + x)) (fun _ ↦ y - x)
+      (361 / 100) _ g cap_two hω stable avoid (fun _ ↦ mem) (by norm_num) hs.fin hc.fin
     · intro _ σ
-      rw [map_add, map_sub]
-      exact (deg6_arch hB hC hBC (by rw [← map_pow, hx, map_natCast])
-        (by rw [← map_pow, hy, map_natCast])).trans (add_le_add le_rfl (le_max_left ..))
+      cases swap
+      · simp only [Bool.false_eq_true, ↓reduceIte, map_add, map_sub]
+        exact (deg6_arch hB hC hBC (by rw [← map_pow, hx, map_natCast])
+          (by rw [← map_pow, hy, map_natCast])).trans (add_le_add le_rfl (le_max_left ..))
+      · simp only [↓reduceIte, map_neg, map_add, map_sub, norm_neg]
+        exact (deg6_arch hB hC hBC (by rw [← map_pow, hx, map_natCast])
+          (by rw [← map_pow, hy, map_natCast])).trans (add_le_add le_rfl (le_max_left ..))
     · intro p σ
-      simp only [map_add, map_sub]
-      refine ⟨fun _ ↦ g p - Shape.hex.padMin (σ y + σ x) (σ y - σ x), fun _ ↦ ?_, by simp⟩
+      let num : PadicAlgCl p.val := if swap then -(σ y + σ x) else σ y + σ x
+      have hnum_eq : σ (if swap then -(y + x) else y + x) = num := by
+        cases swap <;> simp [num]
+      refine ⟨fun _ ↦ g p - Shape.hex.padMin num (σ y - σ x), fun _ ↦ ?_, by cases swap <;> simp [num]⟩
+      rw [hnum_eq, map_sub]
       have hx' : (σ x) ^ 2 = (B : PadicAlgCl p.val) := by rw [← map_pow, hx, map_natCast]
       have hy' : (σ y) ^ 2 = (C : PadicAlgCl p.val) := by rw [← map_pow, hy, map_natCast]
       have hxa := deg6_input_val hB hx'
@@ -830,12 +895,15 @@ lemma degreeSix_piecewise
         rw [hy', hx']
         exact_mod_cast (by omega : (C : ℤ) - B = 1)
       rw [← hdiff, sq_sub_sq] at hc
-      obtain ⟨hr, ht⟩ := deg6_unit_factors hc.val (hya.2.add hxa.2) (hya.2.sub hxa.2)
+      obtain ⟨hr0, ht⟩ := deg6_unit_factors hc.val (hya.2.add hxa.2) (hya.2.sub hxa.2)
+      have hr : VExact p.val num 0 := by
+        cases swap
+        · exact hr0
+        · exact hr0.neg
       rw [Shape.padMin, hr.padVal, ht.padVal, min_self, mul_zero, sub_zero]
       have hne_sub : σ y - σ x ≠ 0 := ht.ne
       by_cases hp3 : p.val = 3 ∧ (B * C).factorization p.val ≤ 10
-      · -- `p = 3` and `v_3(B*C) ≤ 10`: `g p = -1 - vd 3`
-        have hg_eq : g p = -1 - Shape.hex.vd p.val := by
+      · have hg_eq : g p = -1 - Shape.hex.vd p.val := by
           dsimp only [g, p3Corr]
           rw [if_pos hp3.1, if_pos hp3.2]
           ring
@@ -853,10 +921,13 @@ lemma degreeSix_piecewise
               exact_mod_cast Nat.Prime.factorization_pos_of_dvd p.property hC.ne' hpc
             exact hya.1.bound.mono (by positivity) (by rw [hw0]; linarith)
           · exact (deg6_input_zero hC hpc hy').bound.mono le_rfl (by rw [hw0]; norm_num)
-        have hnum : JBound (σ y + σ x) 0 (-1 / 2) := hya_b.add hxa_b
+        have hnum_b : JBound num 0 (-1 / 2) := by
+          cases swap <;> simp only [num, Bool.false_eq_true, ↓reduceIte]
+          · exact hya_b.add hxa_b
+          · exact (hya_b.add hxa_b).neg
         have hden : JExact (σ y - σ x) 0 (-1 / 2) := (hya_b.sub hxa_b).exact ht
-        have hdiv : JExact ((σ y + σ x) / (σ y - σ x)) 0 (0 - 1 / 2) :=
-          ((hnum.div hden).mono le_rfl (by norm_num)).exact (by simpa using hr.div ht)
+        have hdiv : JExact (num / (σ y - σ x)) 0 (0 - 1 / 2) :=
+          ((hnum_b.div hden).mono le_rfl (by norm_num)).exact (by simpa using hr.div ht)
         refine ⟨.inactive (m := 0) (D := 1 / 2) hdiv (by norm_num) ?_,
           mul_nonneg (by norm_num) (w_two_bounds p).1⟩
         have hvd3 : Shape.hex.vd p.val = 1 / 2 := by simp [Shape.vd, Shape.wild, Shape.n, hp3.1]
@@ -877,26 +948,44 @@ lemma degreeSix_piecewise
           have hy0' : JBound (σ y) 0 (-1 / 2 - w_two p) := hy0.bound.mono le_rfl (by linarith)
           have ht' : JExact (σ y - σ x) 0 (-1 / 2 - w_two p) := (hy0'.sub hxb).exact ht
           have near := deg6_two_div hxa.1 ht'
-          have heq_sub : 2 * σ x / (σ y - σ x) = (σ y + σ x) / (σ y - σ x) - 1 := by
-            rw [div_sub_one hne_sub]; congr 1; ring
-          rw [heq_sub] at near
+          have near_s : JBound (num / (σ y - σ x) - Shape.ε (!swap))
+              ((B.factorization p.val : ℝ) / 2) ((B.factorization p.val : ℝ) / 2 - 1) := by
+            cases swap <;> simp only [num, Bool.not_true, Bool.not_false, Bool.false_eq_true, ↓reduceIte]
+            · have heq : 2 * σ x / (σ y - σ x) = (σ y + σ x) / (σ y - σ x) - Shape.ε true := by
+                simp only [Shape.ε, ite_true]; rw [div_sub_one hne_sub]; congr 1; ring
+              rwa [← heq]
+            · have heq : -(2 * σ x / (σ y - σ x)) = -(σ y + σ x) / (σ y - σ x) - Shape.ε false := by
+                simp only [Shape.ε, Bool.false_eq_true, ite_false, sub_neg_eq_add]
+                rw [div_add_one hne_sub]; congr 1; ring
+              rw [← heq]; exact near.neg
           by_cases hp3' : p.val = 3
           · have hm11 : 11 ≤ B.factorization p.val := by omega
-            have hld0 : lowDeficit (B.factorization p.val) = 0 :=
-              lowDeficit_of_ge (by omega)
-            have hg_eq' : g p = 0.29906 * B.factorization p.val - Shape.hex.vd p.val - 1.5 := by
-              dsimp only [g, p3Corr]
-              rw [if_pos hp3', if_neg (by omega), hpc, hbc, hld0]
-              simp only [Nat.cast_zero, mul_zero, add_zero, sub_zero]
-            have hloc := local_piecewise_p3_large (s := true) hp3' hm11 near hr ht
-            simp only [ite_true] at hloc
-            rw [hg_eq']
-            exact ⟨hloc.1, mul_nonneg (by norm_num) (w_two_bounds p).1⟩
-          · have hg_eq : g p = 0.29906 * B.factorization p.val - lowDeficit (B.factorization p.val) - Shape.hex.vd p.val := by
-              simp [g, p3Corr, hp3', hpc, hbc]
+            have hld0 : 0 ≤ SuranyiAsymptotic.blockDeficit B C swap p.val :=
+              SuranyiAsymptotic.blockDeficit_nonneg B C swap p.val
+            have hg_le : g p ≤ (if !swap then (0.31718 : ℝ) else 0.14899) * B.factorization p.val -
+                Shape.hex.vd p.val - 1.5 := by
+              dsimp only [g, p3Corr, cB, cC]
+              rw [if_pos hp3', if_neg (show ¬ (B * C).factorization p.val ≤ 10 by omega), hpc]
+              cases swap <;> simp only [Bool.not_true, Bool.not_false, Bool.false_eq_true, ite_true, ite_false,
+                Nat.cast_zero, mul_zero, add_zero] <;> linarith
+            by_cases hm26 : B.factorization p.val ≤ 26
+            · have hloc := local_piecewise_p3_mid (s := !swap) hp3' hm11 hm26 near_s hr ht
+              exact ⟨hloc.1.mono hg_le, mul_nonneg (by norm_num) (w_two_bounds p).1⟩
+            · have hm27 : 27 ≤ B.factorization p.val := by omega
+              have hloc := local_piecewise_p3_large (s := !swap) hp3' hm27 near_s hr ht
+              exact ⟨hloc.1.mono hg_le, mul_nonneg (by norm_num) (w_two_bounds p).1⟩
+          · have hg_eq : g p = (if !swap then (0.31718 : ℝ) else 0.14899) * B.factorization p.val -
+                (if !swap then SuranyiAsymptotic.lowDeficitT (B.factorization p.val)
+                  else SuranyiAsymptotic.lowDeficitF (B.factorization p.val)) - Shape.hex.vd p.val := by
+              dsimp only [g, p3Corr, cB, cC]
+              unfold SuranyiAsymptotic.blockDeficit
+              rw [if_neg hp3', hpc]
+              cases swap <;> simp [SuranyiAsymptotic.lowDeficitT_of_ge,
+                SuranyiAsymptotic.lowDeficitF_of_ge, SuranyiAsymptotic.lowDeficitT,
+                SuranyiAsymptotic.lowDeficitF, SuranyiAsymptotic.lowDeficitTQ,
+                SuranyiAsymptotic.lowDeficitFQ]
             have hm : 1 ≤ B.factorization p.val := Nat.Prime.factorization_pos_of_dvd p.property hB.ne' hpb
-            have hloc := local_piecewise_active (s := true) hp3' hm near hr ht
-            simp only [ite_true] at hloc
+            have hloc := local_piecewise_active (s := !swap) hp3' hm near_s hr ht
             rw [hg_eq]
             exact ⟨hloc.1.mono (by linarith [Shape.hex.vd_nonneg p.val]),
               mul_nonneg (by norm_num) (w_two_bounds p).1⟩
@@ -912,26 +1001,44 @@ lemma degreeSix_piecewise
             have hx0' : JBound (σ x) 0 (-1 / 2 - w_two p) := hx0.bound.mono le_rfl (by linarith)
             have ht' : JExact (σ y - σ x) 0 (-1 / 2 - w_two p) := (hyb.sub hx0').exact ht
             have near := deg6_two_div hya.1 ht'
-            have heq_sub : 2 * σ y / (σ y - σ x) = (σ y + σ x) / (σ y - σ x) - -1 := by
-              rw [sub_neg_eq_add, div_add_one hne_sub]; congr 1; ring
-            rw [heq_sub] at near
+            have near_s : JBound (num / (σ y - σ x) - Shape.ε swap)
+                ((C.factorization p.val : ℝ) / 2) ((C.factorization p.val : ℝ) / 2 - 1) := by
+              cases swap <;> simp only [num, Bool.false_eq_true, ↓reduceIte]
+              · have heq : 2 * σ y / (σ y - σ x) = (σ y + σ x) / (σ y - σ x) - Shape.ε false := by
+                  simp only [Shape.ε, Bool.false_eq_true, ite_false, sub_neg_eq_add]
+                  rw [div_add_one hne_sub]; congr 1; ring
+                rwa [← heq]
+              · have heq : -(2 * σ y / (σ y - σ x)) = -(σ y + σ x) / (σ y - σ x) - Shape.ε true := by
+                  simp only [Shape.ε, ite_true]
+                  rw [div_sub_one hne_sub]; congr 1; ring
+                rw [← heq]; exact near.neg
             by_cases hp3' : p.val = 3
             · have hm11 : 11 ≤ C.factorization p.val := by omega
-              have hld0 : lowDeficit (C.factorization p.val) = 0 :=
-                lowDeficit_of_ge (by omega)
-              have hg_eq' : g p = 0.14718 * C.factorization p.val - Shape.hex.vd p.val - 1.5 := by
-                dsimp only [g, p3Corr]
-                rw [if_pos hp3', if_neg (by omega), hpb0, hbc, hld0]
-                simp only [Nat.cast_zero, mul_zero, zero_add, sub_zero]
-              have hloc := local_piecewise_p3_large (s := false) hp3' hm11 near hr ht
-              simp only [Bool.false_eq_true, ite_false] at hloc
-              rw [hg_eq']
-              exact ⟨hloc.1, mul_nonneg (by norm_num) (w_two_bounds p).1⟩
-            · have hg_eq : g p = 0.14718 * C.factorization p.val - lowDeficit (C.factorization p.val) - Shape.hex.vd p.val := by
-                simp [g, p3Corr, hp3', hpb0, hbc]
+              have hld0 : 0 ≤ SuranyiAsymptotic.blockDeficit B C swap p.val :=
+                SuranyiAsymptotic.blockDeficit_nonneg B C swap p.val
+              have hg_le : g p ≤ (if swap then (0.31718 : ℝ) else 0.14899) * C.factorization p.val -
+                  Shape.hex.vd p.val - 1.5 := by
+                dsimp only [g, p3Corr, cB, cC]
+                rw [if_pos hp3', if_neg (show ¬ (B * C).factorization p.val ≤ 10 by omega), hpb0]
+                cases swap <;> simp only [Bool.false_eq_true, ite_true, ite_false,
+                  Nat.cast_zero, mul_zero, zero_add] <;> linarith
+              by_cases hm26 : C.factorization p.val ≤ 26
+              · have hloc := local_piecewise_p3_mid (s := swap) hp3' hm11 hm26 near_s hr ht
+                exact ⟨hloc.1.mono hg_le, mul_nonneg (by norm_num) (w_two_bounds p).1⟩
+              · have hm27 : 27 ≤ C.factorization p.val := by omega
+                have hloc := local_piecewise_p3_large (s := swap) hp3' hm27 near_s hr ht
+                exact ⟨hloc.1.mono hg_le, mul_nonneg (by norm_num) (w_two_bounds p).1⟩
+            · have hg_eq : g p = (if swap then (0.31718 : ℝ) else 0.14899) * C.factorization p.val -
+                  (if swap then SuranyiAsymptotic.lowDeficitT (C.factorization p.val)
+                    else SuranyiAsymptotic.lowDeficitF (C.factorization p.val)) - Shape.hex.vd p.val := by
+                dsimp only [g, p3Corr, cB, cC]
+                unfold SuranyiAsymptotic.blockDeficit
+                rw [if_neg hp3', hpb0]
+                cases swap <;> simp [SuranyiAsymptotic.lowDeficitT,
+                  SuranyiAsymptotic.lowDeficitF, SuranyiAsymptotic.lowDeficitTQ,
+                  SuranyiAsymptotic.lowDeficitFQ]
               have hm : 1 ≤ C.factorization p.val := Nat.Prime.factorization_pos_of_dvd p.property hC.ne' hpc
-              have hloc := local_piecewise_active (s := false) hp3' hm near hr ht
-              simp only [Bool.false_eq_true, ite_false] at hloc
+              have hloc := local_piecewise_active (s := swap) hp3' hm near_s hr ht
               rw [hg_eq]
               exact ⟨hloc.1.mono (by linarith [Shape.hex.vd_nonneg p.val]),
                 mul_nonneg (by norm_num) (w_two_bounds p).1⟩
@@ -942,7 +1049,9 @@ lemma degreeSix_piecewise
             have hp3_ne : p.val ≠ 3 := by
               intro h3; apply hp3; exact ⟨h3, by rw [hbc0]; norm_num⟩
             have hg_eq : g p = -Shape.hex.vd p.val := by
-              simp [g, p3Corr, hp3_ne, hpb0, hpc0, hbc0, lowDeficit]
+              dsimp only [g, p3Corr]
+              rw [if_neg hp3_ne, hpb0, hpc0, SuranyiAsymptotic.blockDeficit_zero swap hpb0 hpc0]
+              ring
             rw [hg_eq]
             have hp2_ne : p.val ≠ 2 := by
               intro h2
@@ -951,26 +1060,31 @@ lemma degreeSix_piecewise
             have hw0 : w_two p = 0 := by simp [w_two, hp2_ne]
             have hx0 : JExact (σ x) 0 0 := by simpa [hw0] using deg6_input_zero hB hpb hx'
             have hy0 : JExact (σ y) 0 0 := by simpa [hw0] using deg6_input_zero hC hpc hy'
-            have hnum : JBound (σ y + σ x) 0 0 := hy0.bound.add hx0.bound
+            have hnum_b : JBound num 0 0 := by
+              cases swap <;> simp only [num, Bool.false_eq_true, ↓reduceIte]
+              · exact hy0.bound.add hx0.bound
+              · exact (hy0.bound.add hx0.bound).neg
             have hden : JExact (σ y - σ x) 0 0 := (hy0.bound.sub hx0.bound).exact ht
-            have hdiv : JExact ((σ y + σ x) / (σ y - σ x)) 0 (0 - 0) :=
-              ((hnum.div hden).mono le_rfl (by norm_num)).exact (by simpa using hr.div ht)
+            have hdiv : JExact (num / (σ y - σ x)) 0 (0 - 0) :=
+              ((hnum_b.div hden).mono le_rfl (by norm_num)).exact (by simpa using hr.div ht)
             refine ⟨.inactive (m := 0) (D := 0) hdiv (by norm_num) (le_min le_rfl ?_),
               mul_nonneg (by norm_num) (w_two_bounds p).1⟩
             have hvd0 : Shape.hex.vd p.val = 0 := by simp [Shape.vd, Shape.wild, Shape.n, hp3_ne]
             have hw3 : Shape.hex.wild p.val = 0 := by simp [Shape.wild, Shape.n, hp3_ne]
             rw [hvd0, hw3, show (Shape.hex.n : ℝ) = 3 by norm_num [Shape.n]]
             norm_num
-    · have : 10 ≤ L := le_max_right ..
+    · have hL88 : 8.8 ≤ L := le_max_right ..
+      have hlog2_gt : 0.65 < Real.log 2 := by beal_num
       rw [hc.eq]
-      linarith [Real.log_pos (show (1 : ℝ) < 2 by norm_num)]
+      linarith
   rw [hs.eq, card, show (Shape.hex.n : ℝ) * ((2 : ℕ) : ℝ) / 2 = 3 by norm_num [Shape.n]] at hb
-  have hov : Real.log 2 + Shape.hex.delta + max 0 (Real.log 3 + budget 4) + Real.log 3 / 2 ≤ 2.333 := by
+  have hov : Real.log 2 + Shape.hex.delta + max 0 (Real.log 3 + budget (361 / 100)) + Real.log 3 / 2 ≤ 2.27 := by
     simp only [Shape.delta, Shape.e, budget]; beal_num
-  change _ ≤ L + 8
+  change cB * Real.log B + cC * Real.log C
+      - ∑ p ∈ (B * C).primeFactors, SuranyiAsymptotic.blockDeficit B C swap p * Real.log p ≤ L + 7
   linarith [hb, hov, hp3_bound]
 
-/-! ## 3. Closure of `A < 700` for `k ≥ 16` -/
+/-! ## 3. `k ≤ 15` for `2 ≤ A < 700` -/
 
 private lemma factTR_eq (n acc : ℕ) :
     SuranyiSieve.factTR n acc = acc * n.factorial := by
@@ -1301,7 +1415,7 @@ private lemma suranyi_prod_of_eq {A B C : ℕ} (hA : 2 ≤ A) (hAB : A ≤ B) (h
     omega
   exact ⟨hprod, hk_le_A⟩
 
-/-! ## 4. Closure of All `A > 100000` (All `k ≥ 2` via Disjoint `Q`/`L`-Blocks, `a = 1`) -/
+/-! ## 4. The range `A > 100000` (all `k ≥ 2`, via `SuranyiAsymptotic.suranyi_gt_cutoff`) -/
 
 theorem suranyi_gt_100000
     (hg : Global Shape.Local)
@@ -1312,71 +1426,50 @@ theorem suranyi_gt_100000
   have hk2 : 2 ≤ k := by omega
   have hk_bd : (k : ℝ) < 1.004 * (Real.log A / Real.log 2) :=
     k_bound_of_v2_gt_100000 hA hAB hBC hEq
-  have hblocks : ∀ q ∈ SuranyiAsymptotic.blocks B k,
-      0.29906 * Real.log q.1 + 0.14718 * Real.log q.2
-        - ∑ p ∈ (q.1 * q.2).primeFactors,
-            SuranyiAsymptotic.lowDeficit ((q.1 * q.2).factorization p) * Real.log (p : ℝ)
-        ≤ max (Real.log q.2 / 3) 10 + 8 := by
-    intro q hq
-    have hv := SuranyiAsymptotic.blocks_valid B k q hq
-    exact degreeSix_piecewise hg hv.1 hv.2.1
+  have hblocks : ∀ e ∈ SuranyiAsymptotic.blocks B k,
+      (if e.swap then (0.14899 : ℝ) else 0.31718) * Real.log e.Q
+        + (if e.swap then (0.31718 : ℝ) else 0.14899) * Real.log e.L
+        - ∑ p ∈ (e.Q * e.L).primeFactors,
+            SuranyiAsymptotic.blockDeficit e.Q e.L e.swap p * Real.log (p : ℝ)
+        ≤ max (Real.log e.L / 3) 8.8 + 7 := by
+    intro e he
+    have hv := SuranyiAsymptotic.blocks_valid B k e he
+    exact degreeSix_piecewise e.swap hg hv.1 hv.2.1
   by_cases hk16 : 16 ≤ k
   · exact SuranyiAsymptotic.suranyi_gt_cutoff (by omega) hAB hk2 hk_le_A hprod
       (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨hk16, hA, hk_bd⟩))))) hblocks
   · push Not at hk16
     interval_cases k
-    · by_cases h580 : 580000 < A
-      · exact SuranyiAsymptotic.suranyi_gt_cutoff (by omega) hAB hk2 hk_le_A hprod
-          (Or.inl ⟨rfl, h580⟩) hblocks
-      · have hEq2 : A.factorial = (B + 1) * (B + 2) := by
-          simpa [Finset.prod_range_succ, mul_assoc] using hprod
-        exact SuranyiSieve.suranyi_k2_le_580000 (by omega) (by omega) hAB hEq2
+    · exact SuranyiAsymptotic.suranyi_gt_cutoff (by omega) hAB hk2 hk_le_A hprod
+        (Or.inl ⟨rfl, by omega⟩) hblocks
     · exact SuranyiAsymptotic.suranyi_gt_cutoff (by omega) hAB hk2 hk_le_A hprod
         (Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega, by omega⟩))) hblocks
-    · by_cases h580 : 580000 < A
-      · exact SuranyiAsymptotic.suranyi_gt_cutoff (by omega) hAB hk2 hk_le_A hprod
-          (Or.inr (Or.inl ⟨rfl, h580⟩)) hblocks
-      · have hEq4 : A.factorial = (B + 1) * (B + 2) * (B + 3) * (B + 4) := by
-          simpa [Finset.prod_range_succ, mul_assoc] using hprod
-        exact SuranyiSieve.suranyi_k4_le_580000 (by omega) (by omega) hAB hEq4
-    · by_cases h112 : 112000 < A
-      · exact SuranyiAsymptotic.suranyi_gt_cutoff (by omega) hAB hk2 hk_le_A hprod
-          (Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega, h112⟩)))) hblocks
-      · exact SuranyiSieve.suranyi_mod2_le_112000 (by simp) (by omega) (by omega) hAB hprod
+    · exact SuranyiAsymptotic.suranyi_gt_cutoff (by omega) hAB hk2 hk_le_A hprod
+        (Or.inr (Or.inl ⟨rfl, by omega⟩)) hblocks
+    · exact SuranyiAsymptotic.suranyi_gt_cutoff (by omega) hAB hk2 hk_le_A hprod
+        (Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega, by omega⟩)))) hblocks
     · exact SuranyiAsymptotic.suranyi_gt_cutoff (by omega) hAB hk2 hk_le_A hprod
         (Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega, by omega⟩))) hblocks
-    · by_cases h165 : 165000 < A
-      · exact SuranyiAsymptotic.suranyi_gt_cutoff (by omega) hAB hk2 hk_le_A hprod
-          (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega, h165⟩))))) hblocks
-      · exact SuranyiSieve.suranyi_mod1_le_165000 (by simp) (by omega) (by omega) hAB hprod
-    · by_cases h112 : 112000 < A
-      · exact SuranyiAsymptotic.suranyi_gt_cutoff (by omega) hAB hk2 hk_le_A hprod
-          (Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega, h112⟩)))) hblocks
-      · exact SuranyiSieve.suranyi_mod2_le_112000 (by simp) (by omega) (by omega) hAB hprod
+    · exact SuranyiAsymptotic.suranyi_gt_cutoff (by omega) hAB hk2 hk_le_A hprod
+        (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega, by omega⟩))))) hblocks
+    · exact SuranyiAsymptotic.suranyi_gt_cutoff (by omega) hAB hk2 hk_le_A hprod
+        (Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega, by omega⟩)))) hblocks
     · exact SuranyiAsymptotic.suranyi_gt_cutoff (by omega) hAB hk2 hk_le_A hprod
         (Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega, by omega⟩))) hblocks
-    · by_cases h165 : 165000 < A
-      · exact SuranyiAsymptotic.suranyi_gt_cutoff (by omega) hAB hk2 hk_le_A hprod
-          (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega, h165⟩))))) hblocks
-      · exact SuranyiSieve.suranyi_mod1_le_165000 (by simp) (by omega) (by omega) hAB hprod
-    · by_cases h112 : 112000 < A
-      · exact SuranyiAsymptotic.suranyi_gt_cutoff (by omega) hAB hk2 hk_le_A hprod
-          (Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega, h112⟩)))) hblocks
-      · exact SuranyiSieve.suranyi_mod2_le_112000 (by simp) (by omega) (by omega) hAB hprod
+    · exact SuranyiAsymptotic.suranyi_gt_cutoff (by omega) hAB hk2 hk_le_A hprod
+        (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega, by omega⟩))))) hblocks
+    · exact SuranyiAsymptotic.suranyi_gt_cutoff (by omega) hAB hk2 hk_le_A hprod
+        (Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega, by omega⟩)))) hblocks
     · exact SuranyiAsymptotic.suranyi_gt_cutoff (by omega) hAB hk2 hk_le_A hprod
         (Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega, by omega⟩))) hblocks
-    · by_cases h165 : 165000 < A
-      · exact SuranyiAsymptotic.suranyi_gt_cutoff (by omega) hAB hk2 hk_le_A hprod
-          (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega, h165⟩))))) hblocks
-      · exact SuranyiSieve.suranyi_mod1_le_165000 (by simp) (by omega) (by omega) hAB hprod
-    · by_cases h112 : 112000 < A
-      · exact SuranyiAsymptotic.suranyi_gt_cutoff (by omega) hAB hk2 hk_le_A hprod
-          (Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega, h112⟩)))) hblocks
-      · exact SuranyiSieve.suranyi_mod2_le_112000 (by simp) (by omega) (by omega) hAB hprod
+    · exact SuranyiAsymptotic.suranyi_gt_cutoff (by omega) hAB hk2 hk_le_A hprod
+        (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega, by omega⟩))))) hblocks
+    · exact SuranyiAsymptotic.suranyi_gt_cutoff (by omega) hAB hk2 hk_le_A hprod
+        (Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega, by omega⟩)))) hblocks
     · exact SuranyiAsymptotic.suranyi_gt_cutoff (by omega) hAB hk2 hk_le_A hprod
         (Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega, by omega⟩))) hblocks
 
-/-! ## 5. Closure of `A ≤ 100000` (Kernel-Checked Modular Certificates) -/
+/-! ## 5. The range `A ≤ 100000` (`suranyi_gt_cutoff` above each cutoff, kernel-checked sieves below) -/
 
 theorem suranyi_le_100000
     (hg : Global Shape.Local)
@@ -1391,62 +1484,90 @@ theorem suranyi_le_100000
     by_cases h700 : 700 ≤ A
     · exact k_bound_of_v2_le_100000 h700 hA_le hAB hBC hEq
     · exact k_bound_of_v2_lt_700 hA (by omega) hAB hBC hEq
-  have hblocks : ∀ q ∈ SuranyiAsymptotic.blocks B k,
-      0.29906 * Real.log q.1 + 0.14718 * Real.log q.2
-        - ∑ p ∈ (q.1 * q.2).primeFactors,
-            SuranyiAsymptotic.lowDeficit ((q.1 * q.2).factorization p) * Real.log (p : ℝ)
-        ≤ max (Real.log q.2 / 3) 10 + 8 := by
-    intro q hq
-    have hv := SuranyiAsymptotic.blocks_valid B k q hq
-    exact degreeSix_piecewise hg hv.1 hv.2.1
+  have hblocks : ∀ e ∈ SuranyiAsymptotic.blocks B k,
+      (if e.swap then (0.14899 : ℝ) else 0.31718) * Real.log e.Q
+        + (if e.swap then (0.31718 : ℝ) else 0.14899) * Real.log e.L
+        - ∑ p ∈ (e.Q * e.L).primeFactors,
+            SuranyiAsymptotic.blockDeficit e.Q e.L e.swap p * Real.log (p : ℝ)
+        ≤ max (Real.log e.L / 3) 8.8 + 7 := by
+    intro e he
+    have hv := SuranyiAsymptotic.blocks_valid B k e he
+    exact degreeSix_piecewise e.swap hg hv.1 hv.2.1
   interval_cases k
-  · have hEq2 : A.factorial = (B + 1) * (B + 2) := by
-      simpa [Finset.prod_range_succ, mul_assoc] using hprod
-    exact False.elim (SuranyiSieve.suranyi_k2_le_580000 hA (by omega) hAB hEq2)
-  · by_cases h55 : 55000 < A
+  · by_cases h45 : 45000 < A
     · exact False.elim (SuranyiAsymptotic.suranyi_gt_cutoff (by omega) hAB hk2 hk_le_A hprod
-        (Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega, h55⟩))) hblocks)
-    · have hsol := SuranyiSieve.suranyi_mod0_le_55000 (by simp) hA (by omega) hAB hprod
+        (Or.inl ⟨rfl, h45⟩) hblocks)
+    · have hEq2 : A.factorial = (B + 1) * (B + 2) := by
+        simpa [Finset.prod_range_succ, mul_assoc] using hprod
+      exact False.elim (SuranyiSieve.suranyi_k2_le_45000 hA (by omega) hAB hEq2)
+  · by_cases h6 : 6000 < A
+    · exact False.elim (SuranyiAsymptotic.suranyi_gt_cutoff (by omega) hAB hk2 hk_le_A hprod
+        (Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega, h6⟩))) hblocks)
+    · have hsol := SuranyiSieve.suranyi_mod0_le_6000 (by simp) hA (by omega) hAB hprod
       rcases hsol with ⟨rfl, rfl, hk3⟩
       have hC10 : C = 10 := by omega
       subst hC10
       rfl
-  · have hEq4 : A.factorial = (B + 1) * (B + 2) * (B + 3) * (B + 4) := by
-      simpa [Finset.prod_range_succ, mul_assoc] using hprod
-    exact False.elim (SuranyiSieve.suranyi_k4_le_580000 hA (by omega) hAB hEq4)
-  · exact False.elim (SuranyiSieve.suranyi_mod2_le_112000 (by simp) hA (by omega) hAB hprod)
-  · by_cases h55 : 55000 < A
+  · by_cases h15 : 15000 < A
     · exact False.elim (SuranyiAsymptotic.suranyi_gt_cutoff (by omega) hAB hk2 hk_le_A hprod
-        (Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega, h55⟩))) hblocks)
-    · have hsol := SuranyiSieve.suranyi_mod0_le_55000 (by simp) hA (by omega) hAB hprod
+        (Or.inr (Or.inl ⟨rfl, h15⟩)) hblocks)
+    · have hEq4 : A.factorial = (B + 1) * (B + 2) * (B + 3) * (B + 4) := by
+        simpa [Finset.prod_range_succ, mul_assoc] using hprod
+      exact False.elim (SuranyiSieve.suranyi_k4_le_15000 hA (by omega) hAB hEq4)
+  · by_cases h11 : 11000 < A
+    · exact False.elim (SuranyiAsymptotic.suranyi_gt_cutoff (by omega) hAB hk2 hk_le_A hprod
+        (Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega, h11⟩)))) hblocks)
+    · exact False.elim (SuranyiSieve.suranyi_mod2_le_11000 (by simp) hA (by omega) hAB hprod)
+  · by_cases h6 : 6000 < A
+    · exact False.elim (SuranyiAsymptotic.suranyi_gt_cutoff (by omega) hAB hk2 hk_le_A hprod
+        (Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega, h6⟩))) hblocks)
+    · have hsol := SuranyiSieve.suranyi_mod0_le_6000 (by simp) hA (by omega) hAB hprod
       rcases hsol with ⟨_, _, hk3⟩
       omega
-  · exact False.elim (SuranyiSieve.suranyi_mod1_le_165000 (by simp) hA (by omega) hAB hprod)
-  · exact False.elim (SuranyiSieve.suranyi_mod2_le_112000 (by simp) hA (by omega) hAB hprod)
-  · by_cases h55 : 55000 < A
+  · by_cases h10 : 10000 < A
     · exact False.elim (SuranyiAsymptotic.suranyi_gt_cutoff (by omega) hAB hk2 hk_le_A hprod
-        (Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega, h55⟩))) hblocks)
-    · have hsol := SuranyiSieve.suranyi_mod0_le_55000 (by simp) hA (by omega) hAB hprod
+        (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega, h10⟩))))) hblocks)
+    · exact False.elim (SuranyiSieve.suranyi_mod1_le_10000 (by simp) hA (by omega) hAB hprod)
+  · by_cases h11 : 11000 < A
+    · exact False.elim (SuranyiAsymptotic.suranyi_gt_cutoff (by omega) hAB hk2 hk_le_A hprod
+        (Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega, h11⟩)))) hblocks)
+    · exact False.elim (SuranyiSieve.suranyi_mod2_le_11000 (by simp) hA (by omega) hAB hprod)
+  · by_cases h6 : 6000 < A
+    · exact False.elim (SuranyiAsymptotic.suranyi_gt_cutoff (by omega) hAB hk2 hk_le_A hprod
+        (Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega, h6⟩))) hblocks)
+    · have hsol := SuranyiSieve.suranyi_mod0_le_6000 (by simp) hA (by omega) hAB hprod
       rcases hsol with ⟨_, _, hk3⟩
       omega
-  · exact False.elim (SuranyiSieve.suranyi_mod1_le_165000 (by simp) hA (by omega) hAB hprod)
-  · exact False.elim (SuranyiSieve.suranyi_mod2_le_112000 (by simp) hA (by omega) hAB hprod)
-  · by_cases h55 : 55000 < A
+  · by_cases h10 : 10000 < A
     · exact False.elim (SuranyiAsymptotic.suranyi_gt_cutoff (by omega) hAB hk2 hk_le_A hprod
-        (Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega, h55⟩))) hblocks)
-    · have hsol := SuranyiSieve.suranyi_mod0_le_55000 (by simp) hA (by omega) hAB hprod
+        (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega, h10⟩))))) hblocks)
+    · exact False.elim (SuranyiSieve.suranyi_mod1_le_10000 (by simp) hA (by omega) hAB hprod)
+  · by_cases h11 : 11000 < A
+    · exact False.elim (SuranyiAsymptotic.suranyi_gt_cutoff (by omega) hAB hk2 hk_le_A hprod
+        (Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega, h11⟩)))) hblocks)
+    · exact False.elim (SuranyiSieve.suranyi_mod2_le_11000 (by simp) hA (by omega) hAB hprod)
+  · by_cases h6 : 6000 < A
+    · exact False.elim (SuranyiAsymptotic.suranyi_gt_cutoff (by omega) hAB hk2 hk_le_A hprod
+        (Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega, h6⟩))) hblocks)
+    · have hsol := SuranyiSieve.suranyi_mod0_le_6000 (by simp) hA (by omega) hAB hprod
       rcases hsol with ⟨_, _, hk3⟩
       omega
-  · exact False.elim (SuranyiSieve.suranyi_mod1_le_165000 (by simp) hA (by omega) hAB hprod)
-  · exact False.elim (SuranyiSieve.suranyi_mod2_le_112000 (by simp) hA (by omega) hAB hprod)
-  · by_cases h55 : 55000 < A
+  · by_cases h10 : 10000 < A
     · exact False.elim (SuranyiAsymptotic.suranyi_gt_cutoff (by omega) hAB hk2 hk_le_A hprod
-        (Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega, h55⟩))) hblocks)
-    · have hsol := SuranyiSieve.suranyi_mod0_le_55000 (by simp) hA (by omega) hAB hprod
+        (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega, h10⟩))))) hblocks)
+    · exact False.elim (SuranyiSieve.suranyi_mod1_le_10000 (by simp) hA (by omega) hAB hprod)
+  · by_cases h11 : 11000 < A
+    · exact False.elim (SuranyiAsymptotic.suranyi_gt_cutoff (by omega) hAB hk2 hk_le_A hprod
+        (Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega, h11⟩)))) hblocks)
+    · exact False.elim (SuranyiSieve.suranyi_mod2_le_11000 (by simp) hA (by omega) hAB hprod)
+  · by_cases h6 : 6000 < A
+    · exact False.elim (SuranyiAsymptotic.suranyi_gt_cutoff (by omega) hAB hk2 hk_le_A hprod
+        (Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega, h6⟩))) hblocks)
+    · have hsol := SuranyiSieve.suranyi_mod0_le_6000 (by simp) hA (by omega) hAB hprod
       rcases hsol with ⟨_, _, hk3⟩
       omega
 
-/-! ## 6. Complete Closure of Surányi's Conjecture -/
+/-! ## 6. Surányi's conjecture -/
 
 theorem suranyi_complete
     {A B C : ℕ} (hA : 2 ≤ A) (hAB : A ≤ B) (hBC : B + 2 ≤ C)

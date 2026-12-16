@@ -4,12 +4,12 @@ project:
   name: "Surányi's Conjecture (Erdős Problem 373, suranyi variant)"
   description: >-
     Complete Lean 4 proof of Surányi's Conjecture (`Erdos373.erdos_373.variants.suranyi`):
-    the only solution in natural numbers to A! * B! = C! with 2 ≤ A ≤ B and B + 2 ≤ C
-    is (A, B, C) = (6, 7, 10). The asymptotic regime above bounded finite cutoffs uses
-    2-adic Legendre compression, an elementary Chebyshev bound on θ(x) and ψ(x),
-    disjoint (2,3)-block decompositions, and the local/spectral degree-six machinery of
-    `OAI.NumberTheory.Beal` from `openai/math`; the remaining finite range is eliminated
-    by pure-kernel (`decide +kernel`) modular sieves and CRT-packed passes.
+    the only solution in natural numbers to n! = a! * b! with 1 < n, 1 < a, 1 < b ≤ a,
+    and a + 1 ≠ n is (10, 7, 6). Writing A = b, B = a, C = n, and k = C - B ≥ 2, the
+    proof combines 2-adic Legendre compression on v₂(A!) = v₂((B+1)⋯(B+k)), elementary
+    Chebyshev bounds on θ(x) and ψ(x), disjoint (2, 3)-block prime-sum estimates from
+    `OAI.NumberTheory.Beal` (`openai/math`), and pure-kernel (`decide +kernel`) CRT and
+    bitset modular sieves covering the remaining finite regime.
   authors:
     - "Siddhartha Mahajan"
   license: "Apache-2.0"
@@ -24,35 +24,40 @@ classification:
     - "11N05"
 sources:
   - title: "Surányi's conjecture (Erdős Problem 373, variant suranyi)"
+    authors:
+      - "Siddhartha Mahajan"
     type: "original-proof"
-    relationship: "independently-proves"
+    relationship: "other"
     note: >-
-      Proves `Erdos373.erdos_373.variants.suranyi` unconditionally relative to standard Lean
-      axioms by combining OAI's `OAI.NumberTheory.Beal` local/spectral bounds with elementary
-      Chebyshev estimates and pure-kernel modular sieves.
+      Original Lean 4 proof of `Erdos373.erdos_373.variants.suranyi` combining 2-adic
+      Legendre compression, elementary Chebyshev prime-sum bounds, pure-kernel modular sieves,
+      and the local/spectral degree-six machinery of `OAI.NumberTheory.Beal` from `openai/math`.
   - title: "Erdős Problem 373"
     authors:
       - "Thomas F. Bloom"
     type: "web post"
     id: "https://www.erdosproblems.com/373"
     relationship: "background"
-    note: "Problem statement and historical background for Erdős #373 and Surányi's conjecture."
-  - title: "google-deepmind/formal-conjectures (`FormalConjectures/ErdosProblems/373.lean`)"
+    note: "Problem statement and literature background for Erdős #373 and Surányi's conjecture."
+  - title: "Formal Conjectures: FormalConjectures/ErdosProblems/373.lean"
     type: "web post"
     id: "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/373.lean"
-    relationship: "formalizes"
-    note: "Verbatim target statement `Erdos373.erdos_373.variants.suranyi`."
+    relationship: "background"
+    note: "Upstream formalization of the target theorem `Erdos373.erdos_373.variants.suranyi`."
 related_formalizations:
   - id: "https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean"
-    revision: "d8a83e95f2784780115951f4e26343f0de305676"
     relationship: "builds-on"
     note: >-
       Imports `OAI.NumberTheory.Beal.*` (806-module transitive closure copied under `OAI/`,
-      Apache-2.0, adapted cleanly to Lean v4.35.0-rc2 / Mathlib 06535612 as noted in `OAI/PATCHES.md`).
+      Apache-2.0, adapted to Lean v4.35.0-rc2 / Mathlib 06535612 as documented in `OAI/PATCHES.md`).
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/373.lean"
+    relationship: "addresses"
+    note: "Closes `Erdos373.erdos_373.variants.suranyi`."
 status:
   scope: >-
-    Proves `Erdos373.erdos_373.variants.suranyi` with zero `sorry`s, zero `native_decide`,
-    and only standard axioms `[propext, Classical.choice, Quot.sound]`.
+    Proves `Erdos373.erdos_373.variants.suranyi` (the two-factor case A! * B! = C!) with
+    zero `sorry`s, zero `native_decide`, and only `[propext, Classical.choice, Quot.sound]`.
+    Does not settle general Erdős #373 (arbitrary numbers of factorials).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -76,12 +81,14 @@ automation:
         - "Gemini 4 Hydrogen"
       notes: >-
         Lean formalization, modular sieve generator (`generate_sieves.py`), and proof engineering
-        developed interactively; all finite sieve certificates checked purely inside Lean's kernel (`decide +kernel`).
+        developed with AI assistance; all finite sieve certificates are checked purely inside
+        Lean's kernel (`decide +kernel`).
 fidelity:
   divergences: "None: `Challenge.lean` reproduces `Erdos373.erdos_373.variants.suranyi` verbatim from `formal-conjectures`."
 review:
   status: "self-assessed"
   notes: >-
-    Compiled under Lean v4.35.0-rc2 with `#print axioms` confirming `[propext, Classical.choice, Quot.sound]`
-    and `0` occurrences of `sorry` or `native_decide`. Underlying `OAI.NumberTheory.Beal` claims in
-    `openai/math` have passed Lean kernel checks and are pending independent human peer review.
+    Compiled under Lean v4.35.0-rc2, passed `lake comparator` (`Lean default kernel accepts
+    the solution`), with `#print axioms` confirming `[propext, Classical.choice, Quot.sound]`.
+    Note: the `OAI.NumberTheory.Beal` spectral/local theorems from `openai/math` compile
+    cleanly under standard Lean axioms and are awaiting independent human peer review.

@@ -92,263 +92,263 @@ namespace SuranyiSieve
 
 
 
-private lemma cov_3_00 : allCover leaf_3_00 3 55609 4 55609 0 = true := by
-  have hcov : allCoverOdd leaf_3_00 3 55609 4 27804 0 = true := by
+private lemma cov_3_00 : allCover leaf_3_00 3 55609 55609 0 = true := by
+  have hcov : allCoverOdd leaf_3_00 3 55609 27804 0 = true := by
     have h0 := leaf_3_00_c0
-    have h1 : allCoverOdd leaf_3_00 3 55609 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_00_c1]
-    have h2 : allCoverOdd leaf_3_00 3 55609 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_00_c2]
-    have h3 : allCoverOdd leaf_3_00 3 55609 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_00_c3]
-    have h4 : allCoverOdd leaf_3_00 3 55609 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_00_c4]
-    have h5 : allCoverOdd leaf_3_00 3 55609 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_00_c5]
-    have h6 : allCoverOdd leaf_3_00 3 55609 4 27804 0 = true := by rw [show 27804 = 24000 + 3804 by rfl, allCoverOdd_add]; simp [h5, leaf_3_00_c6]
+    have h1 : allCoverOdd leaf_3_00 3 55609 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_00_c1]
+    have h2 : allCoverOdd leaf_3_00 3 55609 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_00_c2]
+    have h3 : allCoverOdd leaf_3_00 3 55609 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_00_c3]
+    have h4 : allCoverOdd leaf_3_00 3 55609 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_00_c4]
+    have h5 : allCoverOdd leaf_3_00 3 55609 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_00_c5]
+    have h6 : allCoverOdd leaf_3_00 3 55609 27804 0 = true := by rw [show 27804 = 24000 + 3804 by rfl, allCoverOdd_add]; simp [h5, leaf_3_00_c6]
     exact h6
-  exact allCover_of_odd leaf_3_00 3 55609 4 (by decide) (by simp) leaf_3_00_zero hcov
+  exact allCover_of_odd leaf_3_00 3 55609 (by decide) (by simp) leaf_3_00_zero hcov
 
-private lemma cov_3_01 : allCover leaf_3_01 3 55373 4 55373 0 = true := by
-  have hcov : allCoverOdd leaf_3_01 3 55373 4 27686 0 = true := by
+private lemma cov_3_01 : allCover leaf_3_01 3 55373 55373 0 = true := by
+  have hcov : allCoverOdd leaf_3_01 3 55373 27686 0 = true := by
     have h0 := leaf_3_01_c0
-    have h1 : allCoverOdd leaf_3_01 3 55373 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_01_c1]
-    have h2 : allCoverOdd leaf_3_01 3 55373 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_01_c2]
-    have h3 : allCoverOdd leaf_3_01 3 55373 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_01_c3]
-    have h4 : allCoverOdd leaf_3_01 3 55373 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_01_c4]
-    have h5 : allCoverOdd leaf_3_01 3 55373 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_01_c5]
-    have h6 : allCoverOdd leaf_3_01 3 55373 4 27686 0 = true := by rw [show 27686 = 24000 + 3686 by rfl, allCoverOdd_add]; simp [h5, leaf_3_01_c6]
+    have h1 : allCoverOdd leaf_3_01 3 55373 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_01_c1]
+    have h2 : allCoverOdd leaf_3_01 3 55373 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_01_c2]
+    have h3 : allCoverOdd leaf_3_01 3 55373 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_01_c3]
+    have h4 : allCoverOdd leaf_3_01 3 55373 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_01_c4]
+    have h5 : allCoverOdd leaf_3_01 3 55373 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_01_c5]
+    have h6 : allCoverOdd leaf_3_01 3 55373 27686 0 = true := by rw [show 27686 = 24000 + 3686 by rfl, allCoverOdd_add]; simp [h5, leaf_3_01_c6]
     exact h6
-  exact allCover_of_odd leaf_3_01 3 55373 4 (by decide) (by simp) leaf_3_01_zero hcov
+  exact allCover_of_odd leaf_3_01 3 55373 (by decide) (by simp) leaf_3_01_zero hcov
 
-private lemma cov_3_02 : allCover leaf_3_02 3 55291 4 55291 0 = true := by
-  have hcov : allCoverOdd leaf_3_02 3 55291 4 27645 0 = true := by
+private lemma cov_3_02 : allCover leaf_3_02 3 55291 55291 0 = true := by
+  have hcov : allCoverOdd leaf_3_02 3 55291 27645 0 = true := by
     have h0 := leaf_3_02_c0
-    have h1 : allCoverOdd leaf_3_02 3 55291 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_02_c1]
-    have h2 : allCoverOdd leaf_3_02 3 55291 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_02_c2]
-    have h3 : allCoverOdd leaf_3_02 3 55291 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_02_c3]
-    have h4 : allCoverOdd leaf_3_02 3 55291 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_02_c4]
-    have h5 : allCoverOdd leaf_3_02 3 55291 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_02_c5]
-    have h6 : allCoverOdd leaf_3_02 3 55291 4 27645 0 = true := by rw [show 27645 = 24000 + 3645 by rfl, allCoverOdd_add]; simp [h5, leaf_3_02_c6]
+    have h1 : allCoverOdd leaf_3_02 3 55291 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_02_c1]
+    have h2 : allCoverOdd leaf_3_02 3 55291 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_02_c2]
+    have h3 : allCoverOdd leaf_3_02 3 55291 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_02_c3]
+    have h4 : allCoverOdd leaf_3_02 3 55291 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_02_c4]
+    have h5 : allCoverOdd leaf_3_02 3 55291 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_02_c5]
+    have h6 : allCoverOdd leaf_3_02 3 55291 27645 0 = true := by rw [show 27645 = 24000 + 3645 by rfl, allCoverOdd_add]; simp [h5, leaf_3_02_c6]
     exact h6
-  exact allCover_of_odd leaf_3_02 3 55291 4 (by decide) (by simp) leaf_3_02_zero hcov
+  exact allCover_of_odd leaf_3_02 3 55291 (by decide) (by simp) leaf_3_02_zero hcov
 
-private lemma cov_3_03 : allCover leaf_3_03 3 55219 4 55219 0 = true := by
-  have hcov : allCoverOdd leaf_3_03 3 55219 4 27609 0 = true := by
+private lemma cov_3_03 : allCover leaf_3_03 3 55219 55219 0 = true := by
+  have hcov : allCoverOdd leaf_3_03 3 55219 27609 0 = true := by
     have h0 := leaf_3_03_c0
-    have h1 : allCoverOdd leaf_3_03 3 55219 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_03_c1]
-    have h2 : allCoverOdd leaf_3_03 3 55219 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_03_c2]
-    have h3 : allCoverOdd leaf_3_03 3 55219 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_03_c3]
-    have h4 : allCoverOdd leaf_3_03 3 55219 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_03_c4]
-    have h5 : allCoverOdd leaf_3_03 3 55219 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_03_c5]
-    have h6 : allCoverOdd leaf_3_03 3 55219 4 27609 0 = true := by rw [show 27609 = 24000 + 3609 by rfl, allCoverOdd_add]; simp [h5, leaf_3_03_c6]
+    have h1 : allCoverOdd leaf_3_03 3 55219 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_03_c1]
+    have h2 : allCoverOdd leaf_3_03 3 55219 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_03_c2]
+    have h3 : allCoverOdd leaf_3_03 3 55219 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_03_c3]
+    have h4 : allCoverOdd leaf_3_03 3 55219 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_03_c4]
+    have h5 : allCoverOdd leaf_3_03 3 55219 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_03_c5]
+    have h6 : allCoverOdd leaf_3_03 3 55219 27609 0 = true := by rw [show 27609 = 24000 + 3609 by rfl, allCoverOdd_add]; simp [h5, leaf_3_03_c6]
     exact h6
-  exact allCover_of_odd leaf_3_03 3 55219 4 (by decide) (by simp) leaf_3_03_zero hcov
+  exact allCover_of_odd leaf_3_03 3 55219 (by decide) (by simp) leaf_3_03_zero hcov
 
-private lemma cov_3_04 : allCover leaf_3_04 3 55673 4 55673 0 = true := by
-  have hcov : allCoverOdd leaf_3_04 3 55673 4 27836 0 = true := by
+private lemma cov_3_04 : allCover leaf_3_04 3 55673 55673 0 = true := by
+  have hcov : allCoverOdd leaf_3_04 3 55673 27836 0 = true := by
     have h0 := leaf_3_04_c0
-    have h1 : allCoverOdd leaf_3_04 3 55673 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_04_c1]
-    have h2 : allCoverOdd leaf_3_04 3 55673 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_04_c2]
-    have h3 : allCoverOdd leaf_3_04 3 55673 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_04_c3]
-    have h4 : allCoverOdd leaf_3_04 3 55673 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_04_c4]
-    have h5 : allCoverOdd leaf_3_04 3 55673 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_04_c5]
-    have h6 : allCoverOdd leaf_3_04 3 55673 4 27836 0 = true := by rw [show 27836 = 24000 + 3836 by rfl, allCoverOdd_add]; simp [h5, leaf_3_04_c6]
+    have h1 : allCoverOdd leaf_3_04 3 55673 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_04_c1]
+    have h2 : allCoverOdd leaf_3_04 3 55673 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_04_c2]
+    have h3 : allCoverOdd leaf_3_04 3 55673 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_04_c3]
+    have h4 : allCoverOdd leaf_3_04 3 55673 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_04_c4]
+    have h5 : allCoverOdd leaf_3_04 3 55673 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_04_c5]
+    have h6 : allCoverOdd leaf_3_04 3 55673 27836 0 = true := by rw [show 27836 = 24000 + 3836 by rfl, allCoverOdd_add]; simp [h5, leaf_3_04_c6]
     exact h6
-  exact allCover_of_odd leaf_3_04 3 55673 4 (by decide) (by simp) leaf_3_04_zero hcov
+  exact allCover_of_odd leaf_3_04 3 55673 (by decide) (by simp) leaf_3_04_zero hcov
 
-private lemma cov_3_05 : allCover leaf_3_05 3 55589 4 55589 0 = true := by
-  have hcov : allCoverOdd leaf_3_05 3 55589 4 27794 0 = true := by
+private lemma cov_3_05 : allCover leaf_3_05 3 55589 55589 0 = true := by
+  have hcov : allCoverOdd leaf_3_05 3 55589 27794 0 = true := by
     have h0 := leaf_3_05_c0
-    have h1 : allCoverOdd leaf_3_05 3 55589 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_05_c1]
-    have h2 : allCoverOdd leaf_3_05 3 55589 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_05_c2]
-    have h3 : allCoverOdd leaf_3_05 3 55589 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_05_c3]
-    have h4 : allCoverOdd leaf_3_05 3 55589 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_05_c4]
-    have h5 : allCoverOdd leaf_3_05 3 55589 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_05_c5]
-    have h6 : allCoverOdd leaf_3_05 3 55589 4 27794 0 = true := by rw [show 27794 = 24000 + 3794 by rfl, allCoverOdd_add]; simp [h5, leaf_3_05_c6]
+    have h1 : allCoverOdd leaf_3_05 3 55589 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_05_c1]
+    have h2 : allCoverOdd leaf_3_05 3 55589 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_05_c2]
+    have h3 : allCoverOdd leaf_3_05 3 55589 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_05_c3]
+    have h4 : allCoverOdd leaf_3_05 3 55589 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_05_c4]
+    have h5 : allCoverOdd leaf_3_05 3 55589 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_05_c5]
+    have h6 : allCoverOdd leaf_3_05 3 55589 27794 0 = true := by rw [show 27794 = 24000 + 3794 by rfl, allCoverOdd_add]; simp [h5, leaf_3_05_c6]
     exact h6
-  exact allCover_of_odd leaf_3_05 3 55589 4 (by decide) (by simp) leaf_3_05_zero hcov
+  exact allCover_of_odd leaf_3_05 3 55589 (by decide) (by simp) leaf_3_05_zero hcov
 
-private lemma cov_3_06 : allCover leaf_3_06 3 55163 4 55163 0 = true := by
-  have hcov : allCoverOdd leaf_3_06 3 55163 4 27581 0 = true := by
+private lemma cov_3_06 : allCover leaf_3_06 3 55163 55163 0 = true := by
+  have hcov : allCoverOdd leaf_3_06 3 55163 27581 0 = true := by
     have h0 := leaf_3_06_c0
-    have h1 : allCoverOdd leaf_3_06 3 55163 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_06_c1]
-    have h2 : allCoverOdd leaf_3_06 3 55163 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_06_c2]
-    have h3 : allCoverOdd leaf_3_06 3 55163 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_06_c3]
-    have h4 : allCoverOdd leaf_3_06 3 55163 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_06_c4]
-    have h5 : allCoverOdd leaf_3_06 3 55163 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_06_c5]
-    have h6 : allCoverOdd leaf_3_06 3 55163 4 27581 0 = true := by rw [show 27581 = 24000 + 3581 by rfl, allCoverOdd_add]; simp [h5, leaf_3_06_c6]
+    have h1 : allCoverOdd leaf_3_06 3 55163 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_06_c1]
+    have h2 : allCoverOdd leaf_3_06 3 55163 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_06_c2]
+    have h3 : allCoverOdd leaf_3_06 3 55163 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_06_c3]
+    have h4 : allCoverOdd leaf_3_06 3 55163 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_06_c4]
+    have h5 : allCoverOdd leaf_3_06 3 55163 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_06_c5]
+    have h6 : allCoverOdd leaf_3_06 3 55163 27581 0 = true := by rw [show 27581 = 24000 + 3581 by rfl, allCoverOdd_add]; simp [h5, leaf_3_06_c6]
     exact h6
-  exact allCover_of_odd leaf_3_06 3 55163 4 (by decide) (by simp) leaf_3_06_zero hcov
+  exact allCover_of_odd leaf_3_06 3 55163 (by decide) (by simp) leaf_3_06_zero hcov
 
-private lemma cov_3_07 : allCover leaf_3_07 3 55441 4 55441 0 = true := by
-  have hcov : allCoverOdd leaf_3_07 3 55441 4 27720 0 = true := by
+private lemma cov_3_07 : allCover leaf_3_07 3 55441 55441 0 = true := by
+  have hcov : allCoverOdd leaf_3_07 3 55441 27720 0 = true := by
     have h0 := leaf_3_07_c0
-    have h1 : allCoverOdd leaf_3_07 3 55441 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_07_c1]
-    have h2 : allCoverOdd leaf_3_07 3 55441 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_07_c2]
-    have h3 : allCoverOdd leaf_3_07 3 55441 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_07_c3]
-    have h4 : allCoverOdd leaf_3_07 3 55441 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_07_c4]
-    have h5 : allCoverOdd leaf_3_07 3 55441 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_07_c5]
-    have h6 : allCoverOdd leaf_3_07 3 55441 4 27720 0 = true := by rw [show 27720 = 24000 + 3720 by rfl, allCoverOdd_add]; simp [h5, leaf_3_07_c6]
+    have h1 : allCoverOdd leaf_3_07 3 55441 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_07_c1]
+    have h2 : allCoverOdd leaf_3_07 3 55441 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_07_c2]
+    have h3 : allCoverOdd leaf_3_07 3 55441 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_07_c3]
+    have h4 : allCoverOdd leaf_3_07 3 55441 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_07_c4]
+    have h5 : allCoverOdd leaf_3_07 3 55441 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_07_c5]
+    have h6 : allCoverOdd leaf_3_07 3 55441 27720 0 = true := by rw [show 27720 = 24000 + 3720 by rfl, allCoverOdd_add]; simp [h5, leaf_3_07_c6]
     exact h6
-  exact allCover_of_odd leaf_3_07 3 55441 4 (by decide) (by simp) leaf_3_07_zero hcov
+  exact allCover_of_odd leaf_3_07 3 55441 (by decide) (by simp) leaf_3_07_zero hcov
 
-private lemma cov_3_08 : allCover leaf_3_08 3 55009 4 55009 0 = true := by
-  have hcov : allCoverOdd leaf_3_08 3 55009 4 27504 0 = true := by
+private lemma cov_3_08 : allCover leaf_3_08 3 55009 55009 0 = true := by
+  have hcov : allCoverOdd leaf_3_08 3 55009 27504 0 = true := by
     have h0 := leaf_3_08_c0
-    have h1 : allCoverOdd leaf_3_08 3 55009 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_08_c1]
-    have h2 : allCoverOdd leaf_3_08 3 55009 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_08_c2]
-    have h3 : allCoverOdd leaf_3_08 3 55009 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_08_c3]
-    have h4 : allCoverOdd leaf_3_08 3 55009 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_08_c4]
-    have h5 : allCoverOdd leaf_3_08 3 55009 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_08_c5]
-    have h6 : allCoverOdd leaf_3_08 3 55009 4 27504 0 = true := by rw [show 27504 = 24000 + 3504 by rfl, allCoverOdd_add]; simp [h5, leaf_3_08_c6]
+    have h1 : allCoverOdd leaf_3_08 3 55009 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_08_c1]
+    have h2 : allCoverOdd leaf_3_08 3 55009 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_08_c2]
+    have h3 : allCoverOdd leaf_3_08 3 55009 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_08_c3]
+    have h4 : allCoverOdd leaf_3_08 3 55009 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_08_c4]
+    have h5 : allCoverOdd leaf_3_08 3 55009 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_08_c5]
+    have h6 : allCoverOdd leaf_3_08 3 55009 27504 0 = true := by rw [show 27504 = 24000 + 3504 by rfl, allCoverOdd_add]; simp [h5, leaf_3_08_c6]
     exact h6
-  exact allCover_of_odd leaf_3_08 3 55009 4 (by decide) (by simp) leaf_3_08_zero hcov
+  exact allCover_of_odd leaf_3_08 3 55009 (by decide) (by simp) leaf_3_08_zero hcov
 
-private lemma cov_3_09 : allCover leaf_3_09 3 55259 4 55259 0 = true := by
-  have hcov : allCoverOdd leaf_3_09 3 55259 4 27629 0 = true := by
+private lemma cov_3_09 : allCover leaf_3_09 3 55259 55259 0 = true := by
+  have hcov : allCoverOdd leaf_3_09 3 55259 27629 0 = true := by
     have h0 := leaf_3_09_c0
-    have h1 : allCoverOdd leaf_3_09 3 55259 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_09_c1]
-    have h2 : allCoverOdd leaf_3_09 3 55259 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_09_c2]
-    have h3 : allCoverOdd leaf_3_09 3 55259 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_09_c3]
-    have h4 : allCoverOdd leaf_3_09 3 55259 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_09_c4]
-    have h5 : allCoverOdd leaf_3_09 3 55259 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_09_c5]
-    have h6 : allCoverOdd leaf_3_09 3 55259 4 27629 0 = true := by rw [show 27629 = 24000 + 3629 by rfl, allCoverOdd_add]; simp [h5, leaf_3_09_c6]
+    have h1 : allCoverOdd leaf_3_09 3 55259 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_09_c1]
+    have h2 : allCoverOdd leaf_3_09 3 55259 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_09_c2]
+    have h3 : allCoverOdd leaf_3_09 3 55259 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_09_c3]
+    have h4 : allCoverOdd leaf_3_09 3 55259 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_09_c4]
+    have h5 : allCoverOdd leaf_3_09 3 55259 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_09_c5]
+    have h6 : allCoverOdd leaf_3_09 3 55259 27629 0 = true := by rw [show 27629 = 24000 + 3629 by rfl, allCoverOdd_add]; simp [h5, leaf_3_09_c6]
     exact h6
-  exact allCover_of_odd leaf_3_09 3 55259 4 (by decide) (by simp) leaf_3_09_zero hcov
+  exact allCover_of_odd leaf_3_09 3 55259 (by decide) (by simp) leaf_3_09_zero hcov
 
-private lemma cov_3_10 : allCover leaf_3_10 3 55201 4 55201 0 = true := by
-  have hcov : allCoverOdd leaf_3_10 3 55201 4 27600 0 = true := by
+private lemma cov_3_10 : allCover leaf_3_10 3 55201 55201 0 = true := by
+  have hcov : allCoverOdd leaf_3_10 3 55201 27600 0 = true := by
     have h0 := leaf_3_10_c0
-    have h1 : allCoverOdd leaf_3_10 3 55201 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_10_c1]
-    have h2 : allCoverOdd leaf_3_10 3 55201 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_10_c2]
-    have h3 : allCoverOdd leaf_3_10 3 55201 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_10_c3]
-    have h4 : allCoverOdd leaf_3_10 3 55201 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_10_c4]
-    have h5 : allCoverOdd leaf_3_10 3 55201 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_10_c5]
-    have h6 : allCoverOdd leaf_3_10 3 55201 4 27600 0 = true := by rw [show 27600 = 24000 + 3600 by rfl, allCoverOdd_add]; simp [h5, leaf_3_10_c6]
+    have h1 : allCoverOdd leaf_3_10 3 55201 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_10_c1]
+    have h2 : allCoverOdd leaf_3_10 3 55201 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_10_c2]
+    have h3 : allCoverOdd leaf_3_10 3 55201 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_10_c3]
+    have h4 : allCoverOdd leaf_3_10 3 55201 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_10_c4]
+    have h5 : allCoverOdd leaf_3_10 3 55201 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_10_c5]
+    have h6 : allCoverOdd leaf_3_10 3 55201 27600 0 = true := by rw [show 27600 = 24000 + 3600 by rfl, allCoverOdd_add]; simp [h5, leaf_3_10_c6]
     exact h6
-  exact allCover_of_odd leaf_3_10 3 55201 4 (by decide) (by simp) leaf_3_10_zero hcov
+  exact allCover_of_odd leaf_3_10 3 55201 (by decide) (by simp) leaf_3_10_zero hcov
 
-private lemma cov_3_11 : allCover leaf_3_11 3 55021 4 55021 0 = true := by
-  have hcov : allCoverOdd leaf_3_11 3 55021 4 27510 0 = true := by
+private lemma cov_3_11 : allCover leaf_3_11 3 55021 55021 0 = true := by
+  have hcov : allCoverOdd leaf_3_11 3 55021 27510 0 = true := by
     have h0 := leaf_3_11_c0
-    have h1 : allCoverOdd leaf_3_11 3 55021 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_11_c1]
-    have h2 : allCoverOdd leaf_3_11 3 55021 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_11_c2]
-    have h3 : allCoverOdd leaf_3_11 3 55021 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_11_c3]
-    have h4 : allCoverOdd leaf_3_11 3 55021 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_11_c4]
-    have h5 : allCoverOdd leaf_3_11 3 55021 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_11_c5]
-    have h6 : allCoverOdd leaf_3_11 3 55021 4 27510 0 = true := by rw [show 27510 = 24000 + 3510 by rfl, allCoverOdd_add]; simp [h5, leaf_3_11_c6]
+    have h1 : allCoverOdd leaf_3_11 3 55021 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_11_c1]
+    have h2 : allCoverOdd leaf_3_11 3 55021 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_11_c2]
+    have h3 : allCoverOdd leaf_3_11 3 55021 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_11_c3]
+    have h4 : allCoverOdd leaf_3_11 3 55021 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_11_c4]
+    have h5 : allCoverOdd leaf_3_11 3 55021 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_11_c5]
+    have h6 : allCoverOdd leaf_3_11 3 55021 27510 0 = true := by rw [show 27510 = 24000 + 3510 by rfl, allCoverOdd_add]; simp [h5, leaf_3_11_c6]
     exact h6
-  exact allCover_of_odd leaf_3_11 3 55021 4 (by decide) (by simp) leaf_3_11_zero hcov
+  exact allCover_of_odd leaf_3_11 3 55021 (by decide) (by simp) leaf_3_11_zero hcov
 
-private lemma cov_3_12 : allCover leaf_3_12 3 55049 4 55049 0 = true := by
-  have hcov : allCoverOdd leaf_3_12 3 55049 4 27524 0 = true := by
+private lemma cov_3_12 : allCover leaf_3_12 3 55049 55049 0 = true := by
+  have hcov : allCoverOdd leaf_3_12 3 55049 27524 0 = true := by
     have h0 := leaf_3_12_c0
-    have h1 : allCoverOdd leaf_3_12 3 55049 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_12_c1]
-    have h2 : allCoverOdd leaf_3_12 3 55049 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_12_c2]
-    have h3 : allCoverOdd leaf_3_12 3 55049 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_12_c3]
-    have h4 : allCoverOdd leaf_3_12 3 55049 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_12_c4]
-    have h5 : allCoverOdd leaf_3_12 3 55049 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_12_c5]
-    have h6 : allCoverOdd leaf_3_12 3 55049 4 27524 0 = true := by rw [show 27524 = 24000 + 3524 by rfl, allCoverOdd_add]; simp [h5, leaf_3_12_c6]
+    have h1 : allCoverOdd leaf_3_12 3 55049 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_12_c1]
+    have h2 : allCoverOdd leaf_3_12 3 55049 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_12_c2]
+    have h3 : allCoverOdd leaf_3_12 3 55049 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_12_c3]
+    have h4 : allCoverOdd leaf_3_12 3 55049 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_12_c4]
+    have h5 : allCoverOdd leaf_3_12 3 55049 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_12_c5]
+    have h6 : allCoverOdd leaf_3_12 3 55049 27524 0 = true := by rw [show 27524 = 24000 + 3524 by rfl, allCoverOdd_add]; simp [h5, leaf_3_12_c6]
     exact h6
-  exact allCover_of_odd leaf_3_12 3 55049 4 (by decide) (by simp) leaf_3_12_zero hcov
+  exact allCover_of_odd leaf_3_12 3 55049 (by decide) (by simp) leaf_3_12_zero hcov
 
-private lemma cov_3_13 : allCover leaf_3_13 3 55579 4 55579 0 = true := by
-  have hcov : allCoverOdd leaf_3_13 3 55579 4 27789 0 = true := by
+private lemma cov_3_13 : allCover leaf_3_13 3 55579 55579 0 = true := by
+  have hcov : allCoverOdd leaf_3_13 3 55579 27789 0 = true := by
     have h0 := leaf_3_13_c0
-    have h1 : allCoverOdd leaf_3_13 3 55579 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_13_c1]
-    have h2 : allCoverOdd leaf_3_13 3 55579 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_13_c2]
-    have h3 : allCoverOdd leaf_3_13 3 55579 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_13_c3]
-    have h4 : allCoverOdd leaf_3_13 3 55579 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_13_c4]
-    have h5 : allCoverOdd leaf_3_13 3 55579 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_13_c5]
-    have h6 : allCoverOdd leaf_3_13 3 55579 4 27789 0 = true := by rw [show 27789 = 24000 + 3789 by rfl, allCoverOdd_add]; simp [h5, leaf_3_13_c6]
+    have h1 : allCoverOdd leaf_3_13 3 55579 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_13_c1]
+    have h2 : allCoverOdd leaf_3_13 3 55579 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_13_c2]
+    have h3 : allCoverOdd leaf_3_13 3 55579 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_13_c3]
+    have h4 : allCoverOdd leaf_3_13 3 55579 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_13_c4]
+    have h5 : allCoverOdd leaf_3_13 3 55579 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_13_c5]
+    have h6 : allCoverOdd leaf_3_13 3 55579 27789 0 = true := by rw [show 27789 = 24000 + 3789 by rfl, allCoverOdd_add]; simp [h5, leaf_3_13_c6]
     exact h6
-  exact allCover_of_odd leaf_3_13 3 55579 4 (by decide) (by simp) leaf_3_13_zero hcov
+  exact allCover_of_odd leaf_3_13 3 55579 (by decide) (by simp) leaf_3_13_zero hcov
 
-private lemma cov_3_14 : allCover leaf_3_14 3 55633 4 55633 0 = true := by
-  have hcov : allCoverOdd leaf_3_14 3 55633 4 27816 0 = true := by
+private lemma cov_3_14 : allCover leaf_3_14 3 55633 55633 0 = true := by
+  have hcov : allCoverOdd leaf_3_14 3 55633 27816 0 = true := by
     have h0 := leaf_3_14_c0
-    have h1 : allCoverOdd leaf_3_14 3 55633 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_14_c1]
-    have h2 : allCoverOdd leaf_3_14 3 55633 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_14_c2]
-    have h3 : allCoverOdd leaf_3_14 3 55633 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_14_c3]
-    have h4 : allCoverOdd leaf_3_14 3 55633 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_14_c4]
-    have h5 : allCoverOdd leaf_3_14 3 55633 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_14_c5]
-    have h6 : allCoverOdd leaf_3_14 3 55633 4 27816 0 = true := by rw [show 27816 = 24000 + 3816 by rfl, allCoverOdd_add]; simp [h5, leaf_3_14_c6]
+    have h1 : allCoverOdd leaf_3_14 3 55633 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_14_c1]
+    have h2 : allCoverOdd leaf_3_14 3 55633 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_14_c2]
+    have h3 : allCoverOdd leaf_3_14 3 55633 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_14_c3]
+    have h4 : allCoverOdd leaf_3_14 3 55633 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_14_c4]
+    have h5 : allCoverOdd leaf_3_14 3 55633 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_14_c5]
+    have h6 : allCoverOdd leaf_3_14 3 55633 27816 0 = true := by rw [show 27816 = 24000 + 3816 by rfl, allCoverOdd_add]; simp [h5, leaf_3_14_c6]
     exact h6
-  exact allCover_of_odd leaf_3_14 3 55633 4 (by decide) (by simp) leaf_3_14_zero hcov
+  exact allCover_of_odd leaf_3_14 3 55633 (by decide) (by simp) leaf_3_14_zero hcov
 
-private lemma cov_3_15 : allCover leaf_3_15 3 55631 4 55631 0 = true := by
-  have hcov : allCoverOdd leaf_3_15 3 55631 4 27815 0 = true := by
+private lemma cov_3_15 : allCover leaf_3_15 3 55631 55631 0 = true := by
+  have hcov : allCoverOdd leaf_3_15 3 55631 27815 0 = true := by
     have h0 := leaf_3_15_c0
-    have h1 : allCoverOdd leaf_3_15 3 55631 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_15_c1]
-    have h2 : allCoverOdd leaf_3_15 3 55631 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_15_c2]
-    have h3 : allCoverOdd leaf_3_15 3 55631 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_15_c3]
-    have h4 : allCoverOdd leaf_3_15 3 55631 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_15_c4]
-    have h5 : allCoverOdd leaf_3_15 3 55631 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_15_c5]
-    have h6 : allCoverOdd leaf_3_15 3 55631 4 27815 0 = true := by rw [show 27815 = 24000 + 3815 by rfl, allCoverOdd_add]; simp [h5, leaf_3_15_c6]
+    have h1 : allCoverOdd leaf_3_15 3 55631 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_15_c1]
+    have h2 : allCoverOdd leaf_3_15 3 55631 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_15_c2]
+    have h3 : allCoverOdd leaf_3_15 3 55631 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_15_c3]
+    have h4 : allCoverOdd leaf_3_15 3 55631 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_15_c4]
+    have h5 : allCoverOdd leaf_3_15 3 55631 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_15_c5]
+    have h6 : allCoverOdd leaf_3_15 3 55631 27815 0 = true := by rw [show 27815 = 24000 + 3815 by rfl, allCoverOdd_add]; simp [h5, leaf_3_15_c6]
     exact h6
-  exact allCover_of_odd leaf_3_15 3 55631 4 (by decide) (by simp) leaf_3_15_zero hcov
+  exact allCover_of_odd leaf_3_15 3 55631 (by decide) (by simp) leaf_3_15_zero hcov
 
-private lemma cov_3_16 : allCover leaf_3_16 3 55061 4 55061 0 = true := by
-  have hcov : allCoverOdd leaf_3_16 3 55061 4 27530 0 = true := by
+private lemma cov_3_16 : allCover leaf_3_16 3 55061 55061 0 = true := by
+  have hcov : allCoverOdd leaf_3_16 3 55061 27530 0 = true := by
     have h0 := leaf_3_16_c0
-    have h1 : allCoverOdd leaf_3_16 3 55061 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_16_c1]
-    have h2 : allCoverOdd leaf_3_16 3 55061 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_16_c2]
-    have h3 : allCoverOdd leaf_3_16 3 55061 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_16_c3]
-    have h4 : allCoverOdd leaf_3_16 3 55061 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_16_c4]
-    have h5 : allCoverOdd leaf_3_16 3 55061 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_16_c5]
-    have h6 : allCoverOdd leaf_3_16 3 55061 4 27530 0 = true := by rw [show 27530 = 24000 + 3530 by rfl, allCoverOdd_add]; simp [h5, leaf_3_16_c6]
+    have h1 : allCoverOdd leaf_3_16 3 55061 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_16_c1]
+    have h2 : allCoverOdd leaf_3_16 3 55061 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_16_c2]
+    have h3 : allCoverOdd leaf_3_16 3 55061 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_16_c3]
+    have h4 : allCoverOdd leaf_3_16 3 55061 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_16_c4]
+    have h5 : allCoverOdd leaf_3_16 3 55061 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_16_c5]
+    have h6 : allCoverOdd leaf_3_16 3 55061 27530 0 = true := by rw [show 27530 = 24000 + 3530 by rfl, allCoverOdd_add]; simp [h5, leaf_3_16_c6]
     exact h6
-  exact allCover_of_odd leaf_3_16 3 55061 4 (by decide) (by simp) leaf_3_16_zero hcov
+  exact allCover_of_odd leaf_3_16 3 55061 (by decide) (by simp) leaf_3_16_zero hcov
 
-private lemma cov_3_17 : allCover leaf_3_17 3 55529 4 55529 0 = true := by
-  have hcov : allCoverOdd leaf_3_17 3 55529 4 27764 0 = true := by
+private lemma cov_3_17 : allCover leaf_3_17 3 55529 55529 0 = true := by
+  have hcov : allCoverOdd leaf_3_17 3 55529 27764 0 = true := by
     have h0 := leaf_3_17_c0
-    have h1 : allCoverOdd leaf_3_17 3 55529 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_17_c1]
-    have h2 : allCoverOdd leaf_3_17 3 55529 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_17_c2]
-    have h3 : allCoverOdd leaf_3_17 3 55529 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_17_c3]
-    have h4 : allCoverOdd leaf_3_17 3 55529 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_17_c4]
-    have h5 : allCoverOdd leaf_3_17 3 55529 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_17_c5]
-    have h6 : allCoverOdd leaf_3_17 3 55529 4 27764 0 = true := by rw [show 27764 = 24000 + 3764 by rfl, allCoverOdd_add]; simp [h5, leaf_3_17_c6]
+    have h1 : allCoverOdd leaf_3_17 3 55529 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_17_c1]
+    have h2 : allCoverOdd leaf_3_17 3 55529 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_17_c2]
+    have h3 : allCoverOdd leaf_3_17 3 55529 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_17_c3]
+    have h4 : allCoverOdd leaf_3_17 3 55529 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_17_c4]
+    have h5 : allCoverOdd leaf_3_17 3 55529 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_17_c5]
+    have h6 : allCoverOdd leaf_3_17 3 55529 27764 0 = true := by rw [show 27764 = 24000 + 3764 by rfl, allCoverOdd_add]; simp [h5, leaf_3_17_c6]
     exact h6
-  exact allCover_of_odd leaf_3_17 3 55529 4 (by decide) (by simp) leaf_3_17_zero hcov
+  exact allCover_of_odd leaf_3_17 3 55529 (by decide) (by simp) leaf_3_17_zero hcov
 
-private lemma cov_3_18 : allCover leaf_3_18 3 55109 4 55109 0 = true := by
-  have hcov : allCoverOdd leaf_3_18 3 55109 4 27554 0 = true := by
+private lemma cov_3_18 : allCover leaf_3_18 3 55109 55109 0 = true := by
+  have hcov : allCoverOdd leaf_3_18 3 55109 27554 0 = true := by
     have h0 := leaf_3_18_c0
-    have h1 : allCoverOdd leaf_3_18 3 55109 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_18_c1]
-    have h2 : allCoverOdd leaf_3_18 3 55109 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_18_c2]
-    have h3 : allCoverOdd leaf_3_18 3 55109 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_18_c3]
-    have h4 : allCoverOdd leaf_3_18 3 55109 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_18_c4]
-    have h5 : allCoverOdd leaf_3_18 3 55109 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_18_c5]
-    have h6 : allCoverOdd leaf_3_18 3 55109 4 27554 0 = true := by rw [show 27554 = 24000 + 3554 by rfl, allCoverOdd_add]; simp [h5, leaf_3_18_c6]
+    have h1 : allCoverOdd leaf_3_18 3 55109 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_18_c1]
+    have h2 : allCoverOdd leaf_3_18 3 55109 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_18_c2]
+    have h3 : allCoverOdd leaf_3_18 3 55109 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_18_c3]
+    have h4 : allCoverOdd leaf_3_18 3 55109 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_18_c4]
+    have h5 : allCoverOdd leaf_3_18 3 55109 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_18_c5]
+    have h6 : allCoverOdd leaf_3_18 3 55109 27554 0 = true := by rw [show 27554 = 24000 + 3554 by rfl, allCoverOdd_add]; simp [h5, leaf_3_18_c6]
     exact h6
-  exact allCover_of_odd leaf_3_18 3 55109 4 (by decide) (by simp) leaf_3_18_zero hcov
+  exact allCover_of_odd leaf_3_18 3 55109 (by decide) (by simp) leaf_3_18_zero hcov
 
-private lemma cov_3_19 : allCover leaf_3_19 3 55073 4 55073 0 = true := by
-  have hcov : allCoverOdd leaf_3_19 3 55073 4 27536 0 = true := by
+private lemma cov_3_19 : allCover leaf_3_19 3 55073 55073 0 = true := by
+  have hcov : allCoverOdd leaf_3_19 3 55073 27536 0 = true := by
     have h0 := leaf_3_19_c0
-    have h1 : allCoverOdd leaf_3_19 3 55073 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_19_c1]
-    have h2 : allCoverOdd leaf_3_19 3 55073 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_19_c2]
-    have h3 : allCoverOdd leaf_3_19 3 55073 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_19_c3]
-    have h4 : allCoverOdd leaf_3_19 3 55073 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_19_c4]
-    have h5 : allCoverOdd leaf_3_19 3 55073 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_19_c5]
-    have h6 : allCoverOdd leaf_3_19 3 55073 4 27536 0 = true := by rw [show 27536 = 24000 + 3536 by rfl, allCoverOdd_add]; simp [h5, leaf_3_19_c6]
+    have h1 : allCoverOdd leaf_3_19 3 55073 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_19_c1]
+    have h2 : allCoverOdd leaf_3_19 3 55073 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_19_c2]
+    have h3 : allCoverOdd leaf_3_19 3 55073 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_19_c3]
+    have h4 : allCoverOdd leaf_3_19 3 55073 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_19_c4]
+    have h5 : allCoverOdd leaf_3_19 3 55073 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_19_c5]
+    have h6 : allCoverOdd leaf_3_19 3 55073 27536 0 = true := by rw [show 27536 = 24000 + 3536 by rfl, allCoverOdd_add]; simp [h5, leaf_3_19_c6]
     exact h6
-  exact allCover_of_odd leaf_3_19 3 55073 4 (by decide) (by simp) leaf_3_19_zero hcov
+  exact allCover_of_odd leaf_3_19 3 55073 (by decide) (by simp) leaf_3_19_zero hcov
 
-private lemma cov_3_20 : allCover leaf_3_20 3 55001 4 55001 0 = true := by
-  have hcov : allCoverOdd leaf_3_20 3 55001 4 27500 0 = true := by
+private lemma cov_3_20 : allCover leaf_3_20 3 55001 55001 0 = true := by
+  have hcov : allCoverOdd leaf_3_20 3 55001 27500 0 = true := by
     have h0 := leaf_3_20_c0
-    have h1 : allCoverOdd leaf_3_20 3 55001 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_20_c1]
-    have h2 : allCoverOdd leaf_3_20 3 55001 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_20_c2]
-    have h3 : allCoverOdd leaf_3_20 3 55001 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_20_c3]
-    have h4 : allCoverOdd leaf_3_20 3 55001 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_20_c4]
-    have h5 : allCoverOdd leaf_3_20 3 55001 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_20_c5]
-    have h6 : allCoverOdd leaf_3_20 3 55001 4 27500 0 = true := by rw [show 27500 = 24000 + 3500 by rfl, allCoverOdd_add]; simp [h5, leaf_3_20_c6]
+    have h1 : allCoverOdd leaf_3_20 3 55001 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_3_20_c1]
+    have h2 : allCoverOdd leaf_3_20 3 55001 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_3_20_c2]
+    have h3 : allCoverOdd leaf_3_20 3 55001 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_3_20_c3]
+    have h4 : allCoverOdd leaf_3_20 3 55001 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_3_20_c4]
+    have h5 : allCoverOdd leaf_3_20 3 55001 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_3_20_c5]
+    have h6 : allCoverOdd leaf_3_20 3 55001 27500 0 = true := by rw [show 27500 = 24000 + 3500 by rfl, allCoverOdd_add]; simp [h5, leaf_3_20_c6]
     exact h6
-  exact allCover_of_odd leaf_3_20 3 55001 4 (by decide) (by simp) leaf_3_20_zero hcov
+  exact allCover_of_odd leaf_3_20 3 55001 (by decide) (by simp) leaf_3_20_zero hcov
 
 private lemma M_3_gt : 1 < M_3 := by decide +kernel
 
 private lemma ps_3_dvd : ∀ x ∈ ps_3, 1 < x.1 ∧ x.1 ∣ M_3 := by decide +kernel
 
-private lemma ps_3_cov : ∀ x ∈ ps_3, 1 < x.1 ∧ x.1 ∣ M_3 ∧ allCover x.2.2 3 x.1 x.2.1 x.1 0 = true := by
+private lemma ps_3_cov : ∀ x ∈ ps_3, 1 < x.1 ∧ x.1 ∣ M_3 ∧ allCover x.2 3 x.1 x.1 0 = true := by
   intro x hx
   have hd := ps_3_dvd x hx
   simp only [ps_3, List.mem_cons, List.not_mem_nil, or_false] at hx
@@ -678,111 +678,111 @@ private lemma solve_k3 {A B : ℕ} (hA2 : 2 ≤ A) (hA_le : A ≤ 55000) (hAB : 
     · have : 9 * 10 * 11 ≤ (B + 1) * (B + 2) * (B + 3) := Nat.mul_le_mul (Nat.mul_le_mul (by omega) (by omega)) (by omega)
       omega
 
-private lemma cov_6_00 : allCover leaf_6_00 6 55331 4 55331 0 = true := by
-  have hcov : allCoverEven leaf_6_00 6 55331 4 27663 0 = true := by
+private lemma cov_6_00 : allCover leaf_6_00 6 55331 55331 0 = true := by
+  have hcov : allCoverEven leaf_6_00 6 55331 27663 0 = true := by
     have h0 := leaf_6_00_c0
-    have h1 : allCoverEven leaf_6_00 6 55331 4 12000 0 = true := by rw [show 12000 = 6000 + 6000 by rfl, allCoverEven_add]; simp [h0, leaf_6_00_c1]
-    have h2 : allCoverEven leaf_6_00 6 55331 4 18000 0 = true := by rw [show 18000 = 12000 + 6000 by rfl, allCoverEven_add]; simp [h1, leaf_6_00_c2]
-    have h3 : allCoverEven leaf_6_00 6 55331 4 24000 0 = true := by rw [show 24000 = 18000 + 6000 by rfl, allCoverEven_add]; simp [h2, leaf_6_00_c3]
-    have h4 : allCoverEven leaf_6_00 6 55331 4 27663 0 = true := by rw [show 27663 = 24000 + 3663 by rfl, allCoverEven_add]; simp [h3, leaf_6_00_c4]
+    have h1 : allCoverEven leaf_6_00 6 55331 12000 0 = true := by rw [show 12000 = 6000 + 6000 by rfl, allCoverEven_add]; simp [h0, leaf_6_00_c1]
+    have h2 : allCoverEven leaf_6_00 6 55331 18000 0 = true := by rw [show 18000 = 12000 + 6000 by rfl, allCoverEven_add]; simp [h1, leaf_6_00_c2]
+    have h3 : allCoverEven leaf_6_00 6 55331 24000 0 = true := by rw [show 24000 = 18000 + 6000 by rfl, allCoverEven_add]; simp [h2, leaf_6_00_c3]
+    have h4 : allCoverEven leaf_6_00 6 55331 27663 0 = true := by rw [show 27663 = 24000 + 3663 by rfl, allCoverEven_add]; simp [h3, leaf_6_00_c4]
     exact h4
-  exact allCover_of_even leaf_6_00 6 55331 4 (by decide) (by simp) leaf_6_00_zero hcov
+  exact allCover_of_even leaf_6_00 6 55331 (by decide) (by simp) leaf_6_00_zero hcov
 
-private lemma cov_6_01 : allCover leaf_6_01 6 55373 4 55373 0 = true := by
-  have hcov : allCoverEven leaf_6_01 6 55373 4 27684 0 = true := by
+private lemma cov_6_01 : allCover leaf_6_01 6 55373 55373 0 = true := by
+  have hcov : allCoverEven leaf_6_01 6 55373 27684 0 = true := by
     have h0 := leaf_6_01_c0
-    have h1 : allCoverEven leaf_6_01 6 55373 4 12000 0 = true := by rw [show 12000 = 6000 + 6000 by rfl, allCoverEven_add]; simp [h0, leaf_6_01_c1]
-    have h2 : allCoverEven leaf_6_01 6 55373 4 18000 0 = true := by rw [show 18000 = 12000 + 6000 by rfl, allCoverEven_add]; simp [h1, leaf_6_01_c2]
-    have h3 : allCoverEven leaf_6_01 6 55373 4 24000 0 = true := by rw [show 24000 = 18000 + 6000 by rfl, allCoverEven_add]; simp [h2, leaf_6_01_c3]
-    have h4 : allCoverEven leaf_6_01 6 55373 4 27684 0 = true := by rw [show 27684 = 24000 + 3684 by rfl, allCoverEven_add]; simp [h3, leaf_6_01_c4]
+    have h1 : allCoverEven leaf_6_01 6 55373 12000 0 = true := by rw [show 12000 = 6000 + 6000 by rfl, allCoverEven_add]; simp [h0, leaf_6_01_c1]
+    have h2 : allCoverEven leaf_6_01 6 55373 18000 0 = true := by rw [show 18000 = 12000 + 6000 by rfl, allCoverEven_add]; simp [h1, leaf_6_01_c2]
+    have h3 : allCoverEven leaf_6_01 6 55373 24000 0 = true := by rw [show 24000 = 18000 + 6000 by rfl, allCoverEven_add]; simp [h2, leaf_6_01_c3]
+    have h4 : allCoverEven leaf_6_01 6 55373 27684 0 = true := by rw [show 27684 = 24000 + 3684 by rfl, allCoverEven_add]; simp [h3, leaf_6_01_c4]
     exact h4
-  exact allCover_of_even leaf_6_01 6 55373 4 (by decide) (by simp) leaf_6_01_zero hcov
+  exact allCover_of_even leaf_6_01 6 55373 (by decide) (by simp) leaf_6_01_zero hcov
 
-private lemma cov_6_02 : allCover leaf_6_02 6 55339 4 55339 0 = true := by
-  have hcov : allCoverEven leaf_6_02 6 55339 4 27667 0 = true := by
+private lemma cov_6_02 : allCover leaf_6_02 6 55339 55339 0 = true := by
+  have hcov : allCoverEven leaf_6_02 6 55339 27667 0 = true := by
     have h0 := leaf_6_02_c0
-    have h1 : allCoverEven leaf_6_02 6 55339 4 12000 0 = true := by rw [show 12000 = 6000 + 6000 by rfl, allCoverEven_add]; simp [h0, leaf_6_02_c1]
-    have h2 : allCoverEven leaf_6_02 6 55339 4 18000 0 = true := by rw [show 18000 = 12000 + 6000 by rfl, allCoverEven_add]; simp [h1, leaf_6_02_c2]
-    have h3 : allCoverEven leaf_6_02 6 55339 4 24000 0 = true := by rw [show 24000 = 18000 + 6000 by rfl, allCoverEven_add]; simp [h2, leaf_6_02_c3]
-    have h4 : allCoverEven leaf_6_02 6 55339 4 27667 0 = true := by rw [show 27667 = 24000 + 3667 by rfl, allCoverEven_add]; simp [h3, leaf_6_02_c4]
+    have h1 : allCoverEven leaf_6_02 6 55339 12000 0 = true := by rw [show 12000 = 6000 + 6000 by rfl, allCoverEven_add]; simp [h0, leaf_6_02_c1]
+    have h2 : allCoverEven leaf_6_02 6 55339 18000 0 = true := by rw [show 18000 = 12000 + 6000 by rfl, allCoverEven_add]; simp [h1, leaf_6_02_c2]
+    have h3 : allCoverEven leaf_6_02 6 55339 24000 0 = true := by rw [show 24000 = 18000 + 6000 by rfl, allCoverEven_add]; simp [h2, leaf_6_02_c3]
+    have h4 : allCoverEven leaf_6_02 6 55339 27667 0 = true := by rw [show 27667 = 24000 + 3667 by rfl, allCoverEven_add]; simp [h3, leaf_6_02_c4]
     exact h4
-  exact allCover_of_even leaf_6_02 6 55339 4 (by decide) (by simp) leaf_6_02_zero hcov
+  exact allCover_of_even leaf_6_02 6 55339 (by decide) (by simp) leaf_6_02_zero hcov
 
-private lemma cov_6_03 : allCover leaf_6_03 6 55663 4 55663 0 = true := by
-  have hcov : allCoverEven leaf_6_03 6 55663 4 27829 0 = true := by
+private lemma cov_6_03 : allCover leaf_6_03 6 55663 55663 0 = true := by
+  have hcov : allCoverEven leaf_6_03 6 55663 27829 0 = true := by
     have h0 := leaf_6_03_c0
-    have h1 : allCoverEven leaf_6_03 6 55663 4 12000 0 = true := by rw [show 12000 = 6000 + 6000 by rfl, allCoverEven_add]; simp [h0, leaf_6_03_c1]
-    have h2 : allCoverEven leaf_6_03 6 55663 4 18000 0 = true := by rw [show 18000 = 12000 + 6000 by rfl, allCoverEven_add]; simp [h1, leaf_6_03_c2]
-    have h3 : allCoverEven leaf_6_03 6 55663 4 24000 0 = true := by rw [show 24000 = 18000 + 6000 by rfl, allCoverEven_add]; simp [h2, leaf_6_03_c3]
-    have h4 : allCoverEven leaf_6_03 6 55663 4 27829 0 = true := by rw [show 27829 = 24000 + 3829 by rfl, allCoverEven_add]; simp [h3, leaf_6_03_c4]
+    have h1 : allCoverEven leaf_6_03 6 55663 12000 0 = true := by rw [show 12000 = 6000 + 6000 by rfl, allCoverEven_add]; simp [h0, leaf_6_03_c1]
+    have h2 : allCoverEven leaf_6_03 6 55663 18000 0 = true := by rw [show 18000 = 12000 + 6000 by rfl, allCoverEven_add]; simp [h1, leaf_6_03_c2]
+    have h3 : allCoverEven leaf_6_03 6 55663 24000 0 = true := by rw [show 24000 = 18000 + 6000 by rfl, allCoverEven_add]; simp [h2, leaf_6_03_c3]
+    have h4 : allCoverEven leaf_6_03 6 55663 27829 0 = true := by rw [show 27829 = 24000 + 3829 by rfl, allCoverEven_add]; simp [h3, leaf_6_03_c4]
     exact h4
-  exact allCover_of_even leaf_6_03 6 55663 4 (by decide) (by simp) leaf_6_03_zero hcov
+  exact allCover_of_even leaf_6_03 6 55663 (by decide) (by simp) leaf_6_03_zero hcov
 
-private lemma cov_6_04 : allCover leaf_6_04 6 55259 4 55259 0 = true := by
-  have hcov : allCoverEven leaf_6_04 6 55259 4 27627 0 = true := by
+private lemma cov_6_04 : allCover leaf_6_04 6 55259 55259 0 = true := by
+  have hcov : allCoverEven leaf_6_04 6 55259 27627 0 = true := by
     have h0 := leaf_6_04_c0
-    have h1 : allCoverEven leaf_6_04 6 55259 4 12000 0 = true := by rw [show 12000 = 6000 + 6000 by rfl, allCoverEven_add]; simp [h0, leaf_6_04_c1]
-    have h2 : allCoverEven leaf_6_04 6 55259 4 18000 0 = true := by rw [show 18000 = 12000 + 6000 by rfl, allCoverEven_add]; simp [h1, leaf_6_04_c2]
-    have h3 : allCoverEven leaf_6_04 6 55259 4 24000 0 = true := by rw [show 24000 = 18000 + 6000 by rfl, allCoverEven_add]; simp [h2, leaf_6_04_c3]
-    have h4 : allCoverEven leaf_6_04 6 55259 4 27627 0 = true := by rw [show 27627 = 24000 + 3627 by rfl, allCoverEven_add]; simp [h3, leaf_6_04_c4]
+    have h1 : allCoverEven leaf_6_04 6 55259 12000 0 = true := by rw [show 12000 = 6000 + 6000 by rfl, allCoverEven_add]; simp [h0, leaf_6_04_c1]
+    have h2 : allCoverEven leaf_6_04 6 55259 18000 0 = true := by rw [show 18000 = 12000 + 6000 by rfl, allCoverEven_add]; simp [h1, leaf_6_04_c2]
+    have h3 : allCoverEven leaf_6_04 6 55259 24000 0 = true := by rw [show 24000 = 18000 + 6000 by rfl, allCoverEven_add]; simp [h2, leaf_6_04_c3]
+    have h4 : allCoverEven leaf_6_04 6 55259 27627 0 = true := by rw [show 27627 = 24000 + 3627 by rfl, allCoverEven_add]; simp [h3, leaf_6_04_c4]
     exact h4
-  exact allCover_of_even leaf_6_04 6 55259 4 (by decide) (by simp) leaf_6_04_zero hcov
+  exact allCover_of_even leaf_6_04 6 55259 (by decide) (by simp) leaf_6_04_zero hcov
 
-private lemma cov_6_05 : allCover leaf_6_05 6 55487 4 55487 0 = true := by
-  have hcov : allCoverEven leaf_6_05 6 55487 4 27741 0 = true := by
+private lemma cov_6_05 : allCover leaf_6_05 6 55487 55487 0 = true := by
+  have hcov : allCoverEven leaf_6_05 6 55487 27741 0 = true := by
     have h0 := leaf_6_05_c0
-    have h1 : allCoverEven leaf_6_05 6 55487 4 12000 0 = true := by rw [show 12000 = 6000 + 6000 by rfl, allCoverEven_add]; simp [h0, leaf_6_05_c1]
-    have h2 : allCoverEven leaf_6_05 6 55487 4 18000 0 = true := by rw [show 18000 = 12000 + 6000 by rfl, allCoverEven_add]; simp [h1, leaf_6_05_c2]
-    have h3 : allCoverEven leaf_6_05 6 55487 4 24000 0 = true := by rw [show 24000 = 18000 + 6000 by rfl, allCoverEven_add]; simp [h2, leaf_6_05_c3]
-    have h4 : allCoverEven leaf_6_05 6 55487 4 27741 0 = true := by rw [show 27741 = 24000 + 3741 by rfl, allCoverEven_add]; simp [h3, leaf_6_05_c4]
+    have h1 : allCoverEven leaf_6_05 6 55487 12000 0 = true := by rw [show 12000 = 6000 + 6000 by rfl, allCoverEven_add]; simp [h0, leaf_6_05_c1]
+    have h2 : allCoverEven leaf_6_05 6 55487 18000 0 = true := by rw [show 18000 = 12000 + 6000 by rfl, allCoverEven_add]; simp [h1, leaf_6_05_c2]
+    have h3 : allCoverEven leaf_6_05 6 55487 24000 0 = true := by rw [show 24000 = 18000 + 6000 by rfl, allCoverEven_add]; simp [h2, leaf_6_05_c3]
+    have h4 : allCoverEven leaf_6_05 6 55487 27741 0 = true := by rw [show 27741 = 24000 + 3741 by rfl, allCoverEven_add]; simp [h3, leaf_6_05_c4]
     exact h4
-  exact allCover_of_even leaf_6_05 6 55487 4 (by decide) (by simp) leaf_6_05_zero hcov
+  exact allCover_of_even leaf_6_05 6 55487 (by decide) (by simp) leaf_6_05_zero hcov
 
-private lemma cov_6_06 : allCover leaf_6_06 6 55201 4 55201 0 = true := by
-  have hcov : allCoverEven leaf_6_06 6 55201 4 27598 0 = true := by
+private lemma cov_6_06 : allCover leaf_6_06 6 55201 55201 0 = true := by
+  have hcov : allCoverEven leaf_6_06 6 55201 27598 0 = true := by
     have h0 := leaf_6_06_c0
-    have h1 : allCoverEven leaf_6_06 6 55201 4 12000 0 = true := by rw [show 12000 = 6000 + 6000 by rfl, allCoverEven_add]; simp [h0, leaf_6_06_c1]
-    have h2 : allCoverEven leaf_6_06 6 55201 4 18000 0 = true := by rw [show 18000 = 12000 + 6000 by rfl, allCoverEven_add]; simp [h1, leaf_6_06_c2]
-    have h3 : allCoverEven leaf_6_06 6 55201 4 24000 0 = true := by rw [show 24000 = 18000 + 6000 by rfl, allCoverEven_add]; simp [h2, leaf_6_06_c3]
-    have h4 : allCoverEven leaf_6_06 6 55201 4 27598 0 = true := by rw [show 27598 = 24000 + 3598 by rfl, allCoverEven_add]; simp [h3, leaf_6_06_c4]
+    have h1 : allCoverEven leaf_6_06 6 55201 12000 0 = true := by rw [show 12000 = 6000 + 6000 by rfl, allCoverEven_add]; simp [h0, leaf_6_06_c1]
+    have h2 : allCoverEven leaf_6_06 6 55201 18000 0 = true := by rw [show 18000 = 12000 + 6000 by rfl, allCoverEven_add]; simp [h1, leaf_6_06_c2]
+    have h3 : allCoverEven leaf_6_06 6 55201 24000 0 = true := by rw [show 24000 = 18000 + 6000 by rfl, allCoverEven_add]; simp [h2, leaf_6_06_c3]
+    have h4 : allCoverEven leaf_6_06 6 55201 27598 0 = true := by rw [show 27598 = 24000 + 3598 by rfl, allCoverEven_add]; simp [h3, leaf_6_06_c4]
     exact h4
-  exact allCover_of_even leaf_6_06 6 55201 4 (by decide) (by simp) leaf_6_06_zero hcov
+  exact allCover_of_even leaf_6_06 6 55201 (by decide) (by simp) leaf_6_06_zero hcov
 
-private lemma cov_6_07 : allCover leaf_6_07 6 55051 4 55051 0 = true := by
-  have hcov : allCoverEven leaf_6_07 6 55051 4 27523 0 = true := by
+private lemma cov_6_07 : allCover leaf_6_07 6 55051 55051 0 = true := by
+  have hcov : allCoverEven leaf_6_07 6 55051 27523 0 = true := by
     have h0 := leaf_6_07_c0
-    have h1 : allCoverEven leaf_6_07 6 55051 4 12000 0 = true := by rw [show 12000 = 6000 + 6000 by rfl, allCoverEven_add]; simp [h0, leaf_6_07_c1]
-    have h2 : allCoverEven leaf_6_07 6 55051 4 18000 0 = true := by rw [show 18000 = 12000 + 6000 by rfl, allCoverEven_add]; simp [h1, leaf_6_07_c2]
-    have h3 : allCoverEven leaf_6_07 6 55051 4 24000 0 = true := by rw [show 24000 = 18000 + 6000 by rfl, allCoverEven_add]; simp [h2, leaf_6_07_c3]
-    have h4 : allCoverEven leaf_6_07 6 55051 4 27523 0 = true := by rw [show 27523 = 24000 + 3523 by rfl, allCoverEven_add]; simp [h3, leaf_6_07_c4]
+    have h1 : allCoverEven leaf_6_07 6 55051 12000 0 = true := by rw [show 12000 = 6000 + 6000 by rfl, allCoverEven_add]; simp [h0, leaf_6_07_c1]
+    have h2 : allCoverEven leaf_6_07 6 55051 18000 0 = true := by rw [show 18000 = 12000 + 6000 by rfl, allCoverEven_add]; simp [h1, leaf_6_07_c2]
+    have h3 : allCoverEven leaf_6_07 6 55051 24000 0 = true := by rw [show 24000 = 18000 + 6000 by rfl, allCoverEven_add]; simp [h2, leaf_6_07_c3]
+    have h4 : allCoverEven leaf_6_07 6 55051 27523 0 = true := by rw [show 27523 = 24000 + 3523 by rfl, allCoverEven_add]; simp [h3, leaf_6_07_c4]
     exact h4
-  exact allCover_of_even leaf_6_07 6 55051 4 (by decide) (by simp) leaf_6_07_zero hcov
+  exact allCover_of_even leaf_6_07 6 55051 (by decide) (by simp) leaf_6_07_zero hcov
 
-private lemma cov_6_08 : allCover leaf_6_08 6 55229 4 55229 0 = true := by
-  have hcov : allCoverEven leaf_6_08 6 55229 4 27612 0 = true := by
+private lemma cov_6_08 : allCover leaf_6_08 6 55229 55229 0 = true := by
+  have hcov : allCoverEven leaf_6_08 6 55229 27612 0 = true := by
     have h0 := leaf_6_08_c0
-    have h1 : allCoverEven leaf_6_08 6 55229 4 12000 0 = true := by rw [show 12000 = 6000 + 6000 by rfl, allCoverEven_add]; simp [h0, leaf_6_08_c1]
-    have h2 : allCoverEven leaf_6_08 6 55229 4 18000 0 = true := by rw [show 18000 = 12000 + 6000 by rfl, allCoverEven_add]; simp [h1, leaf_6_08_c2]
-    have h3 : allCoverEven leaf_6_08 6 55229 4 24000 0 = true := by rw [show 24000 = 18000 + 6000 by rfl, allCoverEven_add]; simp [h2, leaf_6_08_c3]
-    have h4 : allCoverEven leaf_6_08 6 55229 4 27612 0 = true := by rw [show 27612 = 24000 + 3612 by rfl, allCoverEven_add]; simp [h3, leaf_6_08_c4]
+    have h1 : allCoverEven leaf_6_08 6 55229 12000 0 = true := by rw [show 12000 = 6000 + 6000 by rfl, allCoverEven_add]; simp [h0, leaf_6_08_c1]
+    have h2 : allCoverEven leaf_6_08 6 55229 18000 0 = true := by rw [show 18000 = 12000 + 6000 by rfl, allCoverEven_add]; simp [h1, leaf_6_08_c2]
+    have h3 : allCoverEven leaf_6_08 6 55229 24000 0 = true := by rw [show 24000 = 18000 + 6000 by rfl, allCoverEven_add]; simp [h2, leaf_6_08_c3]
+    have h4 : allCoverEven leaf_6_08 6 55229 27612 0 = true := by rw [show 27612 = 24000 + 3612 by rfl, allCoverEven_add]; simp [h3, leaf_6_08_c4]
     exact h4
-  exact allCover_of_even leaf_6_08 6 55229 4 (by decide) (by simp) leaf_6_08_zero hcov
+  exact allCover_of_even leaf_6_08 6 55229 (by decide) (by simp) leaf_6_08_zero hcov
 
-private lemma cov_6_09 : allCover leaf_6_09 6 55001 4 55001 0 = true := by
-  have hcov : allCoverEven leaf_6_09 6 55001 4 27498 0 = true := by
+private lemma cov_6_09 : allCover leaf_6_09 6 55001 55001 0 = true := by
+  have hcov : allCoverEven leaf_6_09 6 55001 27498 0 = true := by
     have h0 := leaf_6_09_c0
-    have h1 : allCoverEven leaf_6_09 6 55001 4 12000 0 = true := by rw [show 12000 = 6000 + 6000 by rfl, allCoverEven_add]; simp [h0, leaf_6_09_c1]
-    have h2 : allCoverEven leaf_6_09 6 55001 4 18000 0 = true := by rw [show 18000 = 12000 + 6000 by rfl, allCoverEven_add]; simp [h1, leaf_6_09_c2]
-    have h3 : allCoverEven leaf_6_09 6 55001 4 24000 0 = true := by rw [show 24000 = 18000 + 6000 by rfl, allCoverEven_add]; simp [h2, leaf_6_09_c3]
-    have h4 : allCoverEven leaf_6_09 6 55001 4 27498 0 = true := by rw [show 27498 = 24000 + 3498 by rfl, allCoverEven_add]; simp [h3, leaf_6_09_c4]
+    have h1 : allCoverEven leaf_6_09 6 55001 12000 0 = true := by rw [show 12000 = 6000 + 6000 by rfl, allCoverEven_add]; simp [h0, leaf_6_09_c1]
+    have h2 : allCoverEven leaf_6_09 6 55001 18000 0 = true := by rw [show 18000 = 12000 + 6000 by rfl, allCoverEven_add]; simp [h1, leaf_6_09_c2]
+    have h3 : allCoverEven leaf_6_09 6 55001 24000 0 = true := by rw [show 24000 = 18000 + 6000 by rfl, allCoverEven_add]; simp [h2, leaf_6_09_c3]
+    have h4 : allCoverEven leaf_6_09 6 55001 27498 0 = true := by rw [show 27498 = 24000 + 3498 by rfl, allCoverEven_add]; simp [h3, leaf_6_09_c4]
     exact h4
-  exact allCover_of_even leaf_6_09 6 55001 4 (by decide) (by simp) leaf_6_09_zero hcov
+  exact allCover_of_even leaf_6_09 6 55001 (by decide) (by simp) leaf_6_09_zero hcov
 
 private lemma M_6_gt : 1 < M_6 := by decide +kernel
 
 private lemma ps_6_dvd : ∀ x ∈ ps_6, 1 < x.1 ∧ x.1 ∣ M_6 := by decide +kernel
 
-private lemma ps_6_cov : ∀ x ∈ ps_6, 1 < x.1 ∧ x.1 ∣ M_6 ∧ allCover x.2.2 6 x.1 x.2.1 x.1 0 = true := by
+private lemma ps_6_cov : ∀ x ∈ ps_6, 1 < x.1 ∧ x.1 ∣ M_6 ∧ allCover x.2 6 x.1 x.1 0 = true := by
   intro x hx
   have hd := ps_6_dvd x hx
   simp only [ps_6, List.mem_cons, List.not_mem_nil, or_false] at hx
@@ -1087,227 +1087,227 @@ private lemma solve_k6 {A B : ℕ} (hA2 : 2 ≤ A) (hA_le : A ≤ 55000) (hAB : 
     exact Finset.prod_le_prod' fun i _ => by omega
   omega
 
-private lemma cov_9_00 : allCover leaf_9_00 9 55109 4 55109 0 = true := by
-  have hcov : allCoverOdd leaf_9_00 9 55109 4 27551 0 = true := by
+private lemma cov_9_00 : allCover leaf_9_00 9 55109 55109 0 = true := by
+  have hcov : allCoverOdd leaf_9_00 9 55109 27551 0 = true := by
     have h0 := leaf_9_00_c0
-    have h1 : allCoverOdd leaf_9_00 9 55109 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_9_00_c1]
-    have h2 : allCoverOdd leaf_9_00 9 55109 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_9_00_c2]
-    have h3 : allCoverOdd leaf_9_00 9 55109 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_9_00_c3]
-    have h4 : allCoverOdd leaf_9_00 9 55109 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_9_00_c4]
-    have h5 : allCoverOdd leaf_9_00 9 55109 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_9_00_c5]
-    have h6 : allCoverOdd leaf_9_00 9 55109 4 27551 0 = true := by rw [show 27551 = 24000 + 3551 by rfl, allCoverOdd_add]; simp [h5, leaf_9_00_c6]
+    have h1 : allCoverOdd leaf_9_00 9 55109 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_9_00_c1]
+    have h2 : allCoverOdd leaf_9_00 9 55109 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_9_00_c2]
+    have h3 : allCoverOdd leaf_9_00 9 55109 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_9_00_c3]
+    have h4 : allCoverOdd leaf_9_00 9 55109 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_9_00_c4]
+    have h5 : allCoverOdd leaf_9_00 9 55109 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_9_00_c5]
+    have h6 : allCoverOdd leaf_9_00 9 55109 27551 0 = true := by rw [show 27551 = 24000 + 3551 by rfl, allCoverOdd_add]; simp [h5, leaf_9_00_c6]
     exact h6
-  exact allCover_of_odd leaf_9_00 9 55109 4 (by decide) (by simp) leaf_9_00_zero hcov
+  exact allCover_of_odd leaf_9_00 9 55109 (by decide) (by simp) leaf_9_00_zero hcov
 
-private lemma cov_9_01 : allCover leaf_9_01 9 55579 4 55579 0 = true := by
-  have hcov : allCoverOdd leaf_9_01 9 55579 4 27786 0 = true := by
+private lemma cov_9_01 : allCover leaf_9_01 9 55579 55579 0 = true := by
+  have hcov : allCoverOdd leaf_9_01 9 55579 27786 0 = true := by
     have h0 := leaf_9_01_c0
-    have h1 : allCoverOdd leaf_9_01 9 55579 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_9_01_c1]
-    have h2 : allCoverOdd leaf_9_01 9 55579 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_9_01_c2]
-    have h3 : allCoverOdd leaf_9_01 9 55579 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_9_01_c3]
-    have h4 : allCoverOdd leaf_9_01 9 55579 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_9_01_c4]
-    have h5 : allCoverOdd leaf_9_01 9 55579 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_9_01_c5]
-    have h6 : allCoverOdd leaf_9_01 9 55579 4 27786 0 = true := by rw [show 27786 = 24000 + 3786 by rfl, allCoverOdd_add]; simp [h5, leaf_9_01_c6]
+    have h1 : allCoverOdd leaf_9_01 9 55579 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_9_01_c1]
+    have h2 : allCoverOdd leaf_9_01 9 55579 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_9_01_c2]
+    have h3 : allCoverOdd leaf_9_01 9 55579 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_9_01_c3]
+    have h4 : allCoverOdd leaf_9_01 9 55579 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_9_01_c4]
+    have h5 : allCoverOdd leaf_9_01 9 55579 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_9_01_c5]
+    have h6 : allCoverOdd leaf_9_01 9 55579 27786 0 = true := by rw [show 27786 = 24000 + 3786 by rfl, allCoverOdd_add]; simp [h5, leaf_9_01_c6]
     exact h6
-  exact allCover_of_odd leaf_9_01 9 55579 4 (by decide) (by simp) leaf_9_01_zero hcov
+  exact allCover_of_odd leaf_9_01 9 55579 (by decide) (by simp) leaf_9_01_zero hcov
 
-private lemma cov_9_02 : allCover leaf_9_02 9 55603 4 55603 0 = true := by
-  have hcov : allCoverOdd leaf_9_02 9 55603 4 27798 0 = true := by
+private lemma cov_9_02 : allCover leaf_9_02 9 55603 55603 0 = true := by
+  have hcov : allCoverOdd leaf_9_02 9 55603 27798 0 = true := by
     have h0 := leaf_9_02_c0
-    have h1 : allCoverOdd leaf_9_02 9 55603 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_9_02_c1]
-    have h2 : allCoverOdd leaf_9_02 9 55603 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_9_02_c2]
-    have h3 : allCoverOdd leaf_9_02 9 55603 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_9_02_c3]
-    have h4 : allCoverOdd leaf_9_02 9 55603 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_9_02_c4]
-    have h5 : allCoverOdd leaf_9_02 9 55603 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_9_02_c5]
-    have h6 : allCoverOdd leaf_9_02 9 55603 4 27798 0 = true := by rw [show 27798 = 24000 + 3798 by rfl, allCoverOdd_add]; simp [h5, leaf_9_02_c6]
+    have h1 : allCoverOdd leaf_9_02 9 55603 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_9_02_c1]
+    have h2 : allCoverOdd leaf_9_02 9 55603 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_9_02_c2]
+    have h3 : allCoverOdd leaf_9_02 9 55603 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_9_02_c3]
+    have h4 : allCoverOdd leaf_9_02 9 55603 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_9_02_c4]
+    have h5 : allCoverOdd leaf_9_02 9 55603 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_9_02_c5]
+    have h6 : allCoverOdd leaf_9_02 9 55603 27798 0 = true := by rw [show 27798 = 24000 + 3798 by rfl, allCoverOdd_add]; simp [h5, leaf_9_02_c6]
     exact h6
-  exact allCover_of_odd leaf_9_02 9 55603 4 (by decide) (by simp) leaf_9_02_zero hcov
+  exact allCover_of_odd leaf_9_02 9 55603 (by decide) (by simp) leaf_9_02_zero hcov
 
-private lemma cov_9_03 : allCover leaf_9_03 9 55213 4 55213 0 = true := by
-  have hcov : allCoverOdd leaf_9_03 9 55213 4 27603 0 = true := by
+private lemma cov_9_03 : allCover leaf_9_03 9 55213 55213 0 = true := by
+  have hcov : allCoverOdd leaf_9_03 9 55213 27603 0 = true := by
     have h0 := leaf_9_03_c0
-    have h1 : allCoverOdd leaf_9_03 9 55213 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_9_03_c1]
-    have h2 : allCoverOdd leaf_9_03 9 55213 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_9_03_c2]
-    have h3 : allCoverOdd leaf_9_03 9 55213 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_9_03_c3]
-    have h4 : allCoverOdd leaf_9_03 9 55213 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_9_03_c4]
-    have h5 : allCoverOdd leaf_9_03 9 55213 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_9_03_c5]
-    have h6 : allCoverOdd leaf_9_03 9 55213 4 27603 0 = true := by rw [show 27603 = 24000 + 3603 by rfl, allCoverOdd_add]; simp [h5, leaf_9_03_c6]
+    have h1 : allCoverOdd leaf_9_03 9 55213 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_9_03_c1]
+    have h2 : allCoverOdd leaf_9_03 9 55213 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_9_03_c2]
+    have h3 : allCoverOdd leaf_9_03 9 55213 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_9_03_c3]
+    have h4 : allCoverOdd leaf_9_03 9 55213 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_9_03_c4]
+    have h5 : allCoverOdd leaf_9_03 9 55213 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_9_03_c5]
+    have h6 : allCoverOdd leaf_9_03 9 55213 27603 0 = true := by rw [show 27603 = 24000 + 3603 by rfl, allCoverOdd_add]; simp [h5, leaf_9_03_c6]
     exact h6
-  exact allCover_of_odd leaf_9_03 9 55213 4 (by decide) (by simp) leaf_9_03_zero hcov
+  exact allCover_of_odd leaf_9_03 9 55213 (by decide) (by simp) leaf_9_03_zero hcov
 
-private lemma cov_9_04 : allCover leaf_9_04 9 55207 4 55207 0 = true := by
-  have hcov : allCoverOdd leaf_9_04 9 55207 4 27600 0 = true := by
+private lemma cov_9_04 : allCover leaf_9_04 9 55207 55207 0 = true := by
+  have hcov : allCoverOdd leaf_9_04 9 55207 27600 0 = true := by
     have h0 := leaf_9_04_c0
-    have h1 : allCoverOdd leaf_9_04 9 55207 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_9_04_c1]
-    have h2 : allCoverOdd leaf_9_04 9 55207 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_9_04_c2]
-    have h3 : allCoverOdd leaf_9_04 9 55207 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_9_04_c3]
-    have h4 : allCoverOdd leaf_9_04 9 55207 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_9_04_c4]
-    have h5 : allCoverOdd leaf_9_04 9 55207 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_9_04_c5]
-    have h6 : allCoverOdd leaf_9_04 9 55207 4 27600 0 = true := by rw [show 27600 = 24000 + 3600 by rfl, allCoverOdd_add]; simp [h5, leaf_9_04_c6]
+    have h1 : allCoverOdd leaf_9_04 9 55207 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_9_04_c1]
+    have h2 : allCoverOdd leaf_9_04 9 55207 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_9_04_c2]
+    have h3 : allCoverOdd leaf_9_04 9 55207 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_9_04_c3]
+    have h4 : allCoverOdd leaf_9_04 9 55207 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_9_04_c4]
+    have h5 : allCoverOdd leaf_9_04 9 55207 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_9_04_c5]
+    have h6 : allCoverOdd leaf_9_04 9 55207 27600 0 = true := by rw [show 27600 = 24000 + 3600 by rfl, allCoverOdd_add]; simp [h5, leaf_9_04_c6]
     exact h6
-  exact allCover_of_odd leaf_9_04 9 55207 4 (by decide) (by simp) leaf_9_04_zero hcov
+  exact allCover_of_odd leaf_9_04 9 55207 (by decide) (by simp) leaf_9_04_zero hcov
 
-private lemma cov_9_05 : allCover leaf_9_05 9 55663 4 55663 0 = true := by
-  have hcov : allCoverOdd leaf_9_05 9 55663 4 27828 0 = true := by
+private lemma cov_9_05 : allCover leaf_9_05 9 55663 55663 0 = true := by
+  have hcov : allCoverOdd leaf_9_05 9 55663 27828 0 = true := by
     have h0 := leaf_9_05_c0
-    have h1 : allCoverOdd leaf_9_05 9 55663 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_9_05_c1]
-    have h2 : allCoverOdd leaf_9_05 9 55663 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_9_05_c2]
-    have h3 : allCoverOdd leaf_9_05 9 55663 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_9_05_c3]
-    have h4 : allCoverOdd leaf_9_05 9 55663 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_9_05_c4]
-    have h5 : allCoverOdd leaf_9_05 9 55663 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_9_05_c5]
-    have h6 : allCoverOdd leaf_9_05 9 55663 4 27828 0 = true := by rw [show 27828 = 24000 + 3828 by rfl, allCoverOdd_add]; simp [h5, leaf_9_05_c6]
+    have h1 : allCoverOdd leaf_9_05 9 55663 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_9_05_c1]
+    have h2 : allCoverOdd leaf_9_05 9 55663 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_9_05_c2]
+    have h3 : allCoverOdd leaf_9_05 9 55663 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_9_05_c3]
+    have h4 : allCoverOdd leaf_9_05 9 55663 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_9_05_c4]
+    have h5 : allCoverOdd leaf_9_05 9 55663 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_9_05_c5]
+    have h6 : allCoverOdd leaf_9_05 9 55663 27828 0 = true := by rw [show 27828 = 24000 + 3828 by rfl, allCoverOdd_add]; simp [h5, leaf_9_05_c6]
     exact h6
-  exact allCover_of_odd leaf_9_05 9 55663 4 (by decide) (by simp) leaf_9_05_zero hcov
+  exact allCover_of_odd leaf_9_05 9 55663 (by decide) (by simp) leaf_9_05_zero hcov
 
-private lemma cov_9_06 : allCover leaf_9_06 9 55117 4 55117 0 = true := by
-  have hcov : allCoverOdd leaf_9_06 9 55117 4 27555 0 = true := by
+private lemma cov_9_06 : allCover leaf_9_06 9 55117 55117 0 = true := by
+  have hcov : allCoverOdd leaf_9_06 9 55117 27555 0 = true := by
     have h0 := leaf_9_06_c0
-    have h1 : allCoverOdd leaf_9_06 9 55117 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_9_06_c1]
-    have h2 : allCoverOdd leaf_9_06 9 55117 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_9_06_c2]
-    have h3 : allCoverOdd leaf_9_06 9 55117 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_9_06_c3]
-    have h4 : allCoverOdd leaf_9_06 9 55117 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_9_06_c4]
-    have h5 : allCoverOdd leaf_9_06 9 55117 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_9_06_c5]
-    have h6 : allCoverOdd leaf_9_06 9 55117 4 27555 0 = true := by rw [show 27555 = 24000 + 3555 by rfl, allCoverOdd_add]; simp [h5, leaf_9_06_c6]
+    have h1 : allCoverOdd leaf_9_06 9 55117 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_9_06_c1]
+    have h2 : allCoverOdd leaf_9_06 9 55117 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_9_06_c2]
+    have h3 : allCoverOdd leaf_9_06 9 55117 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_9_06_c3]
+    have h4 : allCoverOdd leaf_9_06 9 55117 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_9_06_c4]
+    have h5 : allCoverOdd leaf_9_06 9 55117 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_9_06_c5]
+    have h6 : allCoverOdd leaf_9_06 9 55117 27555 0 = true := by rw [show 27555 = 24000 + 3555 by rfl, allCoverOdd_add]; simp [h5, leaf_9_06_c6]
     exact h6
-  exact allCover_of_odd leaf_9_06 9 55117 4 (by decide) (by simp) leaf_9_06_zero hcov
+  exact allCover_of_odd leaf_9_06 9 55117 (by decide) (by simp) leaf_9_06_zero hcov
 
-private lemma cov_9_07 : allCover leaf_9_07 9 55343 4 55343 0 = true := by
-  have hcov : allCoverOdd leaf_9_07 9 55343 4 27668 0 = true := by
+private lemma cov_9_07 : allCover leaf_9_07 9 55343 55343 0 = true := by
+  have hcov : allCoverOdd leaf_9_07 9 55343 27668 0 = true := by
     have h0 := leaf_9_07_c0
-    have h1 : allCoverOdd leaf_9_07 9 55343 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_9_07_c1]
-    have h2 : allCoverOdd leaf_9_07 9 55343 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_9_07_c2]
-    have h3 : allCoverOdd leaf_9_07 9 55343 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_9_07_c3]
-    have h4 : allCoverOdd leaf_9_07 9 55343 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_9_07_c4]
-    have h5 : allCoverOdd leaf_9_07 9 55343 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_9_07_c5]
-    have h6 : allCoverOdd leaf_9_07 9 55343 4 27668 0 = true := by rw [show 27668 = 24000 + 3668 by rfl, allCoverOdd_add]; simp [h5, leaf_9_07_c6]
+    have h1 : allCoverOdd leaf_9_07 9 55343 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_9_07_c1]
+    have h2 : allCoverOdd leaf_9_07 9 55343 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_9_07_c2]
+    have h3 : allCoverOdd leaf_9_07 9 55343 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_9_07_c3]
+    have h4 : allCoverOdd leaf_9_07 9 55343 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_9_07_c4]
+    have h5 : allCoverOdd leaf_9_07 9 55343 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_9_07_c5]
+    have h6 : allCoverOdd leaf_9_07 9 55343 27668 0 = true := by rw [show 27668 = 24000 + 3668 by rfl, allCoverOdd_add]; simp [h5, leaf_9_07_c6]
     exact h6
-  exact allCover_of_odd leaf_9_07 9 55343 4 (by decide) (by simp) leaf_9_07_zero hcov
+  exact allCover_of_odd leaf_9_07 9 55343 (by decide) (by simp) leaf_9_07_zero hcov
 
-private lemma cov_9_08 : allCover leaf_9_08 9 55229 4 55229 0 = true := by
-  have hcov : allCoverOdd leaf_9_08 9 55229 4 27611 0 = true := by
+private lemma cov_9_08 : allCover leaf_9_08 9 55229 55229 0 = true := by
+  have hcov : allCoverOdd leaf_9_08 9 55229 27611 0 = true := by
     have h0 := leaf_9_08_c0
-    have h1 : allCoverOdd leaf_9_08 9 55229 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_9_08_c1]
-    have h2 : allCoverOdd leaf_9_08 9 55229 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_9_08_c2]
-    have h3 : allCoverOdd leaf_9_08 9 55229 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_9_08_c3]
-    have h4 : allCoverOdd leaf_9_08 9 55229 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_9_08_c4]
-    have h5 : allCoverOdd leaf_9_08 9 55229 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_9_08_c5]
-    have h6 : allCoverOdd leaf_9_08 9 55229 4 27611 0 = true := by rw [show 27611 = 24000 + 3611 by rfl, allCoverOdd_add]; simp [h5, leaf_9_08_c6]
+    have h1 : allCoverOdd leaf_9_08 9 55229 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_9_08_c1]
+    have h2 : allCoverOdd leaf_9_08 9 55229 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_9_08_c2]
+    have h3 : allCoverOdd leaf_9_08 9 55229 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_9_08_c3]
+    have h4 : allCoverOdd leaf_9_08 9 55229 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_9_08_c4]
+    have h5 : allCoverOdd leaf_9_08 9 55229 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_9_08_c5]
+    have h6 : allCoverOdd leaf_9_08 9 55229 27611 0 = true := by rw [show 27611 = 24000 + 3611 by rfl, allCoverOdd_add]; simp [h5, leaf_9_08_c6]
     exact h6
-  exact allCover_of_odd leaf_9_08 9 55229 4 (by decide) (by simp) leaf_9_08_zero hcov
+  exact allCover_of_odd leaf_9_08 9 55229 (by decide) (by simp) leaf_9_08_zero hcov
 
-private lemma cov_9_09 : allCover leaf_9_09 9 55529 4 55529 0 = true := by
-  have hcov : allCoverOdd leaf_9_09 9 55529 4 27761 0 = true := by
+private lemma cov_9_09 : allCover leaf_9_09 9 55529 55529 0 = true := by
+  have hcov : allCoverOdd leaf_9_09 9 55529 27761 0 = true := by
     have h0 := leaf_9_09_c0
-    have h1 : allCoverOdd leaf_9_09 9 55529 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_9_09_c1]
-    have h2 : allCoverOdd leaf_9_09 9 55529 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_9_09_c2]
-    have h3 : allCoverOdd leaf_9_09 9 55529 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_9_09_c3]
-    have h4 : allCoverOdd leaf_9_09 9 55529 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_9_09_c4]
-    have h5 : allCoverOdd leaf_9_09 9 55529 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_9_09_c5]
-    have h6 : allCoverOdd leaf_9_09 9 55529 4 27761 0 = true := by rw [show 27761 = 24000 + 3761 by rfl, allCoverOdd_add]; simp [h5, leaf_9_09_c6]
+    have h1 : allCoverOdd leaf_9_09 9 55529 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_9_09_c1]
+    have h2 : allCoverOdd leaf_9_09 9 55529 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_9_09_c2]
+    have h3 : allCoverOdd leaf_9_09 9 55529 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_9_09_c3]
+    have h4 : allCoverOdd leaf_9_09 9 55529 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_9_09_c4]
+    have h5 : allCoverOdd leaf_9_09 9 55529 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_9_09_c5]
+    have h6 : allCoverOdd leaf_9_09 9 55529 27761 0 = true := by rw [show 27761 = 24000 + 3761 by rfl, allCoverOdd_add]; simp [h5, leaf_9_09_c6]
     exact h6
-  exact allCover_of_odd leaf_9_09 9 55529 4 (by decide) (by simp) leaf_9_09_zero hcov
+  exact allCover_of_odd leaf_9_09 9 55529 (by decide) (by simp) leaf_9_09_zero hcov
 
-private lemma cov_9_10 : allCover leaf_9_10 9 55339 4 55339 0 = true := by
-  have hcov : allCoverOdd leaf_9_10 9 55339 4 27666 0 = true := by
+private lemma cov_9_10 : allCover leaf_9_10 9 55339 55339 0 = true := by
+  have hcov : allCoverOdd leaf_9_10 9 55339 27666 0 = true := by
     have h0 := leaf_9_10_c0
-    have h1 : allCoverOdd leaf_9_10 9 55339 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_9_10_c1]
-    have h2 : allCoverOdd leaf_9_10 9 55339 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_9_10_c2]
-    have h3 : allCoverOdd leaf_9_10 9 55339 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_9_10_c3]
-    have h4 : allCoverOdd leaf_9_10 9 55339 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_9_10_c4]
-    have h5 : allCoverOdd leaf_9_10 9 55339 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_9_10_c5]
-    have h6 : allCoverOdd leaf_9_10 9 55339 4 27666 0 = true := by rw [show 27666 = 24000 + 3666 by rfl, allCoverOdd_add]; simp [h5, leaf_9_10_c6]
+    have h1 : allCoverOdd leaf_9_10 9 55339 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_9_10_c1]
+    have h2 : allCoverOdd leaf_9_10 9 55339 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_9_10_c2]
+    have h3 : allCoverOdd leaf_9_10 9 55339 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_9_10_c3]
+    have h4 : allCoverOdd leaf_9_10 9 55339 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_9_10_c4]
+    have h5 : allCoverOdd leaf_9_10 9 55339 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_9_10_c5]
+    have h6 : allCoverOdd leaf_9_10 9 55339 27666 0 = true := by rw [show 27666 = 24000 + 3666 by rfl, allCoverOdd_add]; simp [h5, leaf_9_10_c6]
     exact h6
-  exact allCover_of_odd leaf_9_10 9 55339 4 (by decide) (by simp) leaf_9_10_zero hcov
+  exact allCover_of_odd leaf_9_10 9 55339 (by decide) (by simp) leaf_9_10_zero hcov
 
-private lemma cov_9_11 : allCover leaf_9_11 9 55333 4 55333 0 = true := by
-  have hcov : allCoverOdd leaf_9_11 9 55333 4 27663 0 = true := by
+private lemma cov_9_11 : allCover leaf_9_11 9 55333 55333 0 = true := by
+  have hcov : allCoverOdd leaf_9_11 9 55333 27663 0 = true := by
     have h0 := leaf_9_11_c0
-    have h1 : allCoverOdd leaf_9_11 9 55333 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_9_11_c1]
-    have h2 : allCoverOdd leaf_9_11 9 55333 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_9_11_c2]
-    have h3 : allCoverOdd leaf_9_11 9 55333 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_9_11_c3]
-    have h4 : allCoverOdd leaf_9_11 9 55333 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_9_11_c4]
-    have h5 : allCoverOdd leaf_9_11 9 55333 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_9_11_c5]
-    have h6 : allCoverOdd leaf_9_11 9 55333 4 27663 0 = true := by rw [show 27663 = 24000 + 3663 by rfl, allCoverOdd_add]; simp [h5, leaf_9_11_c6]
+    have h1 : allCoverOdd leaf_9_11 9 55333 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_9_11_c1]
+    have h2 : allCoverOdd leaf_9_11 9 55333 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_9_11_c2]
+    have h3 : allCoverOdd leaf_9_11 9 55333 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_9_11_c3]
+    have h4 : allCoverOdd leaf_9_11 9 55333 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_9_11_c4]
+    have h5 : allCoverOdd leaf_9_11 9 55333 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_9_11_c5]
+    have h6 : allCoverOdd leaf_9_11 9 55333 27663 0 = true := by rw [show 27663 = 24000 + 3663 by rfl, allCoverOdd_add]; simp [h5, leaf_9_11_c6]
     exact h6
-  exact allCover_of_odd leaf_9_11 9 55333 4 (by decide) (by simp) leaf_9_11_zero hcov
+  exact allCover_of_odd leaf_9_11 9 55333 (by decide) (by simp) leaf_9_11_zero hcov
 
-private lemma cov_9_12 : allCover leaf_9_12 9 55373 4 55373 0 = true := by
-  have hcov : allCoverOdd leaf_9_12 9 55373 4 27683 0 = true := by
+private lemma cov_9_12 : allCover leaf_9_12 9 55373 55373 0 = true := by
+  have hcov : allCoverOdd leaf_9_12 9 55373 27683 0 = true := by
     have h0 := leaf_9_12_c0
-    have h1 : allCoverOdd leaf_9_12 9 55373 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_9_12_c1]
-    have h2 : allCoverOdd leaf_9_12 9 55373 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_9_12_c2]
-    have h3 : allCoverOdd leaf_9_12 9 55373 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_9_12_c3]
-    have h4 : allCoverOdd leaf_9_12 9 55373 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_9_12_c4]
-    have h5 : allCoverOdd leaf_9_12 9 55373 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_9_12_c5]
-    have h6 : allCoverOdd leaf_9_12 9 55373 4 27683 0 = true := by rw [show 27683 = 24000 + 3683 by rfl, allCoverOdd_add]; simp [h5, leaf_9_12_c6]
+    have h1 : allCoverOdd leaf_9_12 9 55373 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_9_12_c1]
+    have h2 : allCoverOdd leaf_9_12 9 55373 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_9_12_c2]
+    have h3 : allCoverOdd leaf_9_12 9 55373 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_9_12_c3]
+    have h4 : allCoverOdd leaf_9_12 9 55373 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_9_12_c4]
+    have h5 : allCoverOdd leaf_9_12 9 55373 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_9_12_c5]
+    have h6 : allCoverOdd leaf_9_12 9 55373 27683 0 = true := by rw [show 27683 = 24000 + 3683 by rfl, allCoverOdd_add]; simp [h5, leaf_9_12_c6]
     exact h6
-  exact allCover_of_odd leaf_9_12 9 55373 4 (by decide) (by simp) leaf_9_12_zero hcov
+  exact allCover_of_odd leaf_9_12 9 55373 (by decide) (by simp) leaf_9_12_zero hcov
 
-private lemma cov_9_13 : allCover leaf_9_13 9 55079 4 55079 0 = true := by
-  have hcov : allCoverOdd leaf_9_13 9 55079 4 27536 0 = true := by
+private lemma cov_9_13 : allCover leaf_9_13 9 55079 55079 0 = true := by
+  have hcov : allCoverOdd leaf_9_13 9 55079 27536 0 = true := by
     have h0 := leaf_9_13_c0
-    have h1 : allCoverOdd leaf_9_13 9 55079 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_9_13_c1]
-    have h2 : allCoverOdd leaf_9_13 9 55079 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_9_13_c2]
-    have h3 : allCoverOdd leaf_9_13 9 55079 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_9_13_c3]
-    have h4 : allCoverOdd leaf_9_13 9 55079 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_9_13_c4]
-    have h5 : allCoverOdd leaf_9_13 9 55079 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_9_13_c5]
-    have h6 : allCoverOdd leaf_9_13 9 55079 4 27536 0 = true := by rw [show 27536 = 24000 + 3536 by rfl, allCoverOdd_add]; simp [h5, leaf_9_13_c6]
+    have h1 : allCoverOdd leaf_9_13 9 55079 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_9_13_c1]
+    have h2 : allCoverOdd leaf_9_13 9 55079 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_9_13_c2]
+    have h3 : allCoverOdd leaf_9_13 9 55079 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_9_13_c3]
+    have h4 : allCoverOdd leaf_9_13 9 55079 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_9_13_c4]
+    have h5 : allCoverOdd leaf_9_13 9 55079 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_9_13_c5]
+    have h6 : allCoverOdd leaf_9_13 9 55079 27536 0 = true := by rw [show 27536 = 24000 + 3536 by rfl, allCoverOdd_add]; simp [h5, leaf_9_13_c6]
     exact h6
-  exact allCover_of_odd leaf_9_13 9 55079 4 (by decide) (by simp) leaf_9_13_zero hcov
+  exact allCover_of_odd leaf_9_13 9 55079 (by decide) (by simp) leaf_9_13_zero hcov
 
-private lemma cov_9_14 : allCover leaf_9_14 9 55009 4 55009 0 = true := by
-  have hcov : allCoverOdd leaf_9_14 9 55009 4 27501 0 = true := by
+private lemma cov_9_14 : allCover leaf_9_14 9 55009 55009 0 = true := by
+  have hcov : allCoverOdd leaf_9_14 9 55009 27501 0 = true := by
     have h0 := leaf_9_14_c0
-    have h1 : allCoverOdd leaf_9_14 9 55009 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_9_14_c1]
-    have h2 : allCoverOdd leaf_9_14 9 55009 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_9_14_c2]
-    have h3 : allCoverOdd leaf_9_14 9 55009 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_9_14_c3]
-    have h4 : allCoverOdd leaf_9_14 9 55009 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_9_14_c4]
-    have h5 : allCoverOdd leaf_9_14 9 55009 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_9_14_c5]
-    have h6 : allCoverOdd leaf_9_14 9 55009 4 27501 0 = true := by rw [show 27501 = 24000 + 3501 by rfl, allCoverOdd_add]; simp [h5, leaf_9_14_c6]
+    have h1 : allCoverOdd leaf_9_14 9 55009 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_9_14_c1]
+    have h2 : allCoverOdd leaf_9_14 9 55009 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_9_14_c2]
+    have h3 : allCoverOdd leaf_9_14 9 55009 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_9_14_c3]
+    have h4 : allCoverOdd leaf_9_14 9 55009 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_9_14_c4]
+    have h5 : allCoverOdd leaf_9_14 9 55009 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_9_14_c5]
+    have h6 : allCoverOdd leaf_9_14 9 55009 27501 0 = true := by rw [show 27501 = 24000 + 3501 by rfl, allCoverOdd_add]; simp [h5, leaf_9_14_c6]
     exact h6
-  exact allCover_of_odd leaf_9_14 9 55009 4 (by decide) (by simp) leaf_9_14_zero hcov
+  exact allCover_of_odd leaf_9_14 9 55009 (by decide) (by simp) leaf_9_14_zero hcov
 
-private lemma cov_9_15 : allCover leaf_9_15 9 55331 4 55331 0 = true := by
-  have hcov : allCoverOdd leaf_9_15 9 55331 4 27662 0 = true := by
+private lemma cov_9_15 : allCover leaf_9_15 9 55331 55331 0 = true := by
+  have hcov : allCoverOdd leaf_9_15 9 55331 27662 0 = true := by
     have h0 := leaf_9_15_c0
-    have h1 : allCoverOdd leaf_9_15 9 55331 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_9_15_c1]
-    have h2 : allCoverOdd leaf_9_15 9 55331 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_9_15_c2]
-    have h3 : allCoverOdd leaf_9_15 9 55331 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_9_15_c3]
-    have h4 : allCoverOdd leaf_9_15 9 55331 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_9_15_c4]
-    have h5 : allCoverOdd leaf_9_15 9 55331 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_9_15_c5]
-    have h6 : allCoverOdd leaf_9_15 9 55331 4 27662 0 = true := by rw [show 27662 = 24000 + 3662 by rfl, allCoverOdd_add]; simp [h5, leaf_9_15_c6]
+    have h1 : allCoverOdd leaf_9_15 9 55331 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_9_15_c1]
+    have h2 : allCoverOdd leaf_9_15 9 55331 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_9_15_c2]
+    have h3 : allCoverOdd leaf_9_15 9 55331 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_9_15_c3]
+    have h4 : allCoverOdd leaf_9_15 9 55331 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_9_15_c4]
+    have h5 : allCoverOdd leaf_9_15 9 55331 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_9_15_c5]
+    have h6 : allCoverOdd leaf_9_15 9 55331 27662 0 = true := by rw [show 27662 = 24000 + 3662 by rfl, allCoverOdd_add]; simp [h5, leaf_9_15_c6]
     exact h6
-  exact allCover_of_odd leaf_9_15 9 55331 4 (by decide) (by simp) leaf_9_15_zero hcov
+  exact allCover_of_odd leaf_9_15 9 55331 (by decide) (by simp) leaf_9_15_zero hcov
 
-private lemma cov_9_16 : allCover leaf_9_16 9 55049 4 55049 0 = true := by
-  have hcov : allCoverOdd leaf_9_16 9 55049 4 27521 0 = true := by
+private lemma cov_9_16 : allCover leaf_9_16 9 55049 55049 0 = true := by
+  have hcov : allCoverOdd leaf_9_16 9 55049 27521 0 = true := by
     have h0 := leaf_9_16_c0
-    have h1 : allCoverOdd leaf_9_16 9 55049 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_9_16_c1]
-    have h2 : allCoverOdd leaf_9_16 9 55049 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_9_16_c2]
-    have h3 : allCoverOdd leaf_9_16 9 55049 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_9_16_c3]
-    have h4 : allCoverOdd leaf_9_16 9 55049 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_9_16_c4]
-    have h5 : allCoverOdd leaf_9_16 9 55049 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_9_16_c5]
-    have h6 : allCoverOdd leaf_9_16 9 55049 4 27521 0 = true := by rw [show 27521 = 24000 + 3521 by rfl, allCoverOdd_add]; simp [h5, leaf_9_16_c6]
+    have h1 : allCoverOdd leaf_9_16 9 55049 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_9_16_c1]
+    have h2 : allCoverOdd leaf_9_16 9 55049 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_9_16_c2]
+    have h3 : allCoverOdd leaf_9_16 9 55049 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_9_16_c3]
+    have h4 : allCoverOdd leaf_9_16 9 55049 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_9_16_c4]
+    have h5 : allCoverOdd leaf_9_16 9 55049 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_9_16_c5]
+    have h6 : allCoverOdd leaf_9_16 9 55049 27521 0 = true := by rw [show 27521 = 24000 + 3521 by rfl, allCoverOdd_add]; simp [h5, leaf_9_16_c6]
     exact h6
-  exact allCover_of_odd leaf_9_16 9 55049 4 (by decide) (by simp) leaf_9_16_zero hcov
+  exact allCover_of_odd leaf_9_16 9 55049 (by decide) (by simp) leaf_9_16_zero hcov
 
-private lemma cov_9_17 : allCover leaf_9_17 9 55073 4 55073 0 = true := by
-  have hcov : allCoverOdd leaf_9_17 9 55073 4 27533 0 = true := by
+private lemma cov_9_17 : allCover leaf_9_17 9 55073 55073 0 = true := by
+  have hcov : allCoverOdd leaf_9_17 9 55073 27533 0 = true := by
     have h0 := leaf_9_17_c0
-    have h1 : allCoverOdd leaf_9_17 9 55073 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_9_17_c1]
-    have h2 : allCoverOdd leaf_9_17 9 55073 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_9_17_c2]
-    have h3 : allCoverOdd leaf_9_17 9 55073 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_9_17_c3]
-    have h4 : allCoverOdd leaf_9_17 9 55073 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_9_17_c4]
-    have h5 : allCoverOdd leaf_9_17 9 55073 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_9_17_c5]
-    have h6 : allCoverOdd leaf_9_17 9 55073 4 27533 0 = true := by rw [show 27533 = 24000 + 3533 by rfl, allCoverOdd_add]; simp [h5, leaf_9_17_c6]
+    have h1 : allCoverOdd leaf_9_17 9 55073 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_9_17_c1]
+    have h2 : allCoverOdd leaf_9_17 9 55073 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_9_17_c2]
+    have h3 : allCoverOdd leaf_9_17 9 55073 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_9_17_c3]
+    have h4 : allCoverOdd leaf_9_17 9 55073 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_9_17_c4]
+    have h5 : allCoverOdd leaf_9_17 9 55073 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_9_17_c5]
+    have h6 : allCoverOdd leaf_9_17 9 55073 27533 0 = true := by rw [show 27533 = 24000 + 3533 by rfl, allCoverOdd_add]; simp [h5, leaf_9_17_c6]
     exact h6
-  exact allCover_of_odd leaf_9_17 9 55073 4 (by decide) (by simp) leaf_9_17_zero hcov
+  exact allCover_of_odd leaf_9_17 9 55073 (by decide) (by simp) leaf_9_17_zero hcov
 
 private lemma M_9_gt : 1 < M_9 := by decide +kernel
 
 private lemma ps_9_dvd : ∀ x ∈ ps_9, 1 < x.1 ∧ x.1 ∣ M_9 := by decide +kernel
 
-private lemma ps_9_cov : ∀ x ∈ ps_9, 1 < x.1 ∧ x.1 ∣ M_9 ∧ allCover x.2.2 9 x.1 x.2.1 x.1 0 = true := by
+private lemma ps_9_cov : ∀ x ∈ ps_9, 1 < x.1 ∧ x.1 ∣ M_9 ∧ allCover x.2 9 x.1 x.1 0 = true := by
   intro x hx
   have hd := ps_9_dvd x hx
   simp only [ps_9, List.mem_cons, List.not_mem_nil, or_false] at hx
@@ -1620,101 +1620,101 @@ private lemma solve_k9 {A B : ℕ} (hA2 : 2 ≤ A) (hA_le : A ≤ 55000) (hAB : 
     exact Finset.prod_le_prod' fun i _ => by omega
   omega
 
-private lemma cov_12_00 : allCover leaf_12_00 12 55079 4 55079 0 = true := by
-  have hcov : allCoverEven leaf_12_00 12 55079 4 27534 0 = true := by
+private lemma cov_12_00 : allCover leaf_12_00 12 55079 55079 0 = true := by
+  have hcov : allCoverEven leaf_12_00 12 55079 27534 0 = true := by
     have h0 := leaf_12_00_c0
-    have h1 : allCoverEven leaf_12_00 12 55079 4 12000 0 = true := by rw [show 12000 = 6000 + 6000 by rfl, allCoverEven_add]; simp [h0, leaf_12_00_c1]
-    have h2 : allCoverEven leaf_12_00 12 55079 4 18000 0 = true := by rw [show 18000 = 12000 + 6000 by rfl, allCoverEven_add]; simp [h1, leaf_12_00_c2]
-    have h3 : allCoverEven leaf_12_00 12 55079 4 24000 0 = true := by rw [show 24000 = 18000 + 6000 by rfl, allCoverEven_add]; simp [h2, leaf_12_00_c3]
-    have h4 : allCoverEven leaf_12_00 12 55079 4 27534 0 = true := by rw [show 27534 = 24000 + 3534 by rfl, allCoverEven_add]; simp [h3, leaf_12_00_c4]
+    have h1 : allCoverEven leaf_12_00 12 55079 12000 0 = true := by rw [show 12000 = 6000 + 6000 by rfl, allCoverEven_add]; simp [h0, leaf_12_00_c1]
+    have h2 : allCoverEven leaf_12_00 12 55079 18000 0 = true := by rw [show 18000 = 12000 + 6000 by rfl, allCoverEven_add]; simp [h1, leaf_12_00_c2]
+    have h3 : allCoverEven leaf_12_00 12 55079 24000 0 = true := by rw [show 24000 = 18000 + 6000 by rfl, allCoverEven_add]; simp [h2, leaf_12_00_c3]
+    have h4 : allCoverEven leaf_12_00 12 55079 27534 0 = true := by rw [show 27534 = 24000 + 3534 by rfl, allCoverEven_add]; simp [h3, leaf_12_00_c4]
     exact h4
-  exact allCover_of_even leaf_12_00 12 55079 4 (by decide) (by simp) leaf_12_00_zero hcov
+  exact allCover_of_even leaf_12_00 12 55079 (by decide) (by simp) leaf_12_00_zero hcov
 
-private lemma cov_12_01 : allCover leaf_12_01 12 55343 4 55343 0 = true := by
-  have hcov : allCoverEven leaf_12_01 12 55343 4 27666 0 = true := by
+private lemma cov_12_01 : allCover leaf_12_01 12 55343 55343 0 = true := by
+  have hcov : allCoverEven leaf_12_01 12 55343 27666 0 = true := by
     have h0 := leaf_12_01_c0
-    have h1 : allCoverEven leaf_12_01 12 55343 4 12000 0 = true := by rw [show 12000 = 6000 + 6000 by rfl, allCoverEven_add]; simp [h0, leaf_12_01_c1]
-    have h2 : allCoverEven leaf_12_01 12 55343 4 18000 0 = true := by rw [show 18000 = 12000 + 6000 by rfl, allCoverEven_add]; simp [h1, leaf_12_01_c2]
-    have h3 : allCoverEven leaf_12_01 12 55343 4 24000 0 = true := by rw [show 24000 = 18000 + 6000 by rfl, allCoverEven_add]; simp [h2, leaf_12_01_c3]
-    have h4 : allCoverEven leaf_12_01 12 55343 4 27666 0 = true := by rw [show 27666 = 24000 + 3666 by rfl, allCoverEven_add]; simp [h3, leaf_12_01_c4]
+    have h1 : allCoverEven leaf_12_01 12 55343 12000 0 = true := by rw [show 12000 = 6000 + 6000 by rfl, allCoverEven_add]; simp [h0, leaf_12_01_c1]
+    have h2 : allCoverEven leaf_12_01 12 55343 18000 0 = true := by rw [show 18000 = 12000 + 6000 by rfl, allCoverEven_add]; simp [h1, leaf_12_01_c2]
+    have h3 : allCoverEven leaf_12_01 12 55343 24000 0 = true := by rw [show 24000 = 18000 + 6000 by rfl, allCoverEven_add]; simp [h2, leaf_12_01_c3]
+    have h4 : allCoverEven leaf_12_01 12 55343 27666 0 = true := by rw [show 27666 = 24000 + 3666 by rfl, allCoverEven_add]; simp [h3, leaf_12_01_c4]
     exact h4
-  exact allCover_of_even leaf_12_01 12 55343 4 (by decide) (by simp) leaf_12_01_zero hcov
+  exact allCover_of_even leaf_12_01 12 55343 (by decide) (by simp) leaf_12_01_zero hcov
 
-private lemma cov_12_02 : allCover leaf_12_02 12 55049 4 55049 0 = true := by
-  have hcov : allCoverEven leaf_12_02 12 55049 4 27519 0 = true := by
+private lemma cov_12_02 : allCover leaf_12_02 12 55049 55049 0 = true := by
+  have hcov : allCoverEven leaf_12_02 12 55049 27519 0 = true := by
     have h0 := leaf_12_02_c0
-    have h1 : allCoverEven leaf_12_02 12 55049 4 12000 0 = true := by rw [show 12000 = 6000 + 6000 by rfl, allCoverEven_add]; simp [h0, leaf_12_02_c1]
-    have h2 : allCoverEven leaf_12_02 12 55049 4 18000 0 = true := by rw [show 18000 = 12000 + 6000 by rfl, allCoverEven_add]; simp [h1, leaf_12_02_c2]
-    have h3 : allCoverEven leaf_12_02 12 55049 4 24000 0 = true := by rw [show 24000 = 18000 + 6000 by rfl, allCoverEven_add]; simp [h2, leaf_12_02_c3]
-    have h4 : allCoverEven leaf_12_02 12 55049 4 27519 0 = true := by rw [show 27519 = 24000 + 3519 by rfl, allCoverEven_add]; simp [h3, leaf_12_02_c4]
+    have h1 : allCoverEven leaf_12_02 12 55049 12000 0 = true := by rw [show 12000 = 6000 + 6000 by rfl, allCoverEven_add]; simp [h0, leaf_12_02_c1]
+    have h2 : allCoverEven leaf_12_02 12 55049 18000 0 = true := by rw [show 18000 = 12000 + 6000 by rfl, allCoverEven_add]; simp [h1, leaf_12_02_c2]
+    have h3 : allCoverEven leaf_12_02 12 55049 24000 0 = true := by rw [show 24000 = 18000 + 6000 by rfl, allCoverEven_add]; simp [h2, leaf_12_02_c3]
+    have h4 : allCoverEven leaf_12_02 12 55049 27519 0 = true := by rw [show 27519 = 24000 + 3519 by rfl, allCoverEven_add]; simp [h3, leaf_12_02_c4]
     exact h4
-  exact allCover_of_even leaf_12_02 12 55049 4 (by decide) (by simp) leaf_12_02_zero hcov
+  exact allCover_of_even leaf_12_02 12 55049 (by decide) (by simp) leaf_12_02_zero hcov
 
-private lemma cov_12_03 : allCover leaf_12_03 12 55249 4 55249 0 = true := by
-  have hcov : allCoverEven leaf_12_03 12 55249 4 27619 0 = true := by
+private lemma cov_12_03 : allCover leaf_12_03 12 55249 55249 0 = true := by
+  have hcov : allCoverEven leaf_12_03 12 55249 27619 0 = true := by
     have h0 := leaf_12_03_c0
-    have h1 : allCoverEven leaf_12_03 12 55249 4 12000 0 = true := by rw [show 12000 = 6000 + 6000 by rfl, allCoverEven_add]; simp [h0, leaf_12_03_c1]
-    have h2 : allCoverEven leaf_12_03 12 55249 4 18000 0 = true := by rw [show 18000 = 12000 + 6000 by rfl, allCoverEven_add]; simp [h1, leaf_12_03_c2]
-    have h3 : allCoverEven leaf_12_03 12 55249 4 24000 0 = true := by rw [show 24000 = 18000 + 6000 by rfl, allCoverEven_add]; simp [h2, leaf_12_03_c3]
-    have h4 : allCoverEven leaf_12_03 12 55249 4 27619 0 = true := by rw [show 27619 = 24000 + 3619 by rfl, allCoverEven_add]; simp [h3, leaf_12_03_c4]
+    have h1 : allCoverEven leaf_12_03 12 55249 12000 0 = true := by rw [show 12000 = 6000 + 6000 by rfl, allCoverEven_add]; simp [h0, leaf_12_03_c1]
+    have h2 : allCoverEven leaf_12_03 12 55249 18000 0 = true := by rw [show 18000 = 12000 + 6000 by rfl, allCoverEven_add]; simp [h1, leaf_12_03_c2]
+    have h3 : allCoverEven leaf_12_03 12 55249 24000 0 = true := by rw [show 24000 = 18000 + 6000 by rfl, allCoverEven_add]; simp [h2, leaf_12_03_c3]
+    have h4 : allCoverEven leaf_12_03 12 55249 27619 0 = true := by rw [show 27619 = 24000 + 3619 by rfl, allCoverEven_add]; simp [h3, leaf_12_03_c4]
     exact h4
-  exact allCover_of_even leaf_12_03 12 55249 4 (by decide) (by simp) leaf_12_03_zero hcov
+  exact allCover_of_even leaf_12_03 12 55249 (by decide) (by simp) leaf_12_03_zero hcov
 
-private lemma cov_12_04 : allCover leaf_12_04 12 55021 4 55021 0 = true := by
-  have hcov : allCoverEven leaf_12_04 12 55021 4 27505 0 = true := by
+private lemma cov_12_04 : allCover leaf_12_04 12 55021 55021 0 = true := by
+  have hcov : allCoverEven leaf_12_04 12 55021 27505 0 = true := by
     have h0 := leaf_12_04_c0
-    have h1 : allCoverEven leaf_12_04 12 55021 4 12000 0 = true := by rw [show 12000 = 6000 + 6000 by rfl, allCoverEven_add]; simp [h0, leaf_12_04_c1]
-    have h2 : allCoverEven leaf_12_04 12 55021 4 18000 0 = true := by rw [show 18000 = 12000 + 6000 by rfl, allCoverEven_add]; simp [h1, leaf_12_04_c2]
-    have h3 : allCoverEven leaf_12_04 12 55021 4 24000 0 = true := by rw [show 24000 = 18000 + 6000 by rfl, allCoverEven_add]; simp [h2, leaf_12_04_c3]
-    have h4 : allCoverEven leaf_12_04 12 55021 4 27505 0 = true := by rw [show 27505 = 24000 + 3505 by rfl, allCoverEven_add]; simp [h3, leaf_12_04_c4]
+    have h1 : allCoverEven leaf_12_04 12 55021 12000 0 = true := by rw [show 12000 = 6000 + 6000 by rfl, allCoverEven_add]; simp [h0, leaf_12_04_c1]
+    have h2 : allCoverEven leaf_12_04 12 55021 18000 0 = true := by rw [show 18000 = 12000 + 6000 by rfl, allCoverEven_add]; simp [h1, leaf_12_04_c2]
+    have h3 : allCoverEven leaf_12_04 12 55021 24000 0 = true := by rw [show 24000 = 18000 + 6000 by rfl, allCoverEven_add]; simp [h2, leaf_12_04_c3]
+    have h4 : allCoverEven leaf_12_04 12 55021 27505 0 = true := by rw [show 27505 = 24000 + 3505 by rfl, allCoverEven_add]; simp [h3, leaf_12_04_c4]
     exact h4
-  exact allCover_of_even leaf_12_04 12 55021 4 (by decide) (by simp) leaf_12_04_zero hcov
+  exact allCover_of_even leaf_12_04 12 55021 (by decide) (by simp) leaf_12_04_zero hcov
 
-private lemma cov_12_05 : allCover leaf_12_05 12 55457 4 55457 0 = true := by
-  have hcov : allCoverEven leaf_12_05 12 55457 4 27723 0 = true := by
+private lemma cov_12_05 : allCover leaf_12_05 12 55457 55457 0 = true := by
+  have hcov : allCoverEven leaf_12_05 12 55457 27723 0 = true := by
     have h0 := leaf_12_05_c0
-    have h1 : allCoverEven leaf_12_05 12 55457 4 12000 0 = true := by rw [show 12000 = 6000 + 6000 by rfl, allCoverEven_add]; simp [h0, leaf_12_05_c1]
-    have h2 : allCoverEven leaf_12_05 12 55457 4 18000 0 = true := by rw [show 18000 = 12000 + 6000 by rfl, allCoverEven_add]; simp [h1, leaf_12_05_c2]
-    have h3 : allCoverEven leaf_12_05 12 55457 4 24000 0 = true := by rw [show 24000 = 18000 + 6000 by rfl, allCoverEven_add]; simp [h2, leaf_12_05_c3]
-    have h4 : allCoverEven leaf_12_05 12 55457 4 27723 0 = true := by rw [show 27723 = 24000 + 3723 by rfl, allCoverEven_add]; simp [h3, leaf_12_05_c4]
+    have h1 : allCoverEven leaf_12_05 12 55457 12000 0 = true := by rw [show 12000 = 6000 + 6000 by rfl, allCoverEven_add]; simp [h0, leaf_12_05_c1]
+    have h2 : allCoverEven leaf_12_05 12 55457 18000 0 = true := by rw [show 18000 = 12000 + 6000 by rfl, allCoverEven_add]; simp [h1, leaf_12_05_c2]
+    have h3 : allCoverEven leaf_12_05 12 55457 24000 0 = true := by rw [show 24000 = 18000 + 6000 by rfl, allCoverEven_add]; simp [h2, leaf_12_05_c3]
+    have h4 : allCoverEven leaf_12_05 12 55457 27723 0 = true := by rw [show 27723 = 24000 + 3723 by rfl, allCoverEven_add]; simp [h3, leaf_12_05_c4]
     exact h4
-  exact allCover_of_even leaf_12_05 12 55457 4 (by decide) (by simp) leaf_12_05_zero hcov
+  exact allCover_of_even leaf_12_05 12 55457 (by decide) (by simp) leaf_12_05_zero hcov
 
-private lemma cov_12_06 : allCover leaf_12_06 12 55109 4 55109 0 = true := by
-  have hcov : allCoverEven leaf_12_06 12 55109 4 27549 0 = true := by
+private lemma cov_12_06 : allCover leaf_12_06 12 55109 55109 0 = true := by
+  have hcov : allCoverEven leaf_12_06 12 55109 27549 0 = true := by
     have h0 := leaf_12_06_c0
-    have h1 : allCoverEven leaf_12_06 12 55109 4 12000 0 = true := by rw [show 12000 = 6000 + 6000 by rfl, allCoverEven_add]; simp [h0, leaf_12_06_c1]
-    have h2 : allCoverEven leaf_12_06 12 55109 4 18000 0 = true := by rw [show 18000 = 12000 + 6000 by rfl, allCoverEven_add]; simp [h1, leaf_12_06_c2]
-    have h3 : allCoverEven leaf_12_06 12 55109 4 24000 0 = true := by rw [show 24000 = 18000 + 6000 by rfl, allCoverEven_add]; simp [h2, leaf_12_06_c3]
-    have h4 : allCoverEven leaf_12_06 12 55109 4 27549 0 = true := by rw [show 27549 = 24000 + 3549 by rfl, allCoverEven_add]; simp [h3, leaf_12_06_c4]
+    have h1 : allCoverEven leaf_12_06 12 55109 12000 0 = true := by rw [show 12000 = 6000 + 6000 by rfl, allCoverEven_add]; simp [h0, leaf_12_06_c1]
+    have h2 : allCoverEven leaf_12_06 12 55109 18000 0 = true := by rw [show 18000 = 12000 + 6000 by rfl, allCoverEven_add]; simp [h1, leaf_12_06_c2]
+    have h3 : allCoverEven leaf_12_06 12 55109 24000 0 = true := by rw [show 24000 = 18000 + 6000 by rfl, allCoverEven_add]; simp [h2, leaf_12_06_c3]
+    have h4 : allCoverEven leaf_12_06 12 55109 27549 0 = true := by rw [show 27549 = 24000 + 3549 by rfl, allCoverEven_add]; simp [h3, leaf_12_06_c4]
     exact h4
-  exact allCover_of_even leaf_12_06 12 55109 4 (by decide) (by simp) leaf_12_06_zero hcov
+  exact allCover_of_even leaf_12_06 12 55109 (by decide) (by simp) leaf_12_06_zero hcov
 
-private lemma cov_12_07 : allCover leaf_12_07 12 55213 4 55213 0 = true := by
-  have hcov : allCoverEven leaf_12_07 12 55213 4 27601 0 = true := by
+private lemma cov_12_07 : allCover leaf_12_07 12 55213 55213 0 = true := by
+  have hcov : allCoverEven leaf_12_07 12 55213 27601 0 = true := by
     have h0 := leaf_12_07_c0
-    have h1 : allCoverEven leaf_12_07 12 55213 4 12000 0 = true := by rw [show 12000 = 6000 + 6000 by rfl, allCoverEven_add]; simp [h0, leaf_12_07_c1]
-    have h2 : allCoverEven leaf_12_07 12 55213 4 18000 0 = true := by rw [show 18000 = 12000 + 6000 by rfl, allCoverEven_add]; simp [h1, leaf_12_07_c2]
-    have h3 : allCoverEven leaf_12_07 12 55213 4 24000 0 = true := by rw [show 24000 = 18000 + 6000 by rfl, allCoverEven_add]; simp [h2, leaf_12_07_c3]
-    have h4 : allCoverEven leaf_12_07 12 55213 4 27601 0 = true := by rw [show 27601 = 24000 + 3601 by rfl, allCoverEven_add]; simp [h3, leaf_12_07_c4]
+    have h1 : allCoverEven leaf_12_07 12 55213 12000 0 = true := by rw [show 12000 = 6000 + 6000 by rfl, allCoverEven_add]; simp [h0, leaf_12_07_c1]
+    have h2 : allCoverEven leaf_12_07 12 55213 18000 0 = true := by rw [show 18000 = 12000 + 6000 by rfl, allCoverEven_add]; simp [h1, leaf_12_07_c2]
+    have h3 : allCoverEven leaf_12_07 12 55213 24000 0 = true := by rw [show 24000 = 18000 + 6000 by rfl, allCoverEven_add]; simp [h2, leaf_12_07_c3]
+    have h4 : allCoverEven leaf_12_07 12 55213 27601 0 = true := by rw [show 27601 = 24000 + 3601 by rfl, allCoverEven_add]; simp [h3, leaf_12_07_c4]
     exact h4
-  exact allCover_of_even leaf_12_07 12 55213 4 (by decide) (by simp) leaf_12_07_zero hcov
+  exact allCover_of_even leaf_12_07 12 55213 (by decide) (by simp) leaf_12_07_zero hcov
 
-private lemma cov_12_08 : allCover leaf_12_08 12 55103 4 55103 0 = true := by
-  have hcov : allCoverEven leaf_12_08 12 55103 4 27546 0 = true := by
+private lemma cov_12_08 : allCover leaf_12_08 12 55103 55103 0 = true := by
+  have hcov : allCoverEven leaf_12_08 12 55103 27546 0 = true := by
     have h0 := leaf_12_08_c0
-    have h1 : allCoverEven leaf_12_08 12 55103 4 12000 0 = true := by rw [show 12000 = 6000 + 6000 by rfl, allCoverEven_add]; simp [h0, leaf_12_08_c1]
-    have h2 : allCoverEven leaf_12_08 12 55103 4 18000 0 = true := by rw [show 18000 = 12000 + 6000 by rfl, allCoverEven_add]; simp [h1, leaf_12_08_c2]
-    have h3 : allCoverEven leaf_12_08 12 55103 4 24000 0 = true := by rw [show 24000 = 18000 + 6000 by rfl, allCoverEven_add]; simp [h2, leaf_12_08_c3]
-    have h4 : allCoverEven leaf_12_08 12 55103 4 27546 0 = true := by rw [show 27546 = 24000 + 3546 by rfl, allCoverEven_add]; simp [h3, leaf_12_08_c4]
+    have h1 : allCoverEven leaf_12_08 12 55103 12000 0 = true := by rw [show 12000 = 6000 + 6000 by rfl, allCoverEven_add]; simp [h0, leaf_12_08_c1]
+    have h2 : allCoverEven leaf_12_08 12 55103 18000 0 = true := by rw [show 18000 = 12000 + 6000 by rfl, allCoverEven_add]; simp [h1, leaf_12_08_c2]
+    have h3 : allCoverEven leaf_12_08 12 55103 24000 0 = true := by rw [show 24000 = 18000 + 6000 by rfl, allCoverEven_add]; simp [h2, leaf_12_08_c3]
+    have h4 : allCoverEven leaf_12_08 12 55103 27546 0 = true := by rw [show 27546 = 24000 + 3546 by rfl, allCoverEven_add]; simp [h3, leaf_12_08_c4]
     exact h4
-  exact allCover_of_even leaf_12_08 12 55103 4 (by decide) (by simp) leaf_12_08_zero hcov
+  exact allCover_of_even leaf_12_08 12 55103 (by decide) (by simp) leaf_12_08_zero hcov
 
 private lemma M_12_gt : 1 < M_12 := by decide +kernel
 
 private lemma ps_12_dvd : ∀ x ∈ ps_12, 1 < x.1 ∧ x.1 ∣ M_12 := by decide +kernel
 
-private lemma ps_12_cov : ∀ x ∈ ps_12, 1 < x.1 ∧ x.1 ∣ M_12 ∧ allCover x.2.2 12 x.1 x.2.1 x.1 0 = true := by
+private lemma ps_12_cov : ∀ x ∈ ps_12, 1 < x.1 ∧ x.1 ∣ M_12 ∧ allCover x.2 12 x.1 x.1 0 = true := by
   intro x hx
   have hd := ps_12_dvd x hx
   simp only [ps_12, List.mem_cons, List.not_mem_nil, or_false] at hx
@@ -2018,239 +2018,239 @@ private lemma solve_k12 {A B : ℕ} (hA2 : 2 ≤ A) (hA_le : A ≤ 55000) (hAB :
     exact Finset.prod_le_prod' fun i _ => by omega
   omega
 
-private lemma cov_15_00 : allCover leaf_15_00 15 55021 4 55021 0 = true := by
-  have hcov : allCoverOdd leaf_15_00 15 55021 4 27504 0 = true := by
+private lemma cov_15_00 : allCover leaf_15_00 15 55021 55021 0 = true := by
+  have hcov : allCoverOdd leaf_15_00 15 55021 27504 0 = true := by
     have h0 := leaf_15_00_c0
-    have h1 : allCoverOdd leaf_15_00 15 55021 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_15_00_c1]
-    have h2 : allCoverOdd leaf_15_00 15 55021 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_15_00_c2]
-    have h3 : allCoverOdd leaf_15_00 15 55021 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_15_00_c3]
-    have h4 : allCoverOdd leaf_15_00 15 55021 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_15_00_c4]
-    have h5 : allCoverOdd leaf_15_00 15 55021 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_15_00_c5]
-    have h6 : allCoverOdd leaf_15_00 15 55021 4 27504 0 = true := by rw [show 27504 = 24000 + 3504 by rfl, allCoverOdd_add]; simp [h5, leaf_15_00_c6]
+    have h1 : allCoverOdd leaf_15_00 15 55021 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_15_00_c1]
+    have h2 : allCoverOdd leaf_15_00 15 55021 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_15_00_c2]
+    have h3 : allCoverOdd leaf_15_00 15 55021 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_15_00_c3]
+    have h4 : allCoverOdd leaf_15_00 15 55021 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_15_00_c4]
+    have h5 : allCoverOdd leaf_15_00 15 55021 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_15_00_c5]
+    have h6 : allCoverOdd leaf_15_00 15 55021 27504 0 = true := by rw [show 27504 = 24000 + 3504 by rfl, allCoverOdd_add]; simp [h5, leaf_15_00_c6]
     exact h6
-  exact allCover_of_odd leaf_15_00 15 55021 4 (by decide) (by simp) leaf_15_00_zero hcov
+  exact allCover_of_odd leaf_15_00 15 55021 (by decide) (by simp) leaf_15_00_zero hcov
 
-private lemma cov_15_01 : allCover leaf_15_01 15 55333 4 55333 0 = true := by
-  have hcov : allCoverOdd leaf_15_01 15 55333 4 27660 0 = true := by
+private lemma cov_15_01 : allCover leaf_15_01 15 55333 55333 0 = true := by
+  have hcov : allCoverOdd leaf_15_01 15 55333 27660 0 = true := by
     have h0 := leaf_15_01_c0
-    have h1 : allCoverOdd leaf_15_01 15 55333 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_15_01_c1]
-    have h2 : allCoverOdd leaf_15_01 15 55333 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_15_01_c2]
-    have h3 : allCoverOdd leaf_15_01 15 55333 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_15_01_c3]
-    have h4 : allCoverOdd leaf_15_01 15 55333 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_15_01_c4]
-    have h5 : allCoverOdd leaf_15_01 15 55333 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_15_01_c5]
-    have h6 : allCoverOdd leaf_15_01 15 55333 4 27660 0 = true := by rw [show 27660 = 24000 + 3660 by rfl, allCoverOdd_add]; simp [h5, leaf_15_01_c6]
+    have h1 : allCoverOdd leaf_15_01 15 55333 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_15_01_c1]
+    have h2 : allCoverOdd leaf_15_01 15 55333 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_15_01_c2]
+    have h3 : allCoverOdd leaf_15_01 15 55333 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_15_01_c3]
+    have h4 : allCoverOdd leaf_15_01 15 55333 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_15_01_c4]
+    have h5 : allCoverOdd leaf_15_01 15 55333 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_15_01_c5]
+    have h6 : allCoverOdd leaf_15_01 15 55333 27660 0 = true := by rw [show 27660 = 24000 + 3660 by rfl, allCoverOdd_add]; simp [h5, leaf_15_01_c6]
     exact h6
-  exact allCover_of_odd leaf_15_01 15 55333 4 (by decide) (by simp) leaf_15_01_zero hcov
+  exact allCover_of_odd leaf_15_01 15 55333 (by decide) (by simp) leaf_15_01_zero hcov
 
-private lemma cov_15_02 : allCover leaf_15_02 15 55061 4 55061 0 = true := by
-  have hcov : allCoverOdd leaf_15_02 15 55061 4 27524 0 = true := by
+private lemma cov_15_02 : allCover leaf_15_02 15 55061 55061 0 = true := by
+  have hcov : allCoverOdd leaf_15_02 15 55061 27524 0 = true := by
     have h0 := leaf_15_02_c0
-    have h1 : allCoverOdd leaf_15_02 15 55061 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_15_02_c1]
-    have h2 : allCoverOdd leaf_15_02 15 55061 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_15_02_c2]
-    have h3 : allCoverOdd leaf_15_02 15 55061 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_15_02_c3]
-    have h4 : allCoverOdd leaf_15_02 15 55061 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_15_02_c4]
-    have h5 : allCoverOdd leaf_15_02 15 55061 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_15_02_c5]
-    have h6 : allCoverOdd leaf_15_02 15 55061 4 27524 0 = true := by rw [show 27524 = 24000 + 3524 by rfl, allCoverOdd_add]; simp [h5, leaf_15_02_c6]
+    have h1 : allCoverOdd leaf_15_02 15 55061 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_15_02_c1]
+    have h2 : allCoverOdd leaf_15_02 15 55061 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_15_02_c2]
+    have h3 : allCoverOdd leaf_15_02 15 55061 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_15_02_c3]
+    have h4 : allCoverOdd leaf_15_02 15 55061 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_15_02_c4]
+    have h5 : allCoverOdd leaf_15_02 15 55061 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_15_02_c5]
+    have h6 : allCoverOdd leaf_15_02 15 55061 27524 0 = true := by rw [show 27524 = 24000 + 3524 by rfl, allCoverOdd_add]; simp [h5, leaf_15_02_c6]
     exact h6
-  exact allCover_of_odd leaf_15_02 15 55061 4 (by decide) (by simp) leaf_15_02_zero hcov
+  exact allCover_of_odd leaf_15_02 15 55061 (by decide) (by simp) leaf_15_02_zero hcov
 
-private lemma cov_15_03 : allCover leaf_15_03 15 55331 4 55331 0 = true := by
-  have hcov : allCoverOdd leaf_15_03 15 55331 4 27659 0 = true := by
+private lemma cov_15_03 : allCover leaf_15_03 15 55331 55331 0 = true := by
+  have hcov : allCoverOdd leaf_15_03 15 55331 27659 0 = true := by
     have h0 := leaf_15_03_c0
-    have h1 : allCoverOdd leaf_15_03 15 55331 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_15_03_c1]
-    have h2 : allCoverOdd leaf_15_03 15 55331 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_15_03_c2]
-    have h3 : allCoverOdd leaf_15_03 15 55331 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_15_03_c3]
-    have h4 : allCoverOdd leaf_15_03 15 55331 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_15_03_c4]
-    have h5 : allCoverOdd leaf_15_03 15 55331 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_15_03_c5]
-    have h6 : allCoverOdd leaf_15_03 15 55331 4 27659 0 = true := by rw [show 27659 = 24000 + 3659 by rfl, allCoverOdd_add]; simp [h5, leaf_15_03_c6]
+    have h1 : allCoverOdd leaf_15_03 15 55331 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_15_03_c1]
+    have h2 : allCoverOdd leaf_15_03 15 55331 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_15_03_c2]
+    have h3 : allCoverOdd leaf_15_03 15 55331 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_15_03_c3]
+    have h4 : allCoverOdd leaf_15_03 15 55331 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_15_03_c4]
+    have h5 : allCoverOdd leaf_15_03 15 55331 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_15_03_c5]
+    have h6 : allCoverOdd leaf_15_03 15 55331 27659 0 = true := by rw [show 27659 = 24000 + 3659 by rfl, allCoverOdd_add]; simp [h5, leaf_15_03_c6]
     exact h6
-  exact allCover_of_odd leaf_15_03 15 55331 4 (by decide) (by simp) leaf_15_03_zero hcov
+  exact allCover_of_odd leaf_15_03 15 55331 (by decide) (by simp) leaf_15_03_zero hcov
 
-private lemma cov_15_04 : allCover leaf_15_04 15 55343 4 55343 0 = true := by
-  have hcov : allCoverOdd leaf_15_04 15 55343 4 27665 0 = true := by
+private lemma cov_15_04 : allCover leaf_15_04 15 55343 55343 0 = true := by
+  have hcov : allCoverOdd leaf_15_04 15 55343 27665 0 = true := by
     have h0 := leaf_15_04_c0
-    have h1 : allCoverOdd leaf_15_04 15 55343 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_15_04_c1]
-    have h2 : allCoverOdd leaf_15_04 15 55343 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_15_04_c2]
-    have h3 : allCoverOdd leaf_15_04 15 55343 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_15_04_c3]
-    have h4 : allCoverOdd leaf_15_04 15 55343 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_15_04_c4]
-    have h5 : allCoverOdd leaf_15_04 15 55343 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_15_04_c5]
-    have h6 : allCoverOdd leaf_15_04 15 55343 4 27665 0 = true := by rw [show 27665 = 24000 + 3665 by rfl, allCoverOdd_add]; simp [h5, leaf_15_04_c6]
+    have h1 : allCoverOdd leaf_15_04 15 55343 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_15_04_c1]
+    have h2 : allCoverOdd leaf_15_04 15 55343 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_15_04_c2]
+    have h3 : allCoverOdd leaf_15_04 15 55343 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_15_04_c3]
+    have h4 : allCoverOdd leaf_15_04 15 55343 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_15_04_c4]
+    have h5 : allCoverOdd leaf_15_04 15 55343 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_15_04_c5]
+    have h6 : allCoverOdd leaf_15_04 15 55343 27665 0 = true := by rw [show 27665 = 24000 + 3665 by rfl, allCoverOdd_add]; simp [h5, leaf_15_04_c6]
     exact h6
-  exact allCover_of_odd leaf_15_04 15 55343 4 (by decide) (by simp) leaf_15_04_zero hcov
+  exact allCover_of_odd leaf_15_04 15 55343 (by decide) (by simp) leaf_15_04_zero hcov
 
-private lemma cov_15_05 : allCover leaf_15_05 15 55411 4 55411 0 = true := by
-  have hcov : allCoverOdd leaf_15_05 15 55411 4 27699 0 = true := by
+private lemma cov_15_05 : allCover leaf_15_05 15 55411 55411 0 = true := by
+  have hcov : allCoverOdd leaf_15_05 15 55411 27699 0 = true := by
     have h0 := leaf_15_05_c0
-    have h1 : allCoverOdd leaf_15_05 15 55411 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_15_05_c1]
-    have h2 : allCoverOdd leaf_15_05 15 55411 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_15_05_c2]
-    have h3 : allCoverOdd leaf_15_05 15 55411 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_15_05_c3]
-    have h4 : allCoverOdd leaf_15_05 15 55411 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_15_05_c4]
-    have h5 : allCoverOdd leaf_15_05 15 55411 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_15_05_c5]
-    have h6 : allCoverOdd leaf_15_05 15 55411 4 27699 0 = true := by rw [show 27699 = 24000 + 3699 by rfl, allCoverOdd_add]; simp [h5, leaf_15_05_c6]
+    have h1 : allCoverOdd leaf_15_05 15 55411 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_15_05_c1]
+    have h2 : allCoverOdd leaf_15_05 15 55411 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_15_05_c2]
+    have h3 : allCoverOdd leaf_15_05 15 55411 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_15_05_c3]
+    have h4 : allCoverOdd leaf_15_05 15 55411 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_15_05_c4]
+    have h5 : allCoverOdd leaf_15_05 15 55411 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_15_05_c5]
+    have h6 : allCoverOdd leaf_15_05 15 55411 27699 0 = true := by rw [show 27699 = 24000 + 3699 by rfl, allCoverOdd_add]; simp [h5, leaf_15_05_c6]
     exact h6
-  exact allCover_of_odd leaf_15_05 15 55411 4 (by decide) (by simp) leaf_15_05_zero hcov
+  exact allCover_of_odd leaf_15_05 15 55411 (by decide) (by simp) leaf_15_05_zero hcov
 
-private lemma cov_15_06 : allCover leaf_15_06 15 55441 4 55441 0 = true := by
-  have hcov : allCoverOdd leaf_15_06 15 55441 4 27714 0 = true := by
+private lemma cov_15_06 : allCover leaf_15_06 15 55441 55441 0 = true := by
+  have hcov : allCoverOdd leaf_15_06 15 55441 27714 0 = true := by
     have h0 := leaf_15_06_c0
-    have h1 : allCoverOdd leaf_15_06 15 55441 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_15_06_c1]
-    have h2 : allCoverOdd leaf_15_06 15 55441 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_15_06_c2]
-    have h3 : allCoverOdd leaf_15_06 15 55441 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_15_06_c3]
-    have h4 : allCoverOdd leaf_15_06 15 55441 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_15_06_c4]
-    have h5 : allCoverOdd leaf_15_06 15 55441 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_15_06_c5]
-    have h6 : allCoverOdd leaf_15_06 15 55441 4 27714 0 = true := by rw [show 27714 = 24000 + 3714 by rfl, allCoverOdd_add]; simp [h5, leaf_15_06_c6]
+    have h1 : allCoverOdd leaf_15_06 15 55441 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_15_06_c1]
+    have h2 : allCoverOdd leaf_15_06 15 55441 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_15_06_c2]
+    have h3 : allCoverOdd leaf_15_06 15 55441 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_15_06_c3]
+    have h4 : allCoverOdd leaf_15_06 15 55441 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_15_06_c4]
+    have h5 : allCoverOdd leaf_15_06 15 55441 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_15_06_c5]
+    have h6 : allCoverOdd leaf_15_06 15 55441 27714 0 = true := by rw [show 27714 = 24000 + 3714 by rfl, allCoverOdd_add]; simp [h5, leaf_15_06_c6]
     exact h6
-  exact allCover_of_odd leaf_15_06 15 55441 4 (by decide) (by simp) leaf_15_06_zero hcov
+  exact allCover_of_odd leaf_15_06 15 55441 (by decide) (by simp) leaf_15_06_zero hcov
 
-private lemma cov_15_07 : allCover leaf_15_07 15 55439 4 55439 0 = true := by
-  have hcov : allCoverOdd leaf_15_07 15 55439 4 27713 0 = true := by
+private lemma cov_15_07 : allCover leaf_15_07 15 55439 55439 0 = true := by
+  have hcov : allCoverOdd leaf_15_07 15 55439 27713 0 = true := by
     have h0 := leaf_15_07_c0
-    have h1 : allCoverOdd leaf_15_07 15 55439 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_15_07_c1]
-    have h2 : allCoverOdd leaf_15_07 15 55439 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_15_07_c2]
-    have h3 : allCoverOdd leaf_15_07 15 55439 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_15_07_c3]
-    have h4 : allCoverOdd leaf_15_07 15 55439 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_15_07_c4]
-    have h5 : allCoverOdd leaf_15_07 15 55439 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_15_07_c5]
-    have h6 : allCoverOdd leaf_15_07 15 55439 4 27713 0 = true := by rw [show 27713 = 24000 + 3713 by rfl, allCoverOdd_add]; simp [h5, leaf_15_07_c6]
+    have h1 : allCoverOdd leaf_15_07 15 55439 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_15_07_c1]
+    have h2 : allCoverOdd leaf_15_07 15 55439 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_15_07_c2]
+    have h3 : allCoverOdd leaf_15_07 15 55439 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_15_07_c3]
+    have h4 : allCoverOdd leaf_15_07 15 55439 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_15_07_c4]
+    have h5 : allCoverOdd leaf_15_07 15 55439 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_15_07_c5]
+    have h6 : allCoverOdd leaf_15_07 15 55439 27713 0 = true := by rw [show 27713 = 24000 + 3713 by rfl, allCoverOdd_add]; simp [h5, leaf_15_07_c6]
     exact h6
-  exact allCover_of_odd leaf_15_07 15 55439 4 (by decide) (by simp) leaf_15_07_zero hcov
+  exact allCover_of_odd leaf_15_07 15 55439 (by decide) (by simp) leaf_15_07_zero hcov
 
-private lemma cov_15_08 : allCover leaf_15_08 15 55049 4 55049 0 = true := by
-  have hcov : allCoverOdd leaf_15_08 15 55049 4 27518 0 = true := by
+private lemma cov_15_08 : allCover leaf_15_08 15 55049 55049 0 = true := by
+  have hcov : allCoverOdd leaf_15_08 15 55049 27518 0 = true := by
     have h0 := leaf_15_08_c0
-    have h1 : allCoverOdd leaf_15_08 15 55049 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_15_08_c1]
-    have h2 : allCoverOdd leaf_15_08 15 55049 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_15_08_c2]
-    have h3 : allCoverOdd leaf_15_08 15 55049 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_15_08_c3]
-    have h4 : allCoverOdd leaf_15_08 15 55049 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_15_08_c4]
-    have h5 : allCoverOdd leaf_15_08 15 55049 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_15_08_c5]
-    have h6 : allCoverOdd leaf_15_08 15 55049 4 27518 0 = true := by rw [show 27518 = 24000 + 3518 by rfl, allCoverOdd_add]; simp [h5, leaf_15_08_c6]
+    have h1 : allCoverOdd leaf_15_08 15 55049 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_15_08_c1]
+    have h2 : allCoverOdd leaf_15_08 15 55049 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_15_08_c2]
+    have h3 : allCoverOdd leaf_15_08 15 55049 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_15_08_c3]
+    have h4 : allCoverOdd leaf_15_08 15 55049 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_15_08_c4]
+    have h5 : allCoverOdd leaf_15_08 15 55049 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_15_08_c5]
+    have h6 : allCoverOdd leaf_15_08 15 55049 27518 0 = true := by rw [show 27518 = 24000 + 3518 by rfl, allCoverOdd_add]; simp [h5, leaf_15_08_c6]
     exact h6
-  exact allCover_of_odd leaf_15_08 15 55049 4 (by decide) (by simp) leaf_15_08_zero hcov
+  exact allCover_of_odd leaf_15_08 15 55049 (by decide) (by simp) leaf_15_08_zero hcov
 
-private lemma cov_15_09 : allCover leaf_15_09 15 55213 4 55213 0 = true := by
-  have hcov : allCoverOdd leaf_15_09 15 55213 4 27600 0 = true := by
+private lemma cov_15_09 : allCover leaf_15_09 15 55213 55213 0 = true := by
+  have hcov : allCoverOdd leaf_15_09 15 55213 27600 0 = true := by
     have h0 := leaf_15_09_c0
-    have h1 : allCoverOdd leaf_15_09 15 55213 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_15_09_c1]
-    have h2 : allCoverOdd leaf_15_09 15 55213 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_15_09_c2]
-    have h3 : allCoverOdd leaf_15_09 15 55213 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_15_09_c3]
-    have h4 : allCoverOdd leaf_15_09 15 55213 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_15_09_c4]
-    have h5 : allCoverOdd leaf_15_09 15 55213 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_15_09_c5]
-    have h6 : allCoverOdd leaf_15_09 15 55213 4 27600 0 = true := by rw [show 27600 = 24000 + 3600 by rfl, allCoverOdd_add]; simp [h5, leaf_15_09_c6]
+    have h1 : allCoverOdd leaf_15_09 15 55213 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_15_09_c1]
+    have h2 : allCoverOdd leaf_15_09 15 55213 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_15_09_c2]
+    have h3 : allCoverOdd leaf_15_09 15 55213 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_15_09_c3]
+    have h4 : allCoverOdd leaf_15_09 15 55213 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_15_09_c4]
+    have h5 : allCoverOdd leaf_15_09 15 55213 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_15_09_c5]
+    have h6 : allCoverOdd leaf_15_09 15 55213 27600 0 = true := by rw [show 27600 = 24000 + 3600 by rfl, allCoverOdd_add]; simp [h5, leaf_15_09_c6]
     exact h6
-  exact allCover_of_odd leaf_15_09 15 55213 4 (by decide) (by simp) leaf_15_09_zero hcov
+  exact allCover_of_odd leaf_15_09 15 55213 (by decide) (by simp) leaf_15_09_zero hcov
 
-private lemma cov_15_10 : allCover leaf_15_10 15 55009 4 55009 0 = true := by
-  have hcov : allCoverOdd leaf_15_10 15 55009 4 27498 0 = true := by
+private lemma cov_15_10 : allCover leaf_15_10 15 55009 55009 0 = true := by
+  have hcov : allCoverOdd leaf_15_10 15 55009 27498 0 = true := by
     have h0 := leaf_15_10_c0
-    have h1 : allCoverOdd leaf_15_10 15 55009 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_15_10_c1]
-    have h2 : allCoverOdd leaf_15_10 15 55009 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_15_10_c2]
-    have h3 : allCoverOdd leaf_15_10 15 55009 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_15_10_c3]
-    have h4 : allCoverOdd leaf_15_10 15 55009 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_15_10_c4]
-    have h5 : allCoverOdd leaf_15_10 15 55009 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_15_10_c5]
-    have h6 : allCoverOdd leaf_15_10 15 55009 4 27498 0 = true := by rw [show 27498 = 24000 + 3498 by rfl, allCoverOdd_add]; simp [h5, leaf_15_10_c6]
+    have h1 : allCoverOdd leaf_15_10 15 55009 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_15_10_c1]
+    have h2 : allCoverOdd leaf_15_10 15 55009 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_15_10_c2]
+    have h3 : allCoverOdd leaf_15_10 15 55009 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_15_10_c3]
+    have h4 : allCoverOdd leaf_15_10 15 55009 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_15_10_c4]
+    have h5 : allCoverOdd leaf_15_10 15 55009 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_15_10_c5]
+    have h6 : allCoverOdd leaf_15_10 15 55009 27498 0 = true := by rw [show 27498 = 24000 + 3498 by rfl, allCoverOdd_add]; simp [h5, leaf_15_10_c6]
     exact h6
-  exact allCover_of_odd leaf_15_10 15 55009 4 (by decide) (by simp) leaf_15_10_zero hcov
+  exact allCover_of_odd leaf_15_10 15 55009 (by decide) (by simp) leaf_15_10_zero hcov
 
-private lemma cov_15_11 : allCover leaf_15_11 15 55663 4 55663 0 = true := by
-  have hcov : allCoverOdd leaf_15_11 15 55663 4 27825 0 = true := by
+private lemma cov_15_11 : allCover leaf_15_11 15 55663 55663 0 = true := by
+  have hcov : allCoverOdd leaf_15_11 15 55663 27825 0 = true := by
     have h0 := leaf_15_11_c0
-    have h1 : allCoverOdd leaf_15_11 15 55663 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_15_11_c1]
-    have h2 : allCoverOdd leaf_15_11 15 55663 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_15_11_c2]
-    have h3 : allCoverOdd leaf_15_11 15 55663 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_15_11_c3]
-    have h4 : allCoverOdd leaf_15_11 15 55663 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_15_11_c4]
-    have h5 : allCoverOdd leaf_15_11 15 55663 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_15_11_c5]
-    have h6 : allCoverOdd leaf_15_11 15 55663 4 27825 0 = true := by rw [show 27825 = 24000 + 3825 by rfl, allCoverOdd_add]; simp [h5, leaf_15_11_c6]
+    have h1 : allCoverOdd leaf_15_11 15 55663 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_15_11_c1]
+    have h2 : allCoverOdd leaf_15_11 15 55663 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_15_11_c2]
+    have h3 : allCoverOdd leaf_15_11 15 55663 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_15_11_c3]
+    have h4 : allCoverOdd leaf_15_11 15 55663 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_15_11_c4]
+    have h5 : allCoverOdd leaf_15_11 15 55663 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_15_11_c5]
+    have h6 : allCoverOdd leaf_15_11 15 55663 27825 0 = true := by rw [show 27825 = 24000 + 3825 by rfl, allCoverOdd_add]; simp [h5, leaf_15_11_c6]
     exact h6
-  exact allCover_of_odd leaf_15_11 15 55663 4 (by decide) (by simp) leaf_15_11_zero hcov
+  exact allCover_of_odd leaf_15_11 15 55663 (by decide) (by simp) leaf_15_11_zero hcov
 
-private lemma cov_15_12 : allCover leaf_15_12 15 55603 4 55603 0 = true := by
-  have hcov : allCoverOdd leaf_15_12 15 55603 4 27795 0 = true := by
+private lemma cov_15_12 : allCover leaf_15_12 15 55603 55603 0 = true := by
+  have hcov : allCoverOdd leaf_15_12 15 55603 27795 0 = true := by
     have h0 := leaf_15_12_c0
-    have h1 : allCoverOdd leaf_15_12 15 55603 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_15_12_c1]
-    have h2 : allCoverOdd leaf_15_12 15 55603 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_15_12_c2]
-    have h3 : allCoverOdd leaf_15_12 15 55603 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_15_12_c3]
-    have h4 : allCoverOdd leaf_15_12 15 55603 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_15_12_c4]
-    have h5 : allCoverOdd leaf_15_12 15 55603 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_15_12_c5]
-    have h6 : allCoverOdd leaf_15_12 15 55603 4 27795 0 = true := by rw [show 27795 = 24000 + 3795 by rfl, allCoverOdd_add]; simp [h5, leaf_15_12_c6]
+    have h1 : allCoverOdd leaf_15_12 15 55603 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_15_12_c1]
+    have h2 : allCoverOdd leaf_15_12 15 55603 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_15_12_c2]
+    have h3 : allCoverOdd leaf_15_12 15 55603 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_15_12_c3]
+    have h4 : allCoverOdd leaf_15_12 15 55603 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_15_12_c4]
+    have h5 : allCoverOdd leaf_15_12 15 55603 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_15_12_c5]
+    have h6 : allCoverOdd leaf_15_12 15 55603 27795 0 = true := by rw [show 27795 = 24000 + 3795 by rfl, allCoverOdd_add]; simp [h5, leaf_15_12_c6]
     exact h6
-  exact allCover_of_odd leaf_15_12 15 55603 4 (by decide) (by simp) leaf_15_12_zero hcov
+  exact allCover_of_odd leaf_15_12 15 55603 (by decide) (by simp) leaf_15_12_zero hcov
 
-private lemma cov_15_13 : allCover leaf_15_13 15 55259 4 55259 0 = true := by
-  have hcov : allCoverOdd leaf_15_13 15 55259 4 27623 0 = true := by
+private lemma cov_15_13 : allCover leaf_15_13 15 55259 55259 0 = true := by
+  have hcov : allCoverOdd leaf_15_13 15 55259 27623 0 = true := by
     have h0 := leaf_15_13_c0
-    have h1 : allCoverOdd leaf_15_13 15 55259 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_15_13_c1]
-    have h2 : allCoverOdd leaf_15_13 15 55259 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_15_13_c2]
-    have h3 : allCoverOdd leaf_15_13 15 55259 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_15_13_c3]
-    have h4 : allCoverOdd leaf_15_13 15 55259 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_15_13_c4]
-    have h5 : allCoverOdd leaf_15_13 15 55259 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_15_13_c5]
-    have h6 : allCoverOdd leaf_15_13 15 55259 4 27623 0 = true := by rw [show 27623 = 24000 + 3623 by rfl, allCoverOdd_add]; simp [h5, leaf_15_13_c6]
+    have h1 : allCoverOdd leaf_15_13 15 55259 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_15_13_c1]
+    have h2 : allCoverOdd leaf_15_13 15 55259 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_15_13_c2]
+    have h3 : allCoverOdd leaf_15_13 15 55259 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_15_13_c3]
+    have h4 : allCoverOdd leaf_15_13 15 55259 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_15_13_c4]
+    have h5 : allCoverOdd leaf_15_13 15 55259 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_15_13_c5]
+    have h6 : allCoverOdd leaf_15_13 15 55259 27623 0 = true := by rw [show 27623 = 24000 + 3623 by rfl, allCoverOdd_add]; simp [h5, leaf_15_13_c6]
     exact h6
-  exact allCover_of_odd leaf_15_13 15 55259 4 (by decide) (by simp) leaf_15_13_zero hcov
+  exact allCover_of_odd leaf_15_13 15 55259 (by decide) (by simp) leaf_15_13_zero hcov
 
-private lemma cov_15_14 : allCover leaf_15_14 15 55057 4 55057 0 = true := by
-  have hcov : allCoverOdd leaf_15_14 15 55057 4 27522 0 = true := by
+private lemma cov_15_14 : allCover leaf_15_14 15 55057 55057 0 = true := by
+  have hcov : allCoverOdd leaf_15_14 15 55057 27522 0 = true := by
     have h0 := leaf_15_14_c0
-    have h1 : allCoverOdd leaf_15_14 15 55057 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_15_14_c1]
-    have h2 : allCoverOdd leaf_15_14 15 55057 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_15_14_c2]
-    have h3 : allCoverOdd leaf_15_14 15 55057 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_15_14_c3]
-    have h4 : allCoverOdd leaf_15_14 15 55057 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_15_14_c4]
-    have h5 : allCoverOdd leaf_15_14 15 55057 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_15_14_c5]
-    have h6 : allCoverOdd leaf_15_14 15 55057 4 27522 0 = true := by rw [show 27522 = 24000 + 3522 by rfl, allCoverOdd_add]; simp [h5, leaf_15_14_c6]
+    have h1 : allCoverOdd leaf_15_14 15 55057 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_15_14_c1]
+    have h2 : allCoverOdd leaf_15_14 15 55057 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_15_14_c2]
+    have h3 : allCoverOdd leaf_15_14 15 55057 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_15_14_c3]
+    have h4 : allCoverOdd leaf_15_14 15 55057 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_15_14_c4]
+    have h5 : allCoverOdd leaf_15_14 15 55057 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_15_14_c5]
+    have h6 : allCoverOdd leaf_15_14 15 55057 27522 0 = true := by rw [show 27522 = 24000 + 3522 by rfl, allCoverOdd_add]; simp [h5, leaf_15_14_c6]
     exact h6
-  exact allCover_of_odd leaf_15_14 15 55057 4 (by decide) (by simp) leaf_15_14_zero hcov
+  exact allCover_of_odd leaf_15_14 15 55057 (by decide) (by simp) leaf_15_14_zero hcov
 
-private lemma cov_15_15 : allCover leaf_15_15 15 55633 4 55633 0 = true := by
-  have hcov : allCoverOdd leaf_15_15 15 55633 4 27810 0 = true := by
+private lemma cov_15_15 : allCover leaf_15_15 15 55633 55633 0 = true := by
+  have hcov : allCoverOdd leaf_15_15 15 55633 27810 0 = true := by
     have h0 := leaf_15_15_c0
-    have h1 : allCoverOdd leaf_15_15 15 55633 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_15_15_c1]
-    have h2 : allCoverOdd leaf_15_15 15 55633 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_15_15_c2]
-    have h3 : allCoverOdd leaf_15_15 15 55633 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_15_15_c3]
-    have h4 : allCoverOdd leaf_15_15 15 55633 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_15_15_c4]
-    have h5 : allCoverOdd leaf_15_15 15 55633 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_15_15_c5]
-    have h6 : allCoverOdd leaf_15_15 15 55633 4 27810 0 = true := by rw [show 27810 = 24000 + 3810 by rfl, allCoverOdd_add]; simp [h5, leaf_15_15_c6]
+    have h1 : allCoverOdd leaf_15_15 15 55633 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_15_15_c1]
+    have h2 : allCoverOdd leaf_15_15 15 55633 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_15_15_c2]
+    have h3 : allCoverOdd leaf_15_15 15 55633 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_15_15_c3]
+    have h4 : allCoverOdd leaf_15_15 15 55633 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_15_15_c4]
+    have h5 : allCoverOdd leaf_15_15 15 55633 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_15_15_c5]
+    have h6 : allCoverOdd leaf_15_15 15 55633 27810 0 = true := by rw [show 27810 = 24000 + 3810 by rfl, allCoverOdd_add]; simp [h5, leaf_15_15_c6]
     exact h6
-  exact allCover_of_odd leaf_15_15 15 55633 4 (by decide) (by simp) leaf_15_15_zero hcov
+  exact allCover_of_odd leaf_15_15 15 55633 (by decide) (by simp) leaf_15_15_zero hcov
 
-private lemma cov_15_16 : allCover leaf_15_16 15 55381 4 55381 0 = true := by
-  have hcov : allCoverOdd leaf_15_16 15 55381 4 27684 0 = true := by
+private lemma cov_15_16 : allCover leaf_15_16 15 55381 55381 0 = true := by
+  have hcov : allCoverOdd leaf_15_16 15 55381 27684 0 = true := by
     have h0 := leaf_15_16_c0
-    have h1 : allCoverOdd leaf_15_16 15 55381 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_15_16_c1]
-    have h2 : allCoverOdd leaf_15_16 15 55381 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_15_16_c2]
-    have h3 : allCoverOdd leaf_15_16 15 55381 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_15_16_c3]
-    have h4 : allCoverOdd leaf_15_16 15 55381 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_15_16_c4]
-    have h5 : allCoverOdd leaf_15_16 15 55381 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_15_16_c5]
-    have h6 : allCoverOdd leaf_15_16 15 55381 4 27684 0 = true := by rw [show 27684 = 24000 + 3684 by rfl, allCoverOdd_add]; simp [h5, leaf_15_16_c6]
+    have h1 : allCoverOdd leaf_15_16 15 55381 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_15_16_c1]
+    have h2 : allCoverOdd leaf_15_16 15 55381 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_15_16_c2]
+    have h3 : allCoverOdd leaf_15_16 15 55381 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_15_16_c3]
+    have h4 : allCoverOdd leaf_15_16 15 55381 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_15_16_c4]
+    have h5 : allCoverOdd leaf_15_16 15 55381 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_15_16_c5]
+    have h6 : allCoverOdd leaf_15_16 15 55381 27684 0 = true := by rw [show 27684 = 24000 + 3684 by rfl, allCoverOdd_add]; simp [h5, leaf_15_16_c6]
     exact h6
-  exact allCover_of_odd leaf_15_16 15 55381 4 (by decide) (by simp) leaf_15_16_zero hcov
+  exact allCover_of_odd leaf_15_16 15 55381 (by decide) (by simp) leaf_15_16_zero hcov
 
-private lemma cov_15_17 : allCover leaf_15_17 15 55399 4 55399 0 = true := by
-  have hcov : allCoverOdd leaf_15_17 15 55399 4 27693 0 = true := by
+private lemma cov_15_17 : allCover leaf_15_17 15 55399 55399 0 = true := by
+  have hcov : allCoverOdd leaf_15_17 15 55399 27693 0 = true := by
     have h0 := leaf_15_17_c0
-    have h1 : allCoverOdd leaf_15_17 15 55399 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_15_17_c1]
-    have h2 : allCoverOdd leaf_15_17 15 55399 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_15_17_c2]
-    have h3 : allCoverOdd leaf_15_17 15 55399 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_15_17_c3]
-    have h4 : allCoverOdd leaf_15_17 15 55399 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_15_17_c4]
-    have h5 : allCoverOdd leaf_15_17 15 55399 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_15_17_c5]
-    have h6 : allCoverOdd leaf_15_17 15 55399 4 27693 0 = true := by rw [show 27693 = 24000 + 3693 by rfl, allCoverOdd_add]; simp [h5, leaf_15_17_c6]
+    have h1 : allCoverOdd leaf_15_17 15 55399 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_15_17_c1]
+    have h2 : allCoverOdd leaf_15_17 15 55399 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_15_17_c2]
+    have h3 : allCoverOdd leaf_15_17 15 55399 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_15_17_c3]
+    have h4 : allCoverOdd leaf_15_17 15 55399 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_15_17_c4]
+    have h5 : allCoverOdd leaf_15_17 15 55399 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_15_17_c5]
+    have h6 : allCoverOdd leaf_15_17 15 55399 27693 0 = true := by rw [show 27693 = 24000 + 3693 by rfl, allCoverOdd_add]; simp [h5, leaf_15_17_c6]
     exact h6
-  exact allCover_of_odd leaf_15_17 15 55399 4 (by decide) (by simp) leaf_15_17_zero hcov
+  exact allCover_of_odd leaf_15_17 15 55399 (by decide) (by simp) leaf_15_17_zero hcov
 
-private lemma cov_15_18 : allCover leaf_15_18 15 55073 4 55073 0 = true := by
-  have hcov : allCoverOdd leaf_15_18 15 55073 4 27530 0 = true := by
+private lemma cov_15_18 : allCover leaf_15_18 15 55073 55073 0 = true := by
+  have hcov : allCoverOdd leaf_15_18 15 55073 27530 0 = true := by
     have h0 := leaf_15_18_c0
-    have h1 : allCoverOdd leaf_15_18 15 55073 4 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_15_18_c1]
-    have h2 : allCoverOdd leaf_15_18 15 55073 4 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_15_18_c2]
-    have h3 : allCoverOdd leaf_15_18 15 55073 4 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_15_18_c3]
-    have h4 : allCoverOdd leaf_15_18 15 55073 4 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_15_18_c4]
-    have h5 : allCoverOdd leaf_15_18 15 55073 4 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_15_18_c5]
-    have h6 : allCoverOdd leaf_15_18 15 55073 4 27530 0 = true := by rw [show 27530 = 24000 + 3530 by rfl, allCoverOdd_add]; simp [h5, leaf_15_18_c6]
+    have h1 : allCoverOdd leaf_15_18 15 55073 8000 0 = true := by rw [show 8000 = 4000 + 4000 by rfl, allCoverOdd_add]; simp [h0, leaf_15_18_c1]
+    have h2 : allCoverOdd leaf_15_18 15 55073 12000 0 = true := by rw [show 12000 = 8000 + 4000 by rfl, allCoverOdd_add]; simp [h1, leaf_15_18_c2]
+    have h3 : allCoverOdd leaf_15_18 15 55073 16000 0 = true := by rw [show 16000 = 12000 + 4000 by rfl, allCoverOdd_add]; simp [h2, leaf_15_18_c3]
+    have h4 : allCoverOdd leaf_15_18 15 55073 20000 0 = true := by rw [show 20000 = 16000 + 4000 by rfl, allCoverOdd_add]; simp [h3, leaf_15_18_c4]
+    have h5 : allCoverOdd leaf_15_18 15 55073 24000 0 = true := by rw [show 24000 = 20000 + 4000 by rfl, allCoverOdd_add]; simp [h4, leaf_15_18_c5]
+    have h6 : allCoverOdd leaf_15_18 15 55073 27530 0 = true := by rw [show 27530 = 24000 + 3530 by rfl, allCoverOdd_add]; simp [h5, leaf_15_18_c6]
     exact h6
-  exact allCover_of_odd leaf_15_18 15 55073 4 (by decide) (by simp) leaf_15_18_zero hcov
+  exact allCover_of_odd leaf_15_18 15 55073 (by decide) (by simp) leaf_15_18_zero hcov
 
 private lemma M_15_gt : 1 < M_15 := by decide +kernel
 
 private lemma ps_15_dvd : ∀ x ∈ ps_15, 1 < x.1 ∧ x.1 ∣ M_15 := by decide +kernel
 
-private lemma ps_15_cov : ∀ x ∈ ps_15, 1 < x.1 ∧ x.1 ∣ M_15 ∧ allCover x.2.2 15 x.1 x.2.1 x.1 0 = true := by
+private lemma ps_15_cov : ∀ x ∈ ps_15, 1 < x.1 ∧ x.1 ∣ M_15 ∧ allCover x.2 15 x.1 x.1 0 = true := by
   intro x hx
   have hd := ps_15_dvd x hx
   simp only [ps_15, List.mem_cons, List.not_mem_nil, or_false] at hx

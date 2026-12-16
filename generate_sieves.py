@@ -47,6 +47,10 @@ MOD_CONFIGS = {
 
 def write_lean(name, content):
     path = os.path.join(LEAN_DIR, name)
+    if os.path.exists(path):
+        with open(path, "r") as f:
+            if f.read() == content:
+                return path
     with open(path, "w") as f:
         f.write(content)
     return path
@@ -239,23 +243,12 @@ end SuranyiSieve
     return chunk_files
 
 
-def build_leaf4096(imgs, depth):
-    # imgs is set/array of True residues < 2^depth * 4096
-    n_leaves = 1 << depth
-    leaves = []
-    for idx in range(n_leaves):
-        mask = 0
-        base = idx * 4096
-        for bit in range(4096):
-            r = base + bit
-            if r < len(imgs) and imgs[r]:
-                mask |= (1 << bit)
-        leaves.append(f"(.leaf {hex(mask)})")
-    def make_tree(arr):
-        if len(arr) == 1:
-            return arr[0]
-        return f"(.node {make_tree(arr[0::2])} {make_tree(arr[1::2])})"
-    return make_tree(leaves)
+def build_flat_mask(imgs):
+    mask = 0
+    for r, flag in enumerate(imgs):
+        if flag:
+            mask |= (1 << r)
+    return hex(mask)
 
 
 def gen_mods():
@@ -263,7 +256,6 @@ def gen_mods():
     pass_files = []
     for mod_name, cfg in MOD_CONFIGS.items():
         N = cfg["N"]
-        depth = cfg["depth"]
         mod_imports = ["module", "", "public import SuranyiProof.SieveCore"]
         mod_bodies = ["@[expose] public section", "", "namespace SuranyiSieve", ""]
 
@@ -289,7 +281,7 @@ def gen_mods():
                     prod = (prod * (b + k) * pow(b, p - 2, p)) % p
                     imgs[prod] = 1
 
-                tree_expr = build_leaf4096(imgs, depth)
+                mask_expr = build_flat_mask(imgs)
                 half_n = (p - k) // 2 + 1
                 n_cov_chunks = (half_n + cov_step - 1) // cov_step
                 fname = f"SieveLeaf_{k}_{idx:02d}.lean"
@@ -303,22 +295,22 @@ def gen_mods():
                     "",
                     "namespace SuranyiSieve",
                     "",
-                    f"def {tname} : Leaf4096 :=\n  {tree_expr}",
+                    f"def {tname} : Nat :=\n  {mask_expr}",
                     "",
-                    f"theorem {tname}_zero : {tname}.get 0 {depth} = true := by decide +kernel",
+                    f"theorem {tname}_zero : {tname}.testBit 0 = true := by decide +kernel",
                 ]
                 for ci in range(n_cov_chunks):
                     lo = ci * cov_step
                     cnt = min(cov_step, half_n - lo)
                     lines.append(
-                        f"theorem {tname}_c{ci} : {cov_fn} {tname} {k} {p} {depth} {cnt} {lo} = true := by decide +kernel"
+                        f"theorem {tname}_c{ci} : {cov_fn} {tname} {k} {p} {cnt} {lo} = true := by decide +kernel"
                     )
                 lines.extend(["", "end SuranyiSieve", ""])
                 write_lean(fname, "\n".join(lines))
                 leaf_files.append(fname)
                 mod_imports.append(f"public import SuranyiProof.SieveLeaf_{k}_{idx:02d}")
                 pass_imports.append(f"public import SuranyiProof.SieveLeaf_{k}_{idx:02d}")
-                ps_list_terms.append(f"({p}, {depth}, {tname})")
+                ps_list_terms.append(f"({p}, {tname})")
 
                 # Stitch allCover in Mod wrapper
                 if n_cov_chunks == 1:
@@ -330,20 +322,20 @@ def gen_mods():
                     acc_n = min(cov_step, half_n)
                     for ci in range(1, n_cov_chunks):
                         cnt = min(cov_step, half_n - ci * cov_step)
-                        cov_expr += f"\n    have h{ci} : {cov_fn} {tname} {k} {p} {depth} {acc_n + cnt} 0 = true := by rw [show {acc_n + cnt} = {acc_n} + {cnt} by rfl, {add_fn}]; simp [h{ci-1}, {tname}_c{ci}]"
+                        cov_expr += f"\n    have h{ci} : {cov_fn} {tname} {k} {p} {acc_n + cnt} 0 = true := by rw [show {acc_n + cnt} = {acc_n} + {cnt} by rfl, {add_fn}]; simp [h{ci-1}, {tname}_c{ci}]"
                         acc_n += cnt
                     cov_expr += f"\n    exact h{n_cov_chunks - 1}"
 
                 if cov_expr.startswith("by"):
                     leaf_proofs.append(
-                        f"private lemma cov_{k}_{idx:02d} : allCover {tname} {k} {p} {depth} {p} 0 = true := by\n"
-                        f"  have hcov : {cov_fn} {tname} {k} {p} {depth} {half_n} 0 = true := {cov_expr}\n"
-                        f"  exact {cov_lemma} {tname} {k} {p} {depth} (by decide) (by simp) {tname}_zero hcov"
+                        f"private lemma cov_{k}_{idx:02d} : allCover {tname} {k} {p} {p} 0 = true := by\n"
+                        f"  have hcov : {cov_fn} {tname} {k} {p} {half_n} 0 = true := {cov_expr}\n"
+                        f"  exact {cov_lemma} {tname} {k} {p} (by decide) (by simp) {tname}_zero hcov"
                     )
                 else:
                     leaf_proofs.append(
-                        f"private lemma cov_{k}_{idx:02d} : allCover {tname} {k} {p} {depth} {p} 0 = true :=\n"
-                        f"  {cov_lemma} {tname} {k} {p} {depth} (by decide) (by simp) {tname}_zero {cov_expr}"
+                        f"private lemma cov_{k}_{idx:02d} : allCover {tname} {k} {p} {p} 0 = true :=\n"
+                        f"  {cov_lemma} {tname} {k} {p} (by decide) (by simp) {tname}_zero {cov_expr}"
                     )
 
             # SievePass_{k}.lean
@@ -396,7 +388,7 @@ def gen_mods():
                 "",
                 "namespace SuranyiSieve",
                 "",
-                f"def ps_{k} : List (Nat × Nat × Leaf4096) :=\n  [{', '.join(ps_list_terms)}]",
+                f"def ps_{k} : List (Nat × Nat) :=\n  [{', '.join(ps_list_terms)}]",
                 "",
                 f"def M_{k} : Nat := ps_{k}.foldl (fun acc x => acc * x.1) 1",
                 "",
@@ -416,7 +408,7 @@ def gen_mods():
             mod_bodies.append(f"private lemma ps_{k}_dvd : ∀ x ∈ ps_{k}, 1 < x.1 ∧ x.1 ∣ M_{k} := by decide +kernel")
             cov_cases = "\n".join([f"  · exact ⟨hd.1, hd.2, cov_{k}_{i:02d}⟩" for i in range(len(primes))])
             mod_bodies.append(
-                f"private lemma ps_{k}_cov : ∀ x ∈ ps_{k}, 1 < x.1 ∧ x.1 ∣ M_{k} ∧ allCover x.2.2 {k} x.1 x.2.1 x.1 0 = true := by\n"
+                f"private lemma ps_{k}_cov : ∀ x ∈ ps_{k}, 1 < x.1 ∧ x.1 ∣ M_{k} ∧ allCover x.2 {k} x.1 x.1 0 = true := by\n"
                 f"  intro x hx\n"
                 f"  have hd := ps_{k}_dvd x hx\n"
                 f"  simp only [ps_{k}, List.mem_cons, List.not_mem_nil, or_false] at hx\n"
@@ -519,6 +511,3 @@ if __name__ == "__main__":
     k24_files = gen_k24()
     leaf_files, pass_files = gen_mods()
     print(f"Generated {len(k24_files)} K2/K4 chunk files, {len(leaf_files)} Leaf files, {len(pass_files)} Pass files.")
-    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "build_chunks.txt"), "w") as f:
-        for fn in k24_files + leaf_files + pass_files:
-            f.write(os.path.join(LEAN_DIR, fn) + "\n")

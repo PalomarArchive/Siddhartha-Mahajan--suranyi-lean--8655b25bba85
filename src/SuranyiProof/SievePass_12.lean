@@ -15,8 +15,8 @@ public import SuranyiProof.SieveLeaf_12_08
 
 namespace SuranyiSieve
 
-def ps_12 : List (Nat × Nat × Leaf4096) :=
-  [(55079, 4, leaf_12_00), (55343, 4, leaf_12_01), (55049, 4, leaf_12_02), (55249, 4, leaf_12_03), (55021, 4, leaf_12_04), (55457, 4, leaf_12_05), (55109, 4, leaf_12_06), (55213, 4, leaf_12_07), (55103, 4, leaf_12_08)]
+def ps_12 : List (Nat × Nat) :=
+  [(55079, leaf_12_00), (55343, leaf_12_01), (55049, leaf_12_02), (55249, leaf_12_03), (55021, leaf_12_04), (55457, leaf_12_05), (55109, leaf_12_06), (55213, leaf_12_07), (55103, leaf_12_08)]
 
 def M_12 : Nat := ps_12.foldl (fun acc x => acc * x.1) 1
 

@@ -37,46 +37,15 @@ def eulerPassState (c M : Nat) (ps : List Nat) : Nat → Nat → Nat → List Na
     let acc' := if checkPrimesTR c fac' ps then a :: acc else acc
     eulerPassState c M ps steps (a + 1) fac' acc'
 
-inductive Leaf4096 where
-  | leaf (mask : Nat)
-  | node (l r : Leaf4096)
-
-def Leaf4096.getAux (bit : Nat) : Nat → Leaf4096 → Nat → Bool
-  | 0, .leaf m, _ => ((m >>> bit) % 2) == 1
-  | d + 1, .node l r_t, idx =>
-    if idx % 2 == 1 then r_t.getAux bit d (idx / 2) else l.getAux bit d (idx / 2)
-  | _, _, _ => false
-
-def Leaf4096.get (r : Nat) (d : Nat) (t : Leaf4096) : Bool :=
-  t.getAux (r % 4096) d (r / 4096)
-
 def prodMod (B k p : Nat) : Nat :=
   match k with
   | 0 => 1 % p
   | k' + 1 => (prodMod B k' p * ((B + 1 + k') % p)) % p
 
-def allCover (t : Leaf4096) (k p d : Nat) : Nat → Nat → Bool
+def allCover (m k p : Nat) : Nat → Nat → Bool
   | 0, _ => true
   | n + 1, b =>
-    if t.get (prodMod b k p) d then allCover t k p d n (b + 1) else false
-
-def filterLeafPass (p d : Nat) (t : Leaf4096) : Nat → Nat → Nat → List Nat → List Nat
-  | 0, _, _, acc => acc.reverse
-  | steps + 1, a, fac, acc =>
-    let fac' := (fac * a) % p
-    let acc' := if t.get fac' d then a :: acc else acc
-    filterLeafPass p d t steps (a + 1) fac' acc'
-
-def filterLeafTargets (p d : Nat) (t : Leaf4096) : Nat → Nat → Nat → List Nat → List Nat → List Nat
-  | 0, _, _, _, acc => acc.reverse
-  | _, _, _, [], acc => acc.reverse
-  | steps + 1, a, fac, target :: ts, acc =>
-    let fac' := (fac * a) % p
-    if a == target then
-      let acc' := if t.get fac' d then a :: acc else acc
-      filterLeafTargets p d t steps (a + 1) fac' ts acc'
-    else
-      filterLeafTargets p d t steps (a + 1) fac' (target :: ts) acc
+    if m.testBit (prodMod b k p) then allCover m k p n (b + 1) else false
 
 def popcount7 (n : Nat) : Nat :=
   (n % 2) + ((n / 2) % 2) + ((n / 4) % 2) + ((n / 8) % 2) +
@@ -118,11 +87,11 @@ def smallALCheckRange (a_lo count maxL : Nat) (checkB : Bool) : Bool :=
               if B < A then true
               else fact != prodConsecTR B k 1
 
-def checkLeafList (fac : Nat) : List (Nat × Nat × Leaf4096) → Bool
+def checkLeafList (fac : Nat) : List (Nat × Nat) → Bool
   | [] => true
-  | (p, d, t) :: ps => if t.get (fac % p) d then checkLeafList fac ps else false
+  | (p, m) :: ps => if m.testBit (fac % p) then checkLeafList fac ps else false
 
-def filterLeafPassMulti (M : Nat) (ps : List (Nat × Nat × Leaf4096)) :
+def filterLeafPassMulti (M : Nat) (ps : List (Nat × Nat)) :
     Nat → Nat → Nat → List Nat → List Nat
   | 0, _, _, acc => acc.reverse
   | steps + 1, a, fac, acc =>
@@ -130,7 +99,7 @@ def filterLeafPassMulti (M : Nat) (ps : List (Nat × Nat × Leaf4096)) :
     let acc' := if checkLeafList fac' ps then a :: acc else acc
     filterLeafPassMulti M ps steps (a + 1) fac' acc'
 
-def filterLeafPassMultiState (M : Nat) (ps : List (Nat × Nat × Leaf4096)) :
+def filterLeafPassMultiState (M : Nat) (ps : List (Nat × Nat)) :
     Nat → Nat → Nat → List Nat → List Nat × Nat
   | 0, _, fac, acc => (acc.reverse, fac)
   | steps + 1, a, fac, acc =>
@@ -185,16 +154,16 @@ def prodMid (k b p : Nat) : Nat :=
     (((((((((((((x * (s + p - 1)) % p) * (s + p - 4)) % p) * (s + p - 9)) % p) * (s + p - 16)) % p) * (s + p - 25)) % p) * (s + p - 36)) % p) * (s + p - 49)) % p
   | _ => prodMod b k p
 
-def allCoverEven (t : Leaf4096) (k p d : Nat) : Nat → Nat → Bool
+def allCoverEven (m k p : Nat) : Nat → Nat → Bool
   | 0, _ => true
   | n + 1, b =>
-    if t.get (prodMid k b p) d then allCoverEven t k p d n (b + 1) else false
+    if m.testBit (prodMid k b p) then allCoverEven m k p n (b + 1) else false
 
-def allCoverOdd (t : Leaf4096) (k p d : Nat) : Nat → Nat → Bool
+def allCoverOdd (m k p : Nat) : Nat → Nat → Bool
   | 0, _ => true
   | n + 1, b =>
     let r := prodMid k b p
-    if t.get r d && t.get ((p - r) % p) d then allCoverOdd t k p d n (b + 1) else false
+    if m.testBit r && m.testBit ((p - r) % p) then allCoverOdd m k p n (b + 1) else false
 
 theorem smallALCheck_lo_ok : smallALCheckRange 2 30 7 true = true := by decide +kernel
 theorem smallALCheck_mid_ok : smallALCheckRange 32 48 13 false = true := by decide +kernel

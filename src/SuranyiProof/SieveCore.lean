@@ -640,158 +640,37 @@ lemma prodMod_mod (B k p : ℕ) : prodMod (B % p) k p = prodMod B k p := by
     congr 1
     simp [Nat.add_mod]
 
-lemma allCover_spec (t : Leaf4096) (k p d : ℕ) :
-    ∀ (n lo b : ℕ), allCover t k p d n lo = true → lo ≤ b → b < lo + n →
-      t.get (prodMod b k p) d = true
+lemma allCover_spec (m k p : ℕ) :
+    ∀ (n lo b : ℕ), allCover m k p n lo = true → lo ≤ b → b < lo + n →
+      m.testBit (prodMod b k p) = true
   | 0, _, _, _, hlo, hlt => by omega
   | n + 1, lo, b, hcov, hlo, hlt => by
     simp only [allCover] at hcov
     split_ifs at hcov with hhead
     by_cases hbe : b = lo
     · subst hbe; exact hhead
-    · exact allCover_spec t k p d n (lo + 1) b hcov (by omega) (by omega)
-
-lemma mem_filterLeafPass_acc (p d : ℕ) (t : Leaf4096) :
-    ∀ (steps a fac : ℕ) (acc : List ℕ) (A : ℕ),
-      A ∈ acc → A ∈ filterLeafPass p d t steps a fac acc
-  | 0, _, _, _, A, h => by simpa [filterLeafPass] using h
-  | steps + 1, a, fac, acc, A, h => by
-    simp only [filterLeafPass]
-    split_ifs
-    · exact mem_filterLeafPass_acc p d t steps (a + 1) _ (a :: acc) A (List.mem_cons_of_mem _ h)
-    · exact mem_filterLeafPass_acc p d t steps (a + 1) _ acc A h
-
-lemma filterLeafPass_mem (p d : ℕ) (t : Leaf4096) (hp : 1 < p) (k : ℕ)
-    (hcov : allCover t k p d p 0 = true) :
-    ∀ (steps a fac : ℕ) (acc : List ℕ) (A B : ℕ),
-      1 ≤ a → fac = (a - 1).factorial % p →
-      a ≤ A → A < a + steps →
-      A.factorial = ∏ i ∈ Finset.range k, (B + 1 + i) →
-      A ∈ filterLeafPass p d t steps a fac acc
-  | 0, a, _, _, A, _, _, _, hge, hlt, _ => by omega
-  | steps + 1, a, fac, acc, A, B, ha, hfac, hge, hlt, hEq => by
-    simp only [filterLeafPass]
-    have hfac' : (fac * a) % p = a.factorial % p := by
-      rw [hfac, Nat.mod_mul_mod, mul_comm, Nat.mul_factorial_pred (by omega : a ≠ 0)]
-    by_cases hAa : A = a
-    · subst hAa
-      have hhit : t.get (fac * A % p) d = true := by
-        rw [hfac', hEq, ← prodMod_eq B k p hp, ← prodMod_mod B k p]
-        exact allCover_spec t k p d p 0 (B % p) hcov (Nat.zero_le _) (by simpa using Nat.mod_lt B (Nat.zero_lt_of_lt hp))
-      rw [hhit]; simp only [ite_true]
-      exact mem_filterLeafPass_acc p d t steps (A + 1) _ (A :: acc) A (by simp)
-    · split_ifs
-      · exact filterLeafPass_mem p d t hp k hcov steps (a + 1) (fac * a % p) (a :: acc) A B
-          (by omega) (by simpa [Nat.add_sub_cancel] using hfac') (by omega) (by omega) hEq
-      · exact filterLeafPass_mem p d t hp k hcov steps (a + 1) (fac * a % p) acc A B
-          (by omega) (by simpa [Nat.add_sub_cancel] using hfac') (by omega) (by omega) hEq
-
-lemma filterLeafPass_pairwise (p d : ℕ) (t : Leaf4096) :
-    ∀ (steps a fac : ℕ) (acc : List ℕ),
-      acc.Pairwise (· > ·) → (∀ x ∈ acc, x < a) →
-      (filterLeafPass p d t steps a fac acc).Pairwise (· < ·)
-  | 0, _, _, acc, hacc, _ => by simpa [filterLeafPass, List.pairwise_reverse] using hacc
-  | steps + 1, a, fac, acc, hacc, hlt => by
-    simp only [filterLeafPass]
-    split_ifs
-    · refine filterLeafPass_pairwise p d t steps (a + 1) _ (a :: acc) ?_ ?_
-      · exact List.pairwise_cons.mpr ⟨fun x hx => hlt x hx, hacc⟩
-      · intro x hx
-        rcases List.mem_cons.mp hx with rfl | hx'
-        · omega
-        · exact lt_trans (hlt x hx') (by omega)
-    · exact filterLeafPass_pairwise p d t steps (a + 1) _ acc hacc (fun x hx => lt_trans (hlt x hx) (by omega))
-
-lemma filterLeafPass_ge (p d : ℕ) (t : Leaf4096) :
-    ∀ (steps a fac : ℕ) (acc : List ℕ) (x : ℕ),
-      2 ≤ a → (∀ y ∈ acc, 2 ≤ y) →
-      x ∈ filterLeafPass p d t steps a fac acc → 2 ≤ x
-  | 0, _, _, acc, x, _, hacc, hx => by
-    simp only [filterLeafPass, List.mem_reverse] at hx; exact hacc x hx
-  | steps + 1, a, fac, acc, x, ha, hacc, hx => by
-    simp only [filterLeafPass] at hx
-    split_ifs at hx
-    · exact filterLeafPass_ge p d t steps (a + 1) _ (a :: acc) x (by omega)
-        (fun y hy => by rcases List.mem_cons.mp hy with rfl | hy'; exact ha; exact hacc y hy') hx
-    · exact filterLeafPass_ge p d t steps (a + 1) _ acc x (by omega) hacc hx
-
-lemma mem_filterLeafTargets_acc (p d : ℕ) (t : Leaf4096) :
-    ∀ (steps a fac : ℕ) (targets acc : List ℕ) (A : ℕ),
-      A ∈ acc → A ∈ filterLeafTargets p d t steps a fac targets acc
-  | 0, _, _, _, acc, A, h => by simpa [filterLeafTargets] using h
-  | _ + 1, _, _, [], acc, A, h => by simpa [filterLeafTargets] using h
-  | steps + 1, a, fac, target :: ts, acc, A, h => by
-    simp only [filterLeafTargets]
-    split_ifs
-    · exact mem_filterLeafTargets_acc p d t steps (a + 1) _ ts (a :: acc) A (List.mem_cons_of_mem _ h)
-    · exact mem_filterLeafTargets_acc p d t steps (a + 1) _ ts acc A h
-    · exact mem_filterLeafTargets_acc p d t steps (a + 1) _ (target :: ts) acc A h
-
-lemma filterLeafTargets_mem (p d : ℕ) (t : Leaf4096) (hp : 1 < p) (k : ℕ)
-    (hcov : allCover t k p d p 0 = true) :
-    ∀ (steps a fac : ℕ) (targets acc : List ℕ) (A B : ℕ),
-      1 ≤ a → fac = (a - 1).factorial % p →
-      targets.Pairwise (· < ·) → (∀ y ∈ targets, a ≤ y) →
-      A ∈ targets → A < a + steps →
-      A.factorial = ∏ i ∈ Finset.range k, (B + 1 + i) →
-      A ∈ filterLeafTargets p d t steps a fac targets acc
-  | 0, a, _, targets, acc, A, _, _, _, _, hge, hmem, hlt, _ => by
-    have := hge A hmem; omega
-  | steps + 1, a, fac, [], acc, A, _, _, _, _, _, hmem, _, _ => by simp at hmem
-  | steps + 1, a, fac, target :: ts, acc, A, B, ha, hfac, ht, hge, hmem, hlt, hEq => by
-    simp only [filterLeafTargets]
-    have hts : ts.Pairwise (· < ·) := (List.pairwise_cons.mp ht).2
-    have ht_lt : ∀ y ∈ ts, target < y := (List.pairwise_cons.mp ht).1
-    have hfac' : (fac * a) % p = a.factorial % p := by
-      rw [hfac, Nat.mod_mul_mod, mul_comm, Nat.mul_factorial_pred (by omega : a ≠ 0)]
-    by_cases hat : a = target
-    · have hbeq : (a == target) = true := by simpa using hat
-      simp only [hbeq, ↓reduceIte]
-      rcases List.mem_cons.mp hmem with rfl | hmem'
-      · subst hat
-        have hhit : t.get (fac * a % p) d = true := by
-          rw [hfac', hEq, ← prodMod_eq B k p hp, ← prodMod_mod B k p]
-          exact allCover_spec t k p d p 0 (B % p) hcov (Nat.zero_le _) (by simpa using Nat.mod_lt B (Nat.zero_lt_of_lt hp))
-        rw [hhit]; simp only [ite_true]
-        exact mem_filterLeafTargets_acc p d t steps (a + 1) _ ts (a :: acc) a (by simp)
-      · split_ifs
-        · exact filterLeafTargets_mem p d t hp k hcov steps (a + 1) (fac * a % p) ts (a :: acc) A B
-            (by omega) (by simpa [Nat.add_sub_cancel] using hfac') hts
-            (fun y hy => by have := ht_lt y hy; omega) hmem' (by omega) hEq
-        · exact filterLeafTargets_mem p d t hp k hcov steps (a + 1) (fac * a % p) ts acc A B
-            (by omega) (by simpa [Nat.add_sub_cancel] using hfac') hts
-            (fun y hy => by have := ht_lt y hy; omega) hmem' (by omega) hEq
-    · have hbeq : (a == target) = false := beq_false_of_ne hat
-      simp only [hbeq, Bool.false_eq_true, ↓reduceIte]
-      have hge' : ∀ y ∈ target :: ts, a + 1 ≤ y := by
-        intro y hy
-        have hta : target ≥ a := hge target (by simp)
-        rcases List.mem_cons.mp hy with rfl | hy'
-        · omega
-        · have := ht_lt y hy'; omega
-      exact filterLeafTargets_mem p d t hp k hcov steps (a + 1) (fac * a % p) (target :: ts) acc A B
-        (by omega) (by simpa [Nat.add_sub_cancel] using hfac') ht hge' hmem (by omega) hEq
+    · exact allCover_spec m k p n (lo + 1) b hcov (by omega) (by omega)
 
 lemma checkLeafList_eq_true {fac M k B : ℕ}
     (hfac : fac = (∏ i ∈ Finset.range k, (B + 1 + i)) % M) :
-    ∀ (ps : List (ℕ × ℕ × Leaf4096)),
-      (∀ x ∈ ps, 1 < x.1 ∧ x.1 ∣ M ∧ allCover x.2.2 k x.1 x.2.1 x.1 0 = true) →
+    ∀ (ps : List (ℕ × ℕ)),
+      (∀ x ∈ ps, 1 < x.1 ∧ x.1 ∣ M ∧ allCover x.2 k x.1 x.1 0 = true) →
       checkLeafList fac ps = true
   | [], _ => rfl
-  | (p, d, t) :: ps, hps => by
-    have hp1 : 1 < p := (hps (p, d, t) (by simp)).1
-    have hpdvd : p ∣ M := (hps (p, d, t) (by simp)).2.1
-    have hcov : allCover t k p d p 0 = true := (hps (p, d, t) (by simp)).2.2
+  | (p, m) :: ps, hps => by
+    have hp1 : 1 < p := (hps (p, m) (by simp)).1
+    have hpdvd : p ∣ M := (hps (p, m) (by simp)).2.1
+    have hcov : allCover m k p p 0 = true := (hps (p, m) (by simp)).2.2
     have hmod : fac % p = prodMod (B % p) k p := by
       rw [hfac, Nat.mod_mod_of_dvd _ hpdvd, ← prodMod_eq B k p hp1, prodMod_mod B k p]
-    have hhit : t.get (fac % p) d = true := by
+    have hhit : m.testBit (fac % p) = true := by
       rw [hmod]
-      exact allCover_spec t k p d p 0 (B % p) hcov (Nat.zero_le _)
+      exact allCover_spec m k p p 0 (B % p) hcov (Nat.zero_le _)
         (by simpa using Nat.mod_lt B (Nat.zero_lt_of_lt hp1))
     simp only [checkLeafList, hhit, ↓reduceIte]
     exact checkLeafList_eq_true hfac ps (fun x hx => hps x (by simp [hx]))
 
-lemma mem_filterLeafPassMulti_acc (M : ℕ) (ps : List (ℕ × ℕ × Leaf4096)) :
+lemma mem_filterLeafPassMulti_acc (M : ℕ) (ps : List (ℕ × ℕ)) :
     ∀ (steps a fac : ℕ) (acc : List ℕ) (A : ℕ),
       A ∈ acc → A ∈ filterLeafPassMulti M ps steps a fac acc
   | 0, _, _, _, A, h => by simpa [filterLeafPassMulti] using h
@@ -801,8 +680,8 @@ lemma mem_filterLeafPassMulti_acc (M : ℕ) (ps : List (ℕ × ℕ × Leaf4096))
     · exact mem_filterLeafPassMulti_acc M ps steps (a + 1) _ (a :: acc) A (List.mem_cons_of_mem _ h)
     · exact mem_filterLeafPassMulti_acc M ps steps (a + 1) _ acc A h
 
-lemma filterLeafPassMulti_mem (M : ℕ) (hM : 1 < M) (ps : List (ℕ × ℕ × Leaf4096)) (k : ℕ)
-    (hps : ∀ x ∈ ps, 1 < x.1 ∧ x.1 ∣ M ∧ allCover x.2.2 k x.1 x.2.1 x.1 0 = true) :
+lemma filterLeafPassMulti_mem (M : ℕ) (hM : 1 < M) (ps : List (ℕ × ℕ)) (k : ℕ)
+    (hps : ∀ x ∈ ps, 1 < x.1 ∧ x.1 ∣ M ∧ allCover x.2 k x.1 x.1 0 = true) :
     ∀ (steps a fac : ℕ) (acc : List ℕ) (A B : ℕ),
       1 ≤ a → fac = (a - 1).factorial % M →
       a ≤ A → A < a + steps →
@@ -834,7 +713,7 @@ lemma eulerPassState_eq (c M : ℕ) (ps : List ℕ) :
     simp only [eulerPassState, eulerPassTR, facModAux]
     split_ifs <;> exact eulerPassState_eq c M ps steps (a + 1) ((fac * a) % M) _
 
-lemma filterLeafPassMultiState_eq (M : ℕ) (ps : List (ℕ × ℕ × Leaf4096)) :
+lemma filterLeafPassMultiState_eq (M : ℕ) (ps : List (ℕ × ℕ)) :
     ∀ (steps a fac : ℕ) (acc : List ℕ),
       filterLeafPassMultiState M ps steps a fac acc =
         (filterLeafPassMulti M ps steps a fac acc, facModAux M steps a fac)
@@ -1029,63 +908,63 @@ private lemma prod_consec_symm (k p b : ℕ) (hk : k ≤ p) (hb : b + k ≤ p) :
   rw [h2, Finset.prod_neg, Finset.card_range, ← Nat.cast_prod,
     Finset.prod_range_reflect (fun i => b + 1 + i) k]
 
-private lemma allCover_of_forall (t : Leaf4096) (k p d : ℕ)
-    (h : ∀ b < p, t.get (prodMod b k p) d = true) :
-    ∀ n lo, lo + n ≤ p → allCover t k p d n lo = true
+private lemma allCover_of_forall (m k p : ℕ)
+    (h : ∀ b < p, m.testBit (prodMod b k p) = true) :
+    ∀ n lo, lo + n ≤ p → allCover m k p n lo = true
   | 0, _, _ => rfl
   | n + 1, lo, hle => by
     simp only [allCover, h lo (by omega), ↓reduceIte]
-    exact allCover_of_forall t k p d h n (lo + 1) (by omega)
+    exact allCover_of_forall m k p h n (lo + 1) (by omega)
 
-private lemma allCoverEven_spec (t : Leaf4096) (k p d : ℕ) :
-    ∀ (n lo b : ℕ), allCoverEven t k p d n lo = true → lo ≤ b → b < lo + n →
-      t.get (prodMid k b p) d = true
+private lemma allCoverEven_spec (m k p : ℕ) :
+    ∀ (n lo b : ℕ), allCoverEven m k p n lo = true → lo ≤ b → b < lo + n →
+      m.testBit (prodMid k b p) = true
   | 0, _, _, _, hlo, hlt => by omega
   | n + 1, lo, b, hcov, hlo, hlt => by
     simp only [allCoverEven] at hcov
     split_ifs at hcov with hhead
     by_cases hbe : b = lo
     · subst hbe; exact hhead
-    · exact allCoverEven_spec t k p d n (lo + 1) b hcov (by omega) (by omega)
+    · exact allCoverEven_spec m k p n (lo + 1) b hcov (by omega) (by omega)
 
-private lemma allCoverOdd_spec (t : Leaf4096) (k p d : ℕ) :
-    ∀ (n lo b : ℕ), allCoverOdd t k p d n lo = true → lo ≤ b → b < lo + n →
-      t.get (prodMid k b p) d = true ∧ t.get ((p - prodMid k b p) % p) d = true
+private lemma allCoverOdd_spec (m k p : ℕ) :
+    ∀ (n lo b : ℕ), allCoverOdd m k p n lo = true → lo ≤ b → b < lo + n →
+      m.testBit (prodMid k b p) = true ∧ m.testBit ((p - prodMid k b p) % p) = true
   | 0, _, _, _, hlo, hlt => by omega
   | n + 1, lo, b, hcov, hlo, hlt => by
     simp only [allCoverOdd, Bool.and_eq_true] at hcov
     split_ifs at hcov with hhead
     by_cases hbe : b = lo
     · subst hbe; exact hhead
-    · exact allCoverOdd_spec t k p d n (lo + 1) b hcov (by omega) (by omega)
+    · exact allCoverOdd_spec m k p n (lo + 1) b hcov (by omega) (by omega)
 
-lemma allCoverEven_add (t : Leaf4096) (k p d : ℕ) :
-    ∀ n1 n2 lo, allCoverEven t k p d (n1 + n2) lo =
-      (allCoverEven t k p d n1 lo && allCoverEven t k p d n2 (lo + n1))
+lemma allCoverEven_add (m k p : ℕ) :
+    ∀ n1 n2 lo, allCoverEven m k p (n1 + n2) lo =
+      (allCoverEven m k p n1 lo && allCoverEven m k p n2 (lo + n1))
   | 0, n2, lo => by simp [allCoverEven]
   | n1 + 1, n2, lo => by
     have : n1 + 1 + n2 = (n1 + n2) + 1 := by omega
     rw [this, allCoverEven, allCoverEven]
     split_ifs with h
-    · rw [allCoverEven_add t k p d n1 n2 (lo + 1), show lo + 1 + n1 = lo + (n1 + 1) by omega]
+    · rw [allCoverEven_add m k p n1 n2 (lo + 1), show lo + 1 + n1 = lo + (n1 + 1) by omega]
     · rfl
 
-lemma allCoverOdd_add (t : Leaf4096) (k p d : ℕ) :
-    ∀ n1 n2 lo, allCoverOdd t k p d (n1 + n2) lo =
-      (allCoverOdd t k p d n1 lo && allCoverOdd t k p d n2 (lo + n1))
+lemma allCoverOdd_add (m k p : ℕ) :
+    ∀ n1 n2 lo, allCoverOdd m k p (n1 + n2) lo =
+      (allCoverOdd m k p n1 lo && allCoverOdd m k p n2 (lo + n1))
   | 0, n2, lo => by simp [allCoverOdd]
   | n1 + 1, n2, lo => by
     have : n1 + 1 + n2 = (n1 + n2) + 1 := by omega
     rw [this, allCoverOdd, allCoverOdd]
     split_ifs with h
-    · rw [allCoverOdd_add t k p d n1 n2 (lo + 1), show lo + 1 + n1 = lo + (n1 + 1) by omega]
+    · rw [allCoverOdd_add m k p n1 n2 (lo + 1), show lo + 1 + n1 = lo + (n1 + 1) by omega]
     · rfl
 
-lemma allCover_of_even (t : Leaf4096) (k p d : ℕ) (hp : 49 < p)
+lemma allCover_of_even (m k p : ℕ) (hp : 49 < p)
     (hk : k ∈ [6, 8, 10, 12, 14])
-    (h0 : t.get 0 d = true)
-    (hcov : allCoverEven t k p d ((p - k) / 2 + 1) 0 = true) :
-    allCover t k p d p 0 = true := by
+    (h0 : m.testBit 0 = true)
+    (hcov : allCoverEven m k p ((p - k) / 2 + 1) 0 = true) :
+    allCover m k p p 0 = true := by
   have hk' : k ∈ [3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] := by
     rcases (by simpa using hk : k = 6 ∨ k = 8 ∨ k = 10 ∨ k = 12 ∨ k = 14) with
       rfl | rfl | rfl | rfl | rfl <;> simp
@@ -1095,10 +974,10 @@ lemma allCover_of_even (t : Leaf4096) (k p d : ℕ) (hp : 49 < p)
   have hk_lt_p : k < p := by
     rcases (by simpa using hk : k = 6 ∨ k = 8 ∨ k = 10 ∨ k = 12 ∨ k = 14) with
       rfl | rfl | rfl | rfl | rfl <;> omega
-  refine allCover_of_forall t k p d (fun b hb => ?_) p 0 (by omega)
+  refine allCover_of_forall m k p (fun b hb => ?_) p 0 (by omega)
   by_cases hb1 : b ≤ (p - k) / 2
   · rw [← prodMid_eq k b p hp hk']
-    exact allCoverEven_spec t k p d ((p - k) / 2 + 1) 0 b hcov (Nat.zero_le _) (by omega)
+    exact allCoverEven_spec m k p ((p - k) / 2 + 1) 0 b hcov (Nat.zero_le _) (by omega)
   · by_cases hb2 : b < p - k
     · let b' := p - k - 1 - b
       have hb'_le : b' ≤ (p - k) / 2 := by omega
@@ -1112,23 +991,23 @@ lemma allCover_of_even (t : Leaf4096) (k p d : ℕ) (hp : 49 < p)
         have h1 : ((∏ i ∈ Finset.range k, (b + 1 + i) : ℕ) : ℤ) % (p : ℤ) =
             ((∏ i ∈ Finset.range k, (b' + 1 + i) : ℕ) : ℤ) % (p : ℤ) := by
           rw [hcongr, prod_consec_symm k p b' hk_lt_p.le (by omega)]
-          obtain ⟨m, hm⟩ := Nat.dvd_of_mod_eq_zero hkeven
-          rw [hm, pow_mul, neg_one_sq, one_pow, one_mul]
+          obtain ⟨j, hj⟩ := Nat.dvd_of_mod_eq_zero hkeven
+          rw [hj, pow_mul, neg_one_sq, one_pow, one_mul]
         have hl : (((∏ i ∈ Finset.range k, (b + 1 + i)) % p : ℕ) : ℤ) =
             ((∏ i ∈ Finset.range k, (b + 1 + i) : ℕ) : ℤ) % (p : ℤ) := by push_cast; rfl
         have hr : (((∏ i ∈ Finset.range k, (b' + 1 + i)) % p : ℕ) : ℤ) =
             ((∏ i ∈ Finset.range k, (b' + 1 + i) : ℕ) : ℤ) % (p : ℤ) := by push_cast; rfl
         rw [hl, hr, Int.emod_emod, Int.emod_emod, h1]
       rw [hsymm, ← prodMid_eq k b' p hp hk']
-      exact allCoverEven_spec t k p d ((p - k) / 2 + 1) 0 b' hcov (Nat.zero_le _) (by omega)
+      exact allCoverEven_spec m k p ((p - k) / 2 + 1) 0 b' hcov (Nat.zero_le _) (by omega)
     · rw [prod_consec_ge_sub_emod k p b (by omega) (by omega) hb]
       exact h0
 
-lemma allCover_of_odd (t : Leaf4096) (k p d : ℕ) (hp : 49 < p)
+lemma allCover_of_odd (m k p : ℕ) (hp : 49 < p)
     (hk : k ∈ [3, 5, 7, 9, 11, 13, 15])
-    (h0 : t.get 0 d = true)
-    (hcov : allCoverOdd t k p d ((p - k) / 2 + 1) 0 = true) :
-    allCover t k p d p 0 = true := by
+    (h0 : m.testBit 0 = true)
+    (hcov : allCoverOdd m k p ((p - k) / 2 + 1) 0 = true) :
+    allCover m k p p 0 = true := by
   have hk' : k ∈ [3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] := by
     rcases (by simpa using hk : k = 3 ∨ k = 5 ∨ k = 7 ∨ k = 9 ∨ k = 11 ∨ k = 13 ∨ k = 15) with
       rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp
@@ -1138,10 +1017,10 @@ lemma allCover_of_odd (t : Leaf4096) (k p d : ℕ) (hp : 49 < p)
   have hk_lt_p : k < p := by
     rcases (by simpa using hk : k = 3 ∨ k = 5 ∨ k = 7 ∨ k = 9 ∨ k = 11 ∨ k = 13 ∨ k = 15) with
       rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> omega
-  refine allCover_of_forall t k p d (fun b hb => ?_) p 0 (by omega)
+  refine allCover_of_forall m k p (fun b hb => ?_) p 0 (by omega)
   by_cases hb1 : b ≤ (p - k) / 2
   · rw [← prodMid_eq k b p hp hk']
-    exact (allCoverOdd_spec t k p d ((p - k) / 2 + 1) 0 b hcov (Nat.zero_le _) (by omega)).1
+    exact (allCoverOdd_spec m k p ((p - k) / 2 + 1) 0 b hcov (Nat.zero_le _) (by omega)).1
   · by_cases hb2 : b < p - k
     · let b' := p - k - 1 - b
       have hb'_le : b' ≤ (p - k) / 2 := by omega
@@ -1171,7 +1050,7 @@ lemma allCover_of_odd (t : Leaf4096) (k p d : ℕ) (hp : 49 < p)
             ((p - (∏ i ∈ Finset.range k, (b' + 1 + i)) % p : ℕ) : ℤ) % (p : ℤ) := by push_cast; rfl
         rw [hl, hr, Int.emod_emod, hmod_symm, hneg, ← hsub, Int.emod_emod]
       rw [hsymm]
-      exact (allCoverOdd_spec t k p d ((p - k) / 2 + 1) 0 b' hcov (Nat.zero_le _) (by omega)).2
+      exact (allCoverOdd_spec m k p ((p - k) / 2 + 1) 0 b' hcov (Nat.zero_le _) (by omega)).2
     · rw [prod_consec_ge_sub_emod k p b (by omega) (by omega) hb]
       exact h0
 

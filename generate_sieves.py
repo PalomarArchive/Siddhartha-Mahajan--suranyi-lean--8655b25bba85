@@ -60,6 +60,37 @@ def write_lean(name, content):
     return path
 
 
+# Build order for the memory-heavy `decide +kernel` certificate modules. Each one imports the
+# previous module in this list, and the first imports the `OAI` modules that `Suranyi.lean`
+# uses, so Lake builds the certificates one at a time, after `OAI` is done. These imports
+# exist only to fix the build order (several certificates building in parallel exceed the
+# memory of a 32 GB build machine); no declaration from them is used.
+CERTIFICATE_CHAIN = (
+    [f"SieveK2_C{j}" for j in range(9)]
+    + ["SieveK4"]
+    + [f"SieveTrees_{k}" for k in (3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15)]
+)
+OAI_BUILD_ORDER_IMPORTS = [
+    "OAI.NumberTheory.Beal.SpectralBound.Inequality",
+    "OAI.NumberTheory.Beal.Cyclic.DegreeSix",
+    "OAI.NumberTheory.Beal.Cyclic.DegreeSixBound",
+    "OAI.NumberTheory.Beal.Cyclic.Local",
+    "OAI.NumberTheory.Beal.Cyclic.Score",
+    "OAI.NumberTheory.Beal.Cyclic.Bridge",
+    "OAI.NumberTheory.Beal.Cyclic.LocalEstimate",
+    "OAI.NumberTheory.Beal.Cyclic.PrimeSum",
+    "OAI.NumberTheory.Beal.Jets.Peel",
+    "OAI.NumberTheory.Beal.Numerics",
+]
+
+
+def build_order_imports(name):
+    """Non-public imports placing module `name` in the certificate build chain."""
+    i = CERTIFICATE_CHAIN.index(name)
+    targets = OAI_BUILD_ORDER_IMPORTS if i == 0 else [f"SuranyiProof.{CERTIFICATE_CHAIN[i - 1]}"]
+    return "\n".join(f"import {t}" for t in targets)
+
+
 def chunk_list(xs, size):
     return [xs[i : i + size] for i in range(0, len(xs), size)]
 
@@ -139,6 +170,7 @@ def gen_k2_k4():
         content = f"""module
 
 public import SuranyiProof.SieveCore
+{build_order_imports(f"Sieve{label}")}
 
 @[expose] public section
 
@@ -227,6 +259,7 @@ def gen_k2_chunked():
         content = f"""module
 
 public import SuranyiProof.SieveStaged
+{build_order_imports(f"SieveK2_C{j}")}
 
 @[expose] public section
 
@@ -387,6 +420,7 @@ def gen_mods():
                 "module",
                 "",
                 "public import SuranyiProof.SieveDefs",
+                build_order_imports(f"SieveTrees_{k}"),
                 "",
                 "@[expose] public section",
                 "",

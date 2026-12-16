@@ -1,6 +1,7 @@
 module
 
 public import SuranyiProof.SieveStaged
+import SuranyiProof.SieveK2_C6
 
 @[expose] public section
 

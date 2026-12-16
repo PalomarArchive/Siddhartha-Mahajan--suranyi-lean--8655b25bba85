@@ -1,6 +1,7 @@
 module
 
 public import SuranyiProof.SieveDefs
+import SuranyiProof.SieveTrees_6
 
 @[expose] public section
 

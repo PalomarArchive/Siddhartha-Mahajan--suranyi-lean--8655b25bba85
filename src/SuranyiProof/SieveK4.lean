@@ -1,6 +1,7 @@
 module
 
 public import SuranyiProof.SieveCore
+import SuranyiProof.SieveK2_C8
 
 @[expose] public section
 
